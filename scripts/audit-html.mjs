@@ -23,21 +23,43 @@ if (!fs.existsSync(APP)) {
   process.exit(1);
 }
 
-/** Routes to audit, and what each one is. */
+/**
+ * Routes to audit, and what each one is.
+ *
+ * `chrome` records whether the route carries the site header and footer. Both
+ * live in `src/app/(site)/layout.tsx`, and the two status pages sit outside that
+ * group on purpose, so R8.1/R8.9 are only checked where they are actually
+ * claimed. See docs/status.md.
+ */
 const ROUTES = [
-  { route: "/", file: "index.html", indexable: true },
-  { route: "/work", file: "work.html", indexable: true },
-  { route: "/photography", file: "photography.html", indexable: true },
-  { route: "/about", file: "about.html", indexable: true },
+  { route: "/", file: "index.html", indexable: true, chrome: true },
+  { route: "/work", file: "work.html", indexable: true, chrome: true },
+  {
+    route: "/photography",
+    file: "photography.html",
+    indexable: true,
+    chrome: true,
+  },
+  { route: "/about", file: "about.html", indexable: true, chrome: true },
   // R7.2 — one case study stands in for all six; they share a single template.
   {
     route: "/work/chiro",
     file: path.join("work", "chiro.html"),
     indexable: true,
+    chrome: true,
   },
   // R31.1's canonical/OG do not apply: a 404 has no canonical URL and is
-  // deliberately noindex. Everything else — header, footer, R15.1 — does.
-  { route: "/404", file: "_not-found.html", indexable: false },
+  // deliberately noindex. R15.1, R8.10 and R14.2 still do; R8.1/R8.9 do not,
+  // because this route is chrome-free.
+  { route: "/404", file: "_not-found.html", indexable: false, chrome: false },
+  // A status page, same treatment as the 404: no canonical, noindex, no chrome,
+  // and absent from the sitemap for the same reasons.
+  {
+    route: "/maintenance",
+    file: "maintenance.html",
+    indexable: false,
+    chrome: false,
+  },
 ];
 
 const failures = [];
@@ -54,7 +76,7 @@ const tags = (html, name) =>
 
 const attr = (tag, name) => tag.match(new RegExp(`${name}="([^"]*)"`))?.[1];
 
-for (const { route, file, indexable } of ROUTES) {
+for (const { route, file, indexable, chrome } of ROUTES) {
   const full = path.join(APP, file);
   if (!fs.existsSync(full)) {
     failures.push(`${route}  missing from build output (${file})`);
@@ -63,15 +85,28 @@ for (const { route, file, indexable } of ROUTES) {
   const html = fs.readFileSync(full, "utf8");
 
   // ---- Global elements -----------------------------------------------------
-  // R8.1 — persistent primary navigation on every route. It is a bottom tab bar
-  // (a <nav aria-label="Main">), not a <header>, so this checks the nav exists
+  // R8.1 — persistent navigation. It is a sticky top bar (a
+  // <nav aria-label="Main">), not a <header>, so this checks the nav exists
   // rather than the element the original top-header design happened to use.
-  check(
-    route,
-    "R8.1 primary navigation present",
-    /<nav\b[^>]*aria-label="Main"/.test(html),
-  );
-  check(route, "R8.9 footer present", /<footer\b/.test(html));
+  //
+  // R8.1 and R8.9 are only claimed on the content routes: the status pages are
+  // chrome-free by design, which is what `chrome` above records.
+  if (chrome) {
+    check(
+      route,
+      "R8.1 primary navigation present",
+      /<nav\b[^>]*aria-label="Main"/.test(html),
+    );
+    check(route, "R8.9 footer present", /<footer\b/.test(html));
+  } else {
+    // Asserted rather than assumed. A status page that quietly regains chrome
+    // — and with it the nav loop `/maintenance` exists to avoid — fails here.
+    check(
+      route,
+      "status page carries no chrome",
+      !/<nav\b[^>]*aria-label="Main"/.test(html) && !/<footer\b/.test(html),
+    );
+  }
   check(route, "R8.10 real mailto: link", /href="mailto:[^"]+@/.test(html));
   check(
     route,
