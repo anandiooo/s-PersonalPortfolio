@@ -60,3 +60,5 @@ next-env.d.ts
 # their decisions are recorded in the code comments and docs/status.md, which is
 # what the repository is supposed to carry.
 /.claude/plans/
+
+.vercel
