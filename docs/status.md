@@ -121,6 +121,16 @@ manual checks rot:
   and the email/CV buttons. Server component, so no client JS (R25.1), and it
   reads with JavaScript off (R15.3). `noindex, follow` (R31.3) and deliberately
   absent from the sitemap, exactly like `/404`.
+- **Both status pages render with no chrome, and that is the point.** A nav bar
+  on a paused site is a loop: every link in it redirects straight back to the
+  page carrying it. So the header and footer moved out of the root layout and
+  into a `(site)` route group (`src/app/(site)/layout.tsx`) that the four
+  content route trees sit inside. `/maintenance` and the root 404 stay outside
+  it and render bare. One rule, stated once: **content routes carry chrome,
+  status pages do not.** The cost is an R8.1/R8.9 deviation on those two routes
+  — see D9. `flex-1` now fills the viewport outright on `/maintenance`, so it is
+  genuinely centred rather than centred within a box the header pushed down;
+  the text stays left-aligned, because this site never centres text.
 - **The switch** — `SITE_MODE=maintenance` in Vercel's _Production_ environment
   redirects every page route to it with a 307. Local `pnpm dev` and every
   preview are untouched, which is what keeps R36.2 (review content on the
@@ -161,10 +171,15 @@ manual checks rot:
 | D5  | **Radius stays 8px on surfaces, capsule on controls only** | none                                     | Your "sharp" vs HIG "rounded" — split down the middle. One-token revert.                                                                                                                                                                                                                                                                              |
 | D6  | **No dark mode**                                           | R26.5 defers it, §40 post-launch         | Not what fixes "plain"; doubles the contrast surface to verify.                                                                                                                                                                                                                                                                                       |
 | D7  | **SF Pro not self-hosted**                                 | —                                        | Legal constraint, not a preference. See §4 above.                                                                                                                                                                                                                                                                                                     |
-| D8  | **`/maintenance` added; production can be paused**         | §7 route list is closed; R31.1 partially | You asked for a pause button. No OG image on it, because the `/og` route is `dynamicParams = false` and knows only sections and work slugs — the same deviation `/404` already makes. Header and footer still render on it (R8.1), so its nav links bounce back to it while paused; a minimal layout would fix that at the cost of an R8.1 deviation. |
+| D8  | **`/maintenance` added; production can be paused**         | §7 route list is closed; R31.1 partially | You asked for a pause button. No OG image on it, because the `/og` route is `dynamicParams = false` and knows only sections and work slugs — the same deviation `/404` already makes. It renders with no header and no footer, so a paused site has no nav loop; the R8.1/R8.9 cost is D9. |
+| D9  | **Header and footer dropped on `/maintenance` and the 404** | **R8.1 and R8.9 not met on 2 of 7 routes** | Your call, and it closes the loop D8 described. Both live in `src/app/(site)/layout.tsx`; the two status pages sit outside that route group, so R8.1 ("navigation on every route") and R8.9 ("footer site-wide") hold on the content routes only. The 404 stays a working navigation aid — its own route list and contact actions are self-sufficient, and it already carried no chrome in spirit. Reversible: move `not-found.tsx` or `maintenance/` inside `(site)/`. |
 
 Each of D1–D5 is reversible; the navigation ones are a single-file restore of
-`Header.tsx` from git.
+`Header.tsx` from git. D9 is reversible by moving a route tree into `(site)/`.
+
+`pnpm audit:html` asserts both halves of the D9 rule — R8.1 and R8.9 on the five
+content routes, and their **absence** on `/maintenance` and `/404`. A status page
+that quietly regains chrome fails the gate rather than regressing in silence.
 
 ---
 

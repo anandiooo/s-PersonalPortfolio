@@ -11,7 +11,9 @@ them widens the dependency surface the SRS §22 stack defines.
   before `next build` via `pnpm validate`, so a broken entry never reaches the
   compiler.
 - `audit-html.mjs` — asserts the mechanical half of the §37 launch checklist
-  against the prerendered HTML: header/footer on every route (R8.1, R8.9), skip
+  against the prerendered HTML: header/footer on the five content routes, and
+  their absence on `/maintenance` and the 404 (R8.1, R8.9, as qualified in
+  `docs/status.md` D9), skip
   link is the _first_ focusable element (R29.7), one `h1` and no skipped heading
   levels (R29.2), alt text and explicit dimensions on every image (R29.5, R11.6),
   photography containment (R12.1–R12.3), `noopener noreferrer` (R32.3), no

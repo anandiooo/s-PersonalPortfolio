@@ -159,13 +159,21 @@ content/     MDX entries, gallery.json, about.mdx, blur.json
 public/      deployed assets, cv.pdf, work/, photography/      (cv.pdf: see above)
 assets/raw/  source images — not deployed, not committed
 scripts/     validate-content, make-placeholders, analyze
-src/app/     routes — /, /work, /work/[slug], /photography, /about,
-             not-found, sitemap, robots, icon, og/[...slug]
+src/app/     routes — (site)/{/, work, work/[slug], photography, about},
+             maintenance, not-found, sitemap, robots, icon, og/[...slug]
 src/components/{layout,home,work,photography,mdx,ui}
 src/lib/     content loaders, schema, dates, metadata, fonts
 src/styles/  globals.css — the §26.1 design tokens
 site.config.ts   every identity string (R8.4)
 ```
+
+`src/app/(site)/` is a route group — the parentheses keep it out of the URL, so
+those five files still serve `/`, `/work`, `/work/[slug]`, `/photography` and
+`/about`. It exists so the header and footer can live in one layout
+(`src/app/(site)/layout.tsx`) that `/maintenance` and the 404 sit outside of:
+**content routes carry chrome, status pages do not.** A nav bar on a paused site
+would be a loop, since every link in it redirects back to the pause. See D9 in
+`docs/status.md`.
 
 `src/app/og/[...slug]` is a catch-all rather than the `[slug]` written in §23,
 because `src/lib/metadata.ts` points each page at an OG image that mirrors its
