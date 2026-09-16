@@ -1,0 +1,204 @@
+/**
+ * Per-route JS budget gate — SRS §30.1, R25.1, R27.5.
+ *
+ * `next build` reports one shared "First Load JS" figure; §30.1 sets a *per
+ * route* budget in gzipped bytes, and R27.5 is a per-route ban on a specific
+ * library. Neither is answerable from the build summary, so this reads the
+ * prerendered HTML for each route, collects the scripts that route actually
+ * loads, and gzips them.
+ *
+ * Measuring the emitted HTML rather than a manifest means it stays correct
+ * regardless of how the bundler chunks things: whatever the browser is told to
+ * fetch is what gets counted.
+ *
+ * Run after `pnpm build`. Exits non-zero when a route is over budget, so it can
+ * be a CI gate rather than a thing someone remembers to look at.
+ */
+import fs from "node:fs";
+import path from "node:path";
+import { gzipSync } from "node:zlib";
+
+const ROOT = process.cwd();
+const APP = path.join(ROOT, ".next", "server", "app");
+const STATIC = path.join(ROOT, ".next");
+
+/** §30.1 — gzipped JS budget per route, in KB. */
+const BUDGETS = [
+  { route: "/", html: "index.html", kb: 120 },
+  { route: "/work", html: "work.html", kb: 120 },
+  { route: "/work/[slug]", html: path.join("work", "chiro.html"), kb: 140 },
+  { route: "/photography", html: "photography.html", kb: 160 },
+];
+
+/**
+ * R27.5 — Framer Motion must not appear in the / or /work bundles. Listed as a
+ * substring check on chunk contents because the package is not a dependency
+ * today; the gate exists so that adding it cannot silently land here.
+ */
+const BANNED = [{ needle: "framer-motion", routes: ["/", "/work"] }];
+
+if (!fs.existsSync(APP)) {
+  console.error("✗ no build output — run `pnpm build` first");
+  process.exit(1);
+}
+
+/** Every script URL the route's HTML tells the browser to load.
+ *
+ * `noModule` scripts are excluded: that is the legacy bundle, fetched only by
+ * browsers without ES module support. §30.2 scopes the budget to evergreen
+ * browsers ("no polyfills for evergreen browsers"), which never request it, so
+ * counting it would overstate what a real visitor downloads by ~39KB.
+ */
+function scriptsFor(html) {
+  const urls = new Set();
+  let legacy = 0;
+
+  for (const m of html.matchAll(/<script\b[^>]*>/g)) {
+    const tag = m[0];
+    const src = tag.match(/src="([^"]+)"/)?.[1];
+    if (!src?.startsWith("/_next/") || !src.endsWith(".js")) continue;
+    if (/\bnoModule\b/.test(tag)) {
+      legacy += 1;
+      continue;
+    }
+    urls.add(src);
+  }
+
+  // Preloaded scripts are fetched on first load too, just at low priority.
+  for (const m of html.matchAll(/<link\b[^>]*>/g)) {
+    const tag = m[0];
+    if (!/as="script"/.test(tag)) continue;
+    const href = tag.match(/href="([^"]+)"/)?.[1];
+    if (href?.startsWith("/_next/") && href.endsWith(".js")) urls.add(href);
+  }
+
+  return { urls: [...urls], legacy };
+}
+
+let failed = false;
+const rows = [];
+
+for (const { route, html: htmlName, kb } of BUDGETS) {
+  const htmlPath = path.join(APP, htmlName);
+  if (!fs.existsSync(htmlPath)) {
+    console.error(`✗ ${route}: ${htmlName} not found in build output`);
+    failed = true;
+    continue;
+  }
+
+  const html = fs.readFileSync(htmlPath, "utf8");
+  const { urls, legacy } = scriptsFor(html);
+
+  let bytes = 0;
+  let missing = 0;
+  const sources = [];
+
+  for (const url of urls) {
+    const file = path.join(STATIC, url.replace(/^\/_next\//, ""));
+    if (!fs.existsSync(file)) {
+      missing += 1;
+      continue;
+    }
+    const raw = fs.readFileSync(file);
+    bytes += gzipSync(raw).length;
+    sources.push(raw.toString("utf8"));
+  }
+
+  const actualKb = bytes / 1024;
+  const over = actualKb > kb;
+  if (over) failed = true;
+
+  for (const { needle, routes } of BANNED) {
+    if (!routes.includes(route)) continue;
+    if (sources.some((s) => s.includes(needle))) {
+      console.error(
+        `✗ ${route}: "${needle}" is present but banned here (R27.5)`,
+      );
+      failed = true;
+    }
+  }
+
+  rows.push({
+    route,
+    kb: actualKb,
+    budget: kb,
+    chunks: urls.length,
+    legacy,
+    missing,
+    over,
+  });
+
+  if (process.argv.includes("--verbose")) {
+    console.log(`\n${route}`);
+    for (const url of urls) {
+      const file = path.join(STATIC, url.replace(/^\/_next\//, ""));
+      if (!fs.existsSync(file)) {
+        console.log(`      (not on disk)  ${url}`);
+        continue;
+      }
+      const raw = fs.readFileSync(file);
+      console.log(
+        `  ${(gzipSync(raw).length / 1024).toFixed(1).padStart(7)} KB gz  ` +
+          `${(raw.length / 1024).toFixed(0).padStart(5)} KB raw  ${url}`,
+      );
+    }
+  }
+}
+
+console.log("\nJS per route, gzipped, evergreen browsers (SRS §30.1)\n");
+for (const r of rows) {
+  const mark = r.over ? "✗" : "✓";
+  const pct = Math.round((r.kb / r.budget) * 100);
+  console.log(
+    `  ${mark} ${r.route.padEnd(14)} ${r.kb.toFixed(1).padStart(7)} KB / ${String(r.budget).padStart(3)} KB  (${String(pct).padStart(3)}% of budget, ${r.chunks} chunks)` +
+      (r.legacy ? `  +${r.legacy} legacy chunk(s) excluded` : "") +
+      (r.missing ? `  ⚠ ${r.missing} chunk(s) not on disk` : ""),
+  );
+}
+
+/**
+ * The framework floor, measured rather than assumed.
+ *
+ * `_global-error` renders no Header, no images and none of this project's client
+ * components, so whatever it loads is what Next and React cost before any of our
+ * code exists. Separating it from the totals above is the difference between "we
+ * are over budget" and "we can do something about being over budget".
+ */
+const floorHtml = path.join(APP, "_global-error.html");
+if (fs.existsSync(floorHtml)) {
+  const { urls } = scriptsFor(fs.readFileSync(floorHtml, "utf8"));
+  let floor = 0;
+  for (const url of urls) {
+    const file = path.join(STATIC, url.replace(/^\/_next\//, ""));
+    if (fs.existsSync(file)) floor += gzipSync(fs.readFileSync(file)).length;
+  }
+  const floorKb = floor / 1024;
+
+  console.log(
+    `\n  Framework floor: ${floorKb.toFixed(1)} KB — measured from _global-error,\n` +
+      "  which renders none of this project's own components.\n",
+  );
+  console.log("  This project's own JS, per route:\n");
+  for (const r of rows) {
+    console.log(
+      `    ${r.route.padEnd(14)} ${(r.kb - floorKb).toFixed(1).padStart(6)} KB`,
+    );
+  }
+
+  if (floorKb > Math.min(...BUDGETS.map((b) => b.kb))) {
+    console.log(
+      `\n  ⚠ The floor alone exceeds the tightest §30.1 budget ` +
+        `(${Math.min(...BUDGETS.map((b) => b.kb))} KB).\n` +
+        "    No change to this codebase can bring / and /work inside it. This needs\n" +
+        "    an owner decision, not a code change — see the note in README.\n",
+    );
+  }
+}
+
+console.log(
+  failed
+    ? "\n✗ budget gate failed\n"
+    : "\n✓ every route within budget; no banned dependency in / or /work\n",
+);
+
+process.exit(failed ? 1 : 0);

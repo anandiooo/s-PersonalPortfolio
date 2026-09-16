@@ -1,0 +1,124 @@
+import type { WorkEntry } from "@/lib/content";
+import { formatDateRange } from "@/lib/dates";
+
+const LINK_LABELS: Record<string, string> = {
+  live: "Live",
+  github: "Code",
+  demo: "Demo",
+  figma: "Design",
+  paper: "Paper",
+};
+
+/**
+ * Case-study hero — SRS §11.1.
+ *
+ * title · one-liner · role · team size · dates · context badge · links.
+ *
+ * The classification line replaces three stacked pill badges (type, category,
+ * status). Three outlined chips in a row was the single busiest thing on the
+ * site and none of the three is a control, so the outlines were pure adornment —
+ * exactly what HIG Clarity asks to remove. As a mono kicker the same three facts
+ * read in one pass, and nothing is lost: there is no adjacent date here to
+ * confuse them with, because the dates live in the facts band below.
+ *
+ * The facts are set as a tabulated band rather than a side column. A side column
+ * would need to be pinned to stay useful beside a long article, and R27.2
+ * forbids pinning; unpinned it just leaves a tall void. Tabulating them
+ * horizontally under the title keeps the document character and none of that.
+ *
+ * Server component. R27.6 keeps this free of entrance animation: it is the
+ * first thing on the page and must never animate in.
+ */
+export function CaseStudyHero({ entry }: { entry: WorkEntry }) {
+  const links = Object.entries(entry.links).filter(
+    ([, href]) => typeof href === "string" && href.length > 0,
+  ) as [string, string][];
+
+  const classification = [
+    entry.type,
+    entry.category,
+    entry.status === "in-progress" ? "In progress" : null,
+  ].filter(Boolean);
+
+  const facts: { label: string; value: string }[] = [
+    { label: "Role", value: entry.role },
+    {
+      label: "Team",
+      value: entry.teamSize === 1 ? "Solo" : `${entry.teamSize} people`,
+    },
+    { label: "Dates", value: formatDateRange(entry.startDate, entry.endDate) },
+  ];
+  if (entry.context?.duration) {
+    facts.push({ label: "Duration", value: entry.context.duration });
+  }
+
+  return (
+    <header className="flex flex-col gap-s-6">
+      <p className="text-text-muted font-mono text-step-n1 tracking-wide uppercase">
+        {classification.join(" · ")}
+      </p>
+
+      <div className="flex flex-col gap-s-4">
+        <h1 className="text-step-6 font-semibold tracking-[-0.02em]">
+          {entry.title}
+        </h1>
+        {/* Full contrast, like the homepage role line: this is the sentence that
+            decides whether the rest of the page gets read. */}
+        <p className="text-step-1 max-w-[var(--measure)]">
+          {entry.shortDescription}
+        </p>
+      </div>
+
+      {/*
+        R11.3 — eventNote renders next to the competition name. Without it a
+        reader who has never heard of GEMASTIK or Garuda Hacks sees a name with
+        no weight behind it (R16.1).
+      */}
+      {entry.context?.event ? (
+        <p className="max-w-[var(--measure)]">
+          <span className="font-medium">{entry.context.event}</span>
+          {entry.context.placement ? (
+            <span className="text-text-muted">
+              {" "}
+              · {entry.context.placement}
+            </span>
+          ) : null}
+          <span className="text-text-muted mt-s-1 block text-step-n1">
+            {entry.context.eventNote}
+          </span>
+        </p>
+      ) : null}
+
+      {/* Facts a recruiter scans for in the first 30 seconds (§3, audience 1). */}
+      <dl className="border-border grid grid-cols-2 gap-s-6 border-t pt-s-6 sm:grid-cols-4">
+        {facts.map((fact) => (
+          <div key={fact.label} className="flex flex-col gap-s-2">
+            <dt className="text-text-muted font-mono text-step-n1 tracking-wide uppercase">
+              {fact.label}
+            </dt>
+            <dd className="text-step-0">{fact.value}</dd>
+          </div>
+        ))}
+      </dl>
+
+      {links.length > 0 ? (
+        <ul className="flex flex-wrap gap-s-6">
+          {links.map(([key, href]) => (
+            <li key={key}>
+              {/* Evidence, not a conversion path — underline rather than accent
+                  (R26.1). */}
+              <a
+                href={href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:decoration-accent inline-flex min-h-11 items-center text-step-0 underline decoration-1 underline-offset-4"
+              >
+                {LINK_LABELS[key] ?? key} ↗
+              </a>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </header>
+  );
+}

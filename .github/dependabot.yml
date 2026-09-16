@@ -1,0 +1,41 @@
+# R32.4 — dependencies pinned, Dependabot enabled.
+#
+# Grouped rather than one PR per package: this is a single-maintainer site
+# (C5), and a dozen individual patch PRs is how dependency maintenance stops
+# happening. A patch/minor group can be reviewed, built on a preview URL (R36.2)
+# and merged in one pass; majors arrive separately because they need reading.
+version: 2
+
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: chore
+    groups:
+      patch-and-minor:
+        applies-to: version-updates
+        update-types:
+          - patch
+          - minor
+    ignore:
+      # Next, React and Tailwind are pinned to an exact version on purpose: this
+      # repository sits on a Next.js release whose APIs differ from older
+      # documentation (see AGENTS.md), so a major bump is a deliberate, tested
+      # migration rather than a merge.
+      - dependency-name: next
+        update-types: ["version-update:semver-major"]
+      - dependency-name: react
+        update-types: ["version-update:semver-major"]
+      - dependency-name: react-dom
+        update-types: ["version-update:semver-major"]
+
+  # Keeps the workflow actions themselves current.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: chore

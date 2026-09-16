@@ -1,0 +1,29 @@
+.next
+.next/dev
+out
+build
+node_modules
+pnpm-lock.yaml
+public
+assets
+.shots
+
+# Authored content is excluded deliberately, not for convenience.
+#
+# Prettier formats MDX as Markdown, and it escapes the `*` in an MDX expression
+# comment: `{/* … */}` came back as `{/\* … \*/}` in one file and `{/_ … _/}` in
+# six others. Both forms stop being comments — the first is a syntax error inside
+# the braces, the second is not a comment at all — so a formatting pass silently
+# broke the build and the MOCK DATA marker that `pnpm validate` greps for.
+#
+# There is nothing for Prettier to win here: these files are prose, reviewed by
+# reading them. `pnpm validate` is the gate that matters, and it now fails the
+# build on any HTML comment in MDX as well.
+content/**/*.mdx
+
+# The specification, for the same reason. Its code samples are not all fenced,
+# so Prettier treats them as prose and escapes the `*` in CSS comments — it had
+# already turned `/* colour */` into `/* colour _/` and `/* single accent … */`
+# into `/_ single accent … */` in the §26.1 token table. A formatter silently
+# corrupting the source of truth is worse than an unformatted document.
+portfolio-srs-v2.0.md

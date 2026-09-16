@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2000" height="1333" viewBox="0 0 2000 1333" role="img" aria-label="Abstract photograph: smoke rising from a crater rim seen from a viewpoint">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f0cfa0"/>
+      <stop offset="1" stop-color="#c98f5c"/>
+    </linearGradient>
+    <linearGradient id="smoke" x1="0" y1="1" x2="0.3" y2="0">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.8"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="2000" height="1333" fill="url(#sky)"/>
+  <g fill="#6b5540" opacity="0.95">
+    <path d="M0 1120 L 380 900 L 720 1080 L 1060 880 L 1420 1060 L 1780 890 L 2000 1010 V 1333 H 0 Z"/>
+  </g>
+  <g fill="#4a3a2c">
+    <path d="M0 1200 L 420 1010 L 860 1180 L 1300 990 L 1740 1170 L 2000 1080 V 1333 H 0 Z"/>
+  </g>
+  <g fill="url(#smoke)">
+    <ellipse cx="1000" cy="560" rx="330" ry="520"/>
+  </g>
+  <g fill="#3a2c20" opacity="0.9">
+    <rect x="0" y="1240" width="2000" height="93"/>
+  </g>
+</svg>

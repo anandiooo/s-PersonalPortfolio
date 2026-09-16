@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1500" viewBox="0 0 1200 1500" role="img" aria-label="Abstract portrait placeholder: a soft silhouette in warm greys">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#efece7"/>
+      <stop offset="1" stop-color="#d6d1ca"/>
+    </linearGradient>
+    <linearGradient id="fig" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#9a958d"/>
+      <stop offset="1" stop-color="#7c776f"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="1500" fill="url(#bg)"/>
+  <circle cx="600" cy="560" r="230" fill="url(#fig)"/>
+  <path d="M600 800 C 900 800 1080 1010 1120 1500 H 80 C 120 1010 300 800 600 800 Z" fill="url(#fig)"/>
+  <g fill="#ffffff" opacity="0.14">
+    <circle cx="600" cy="520" r="120"/>
+  </g>
+  <rect x="0" y="1420" width="1200" height="80" fill="#c9c3bb" opacity="0.5"/>
+</svg>

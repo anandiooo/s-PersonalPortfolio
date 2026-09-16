@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2000" height="1333" viewBox="0 0 2000 1333" role="img" aria-label="Abstract photograph: repeating stamp motifs drying on a rack">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#e4d7c3"/>
+      <stop offset="1" stop-color="#c2ab8d"/>
+    </linearGradient>
+  </defs>
+  <rect width="2000" height="1333" fill="url(#bg)"/>
+  <g fill="#8a5c3a" opacity="0.9">
+    <g id="m1">
+      <circle cx="0" cy="0" r="26"/>
+      <circle cx="0" cy="-44" r="14"/>
+      <circle cx="0" cy="44" r="14"/>
+      <circle cx="-44" cy="0" r="14"/>
+      <circle cx="44" cy="0" r="14"/>
+    </g>
+    <use href="#m1" x="220" y="240"/><use href="#m1" x="520" y="240"/><use href="#m1" x="820" y="240"/>
+    <use href="#m1" x="1120" y="240"/><use href="#m1" x="1420" y="240"/><use href="#m1" x="1720" y="240"/>
+    <use href="#m1" x="370" y="560"/><use href="#m1" x="670" y="560"/><use href="#m1" x="970" y="560"/>
+    <use href="#m1" x="1270" y="560"/><use href="#m1" x="1570" y="560"/><use href="#m1" x="1870" y="560"/>
+    <use href="#m1" x="220" y="880"/><use href="#m1" x="520" y="880"/><use href="#m1" x="820" y="880"/>
+    <use href="#m1" x="1120" y="880"/><use href="#m1" x="1420" y="880"/><use href="#m1" x="1720" y="880"/>
+  </g>
+  <g fill="#6b4429" opacity="0.3">
+    <rect x="0" y="1120" width="2000" height="213"/>
+  </g>
+  <rect x="0" y="1090" width="2000" height="26" fill="#a07a52"/>
+</svg>

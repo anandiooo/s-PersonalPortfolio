@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="Site icon">
+  <!--
+    Rendered as the tab icon via the `icon` file convention (src/app/icon.svg).
+
+    The mark is deliberately not a monogram: initials are an identity string, and
+    R23.1 keeps identity in site.config.ts where a name change can reach it. A
+    static SVG cannot read that file, so it carries no name at all — which means
+    it never needs regenerating.
+
+    The one hardcoded value is the accent, which is unavoidable for a static
+    asset and duplicates --accent in globals.css (§26.1, R26.1).
+  -->
+  <rect width="32" height="32" rx="7" fill="#1d4ed8"/>
+  <path d="M13 9.5 19.5 16 13 22.5" fill="none" stroke="#ffffff" stroke-width="3.4"
+        stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

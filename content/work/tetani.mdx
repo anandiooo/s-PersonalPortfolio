@@ -1,0 +1,104 @@
+---
+title: "Tetani"
+slug: "tetani"
+
+type: "hackathon"
+category: "Agritech"
+status: "shipped"
+
+startDate: "2025-09"
+endDate: "2025-09"
+
+shortDescription: "Cooperative bookkeeping that works over SMS, for farms with no signal."
+
+role: "Backend and offline sync"
+teamSize: 4
+contribution: "The offline write queue, the SMS gateway bridge, and the conflict
+  resolution rules between them."
+
+outcome:
+  "Garuda Hacks 7.0 finalist; 240 queued records synced with no data loss in
+  a staged 6-hour network blackout test."
+metrics:
+  - label: "Teams"
+    value: "100+"
+  - label: "Build window"
+    value: "36 hours"
+  - label: "Offline test"
+    value: "6 h blackout"
+
+context:
+  event: "Garuda Hacks 7.0"
+  eventNote: "Indonesia's largest student hackathon, 100+ teams"
+  placement: "Finalist"
+  duration: "36 hours"
+
+retrospective: "We spent four of the thirty-six hours on a login screen that the
+  judges never saw, because we were scared of the sync layer and did the easy thing
+  first. The sync layer is the only part anyone asked about."
+
+priority: 3
+cover: "/work/tetani/placeholder-cover.svg"
+coverAlt: "Abstract cover art: a dotted signal path broken by a gap"
+technologies: [Kotlin, FastAPI, PostgreSQL, Redis, Docker]
+
+links:
+  live: ""
+  github: "https://github.com/placeholder/tetani"
+  demo: ""
+  figma: ""
+  paper: ""
+---
+
+{/* MOCK DATA — written to preview the finished layout, not real project detail.
+Every claim, number and date below is invented. Replace before launch. */}
+{/* Framework for type "hackathon" is §18: Challenge · Idea · Build · My Role ·
+Result · Lessons. */}
+
+## Challenge
+
+Smallholder cooperatives in areas with patchy coverage record transactions on
+paper, then someone re-types them days later. The re-typing is where the errors
+come from. Every existing tool we looked at assumed a connection, which is exactly
+the assumption that fails in the places that need it most.
+
+## Idea
+
+Records are written locally first and treated as valid immediately — no spinner,
+no "will sync later" limbo. Sync is an independent background concern. Where no
+data connection exists at all, the device falls back to plain SMS, which reaches
+further than any data plan on the market the judges were testing against.
+
+## Build
+
+{/* PLACEHOLDER: replace with the real build narrative and time split */}
+
+An append-only local queue on the device, a FastAPI ingest endpoint, and Redis to
+hold deduplication keys so a retried SMS could not double-post a transaction. The
+SMS bridge is deliberately dumb: it parses a fixed-width format and does nothing
+clever, because anything clever would have been undebuggable inside the build
+window.
+
+## My Role
+
+I built the offline write queue and the gateway bridge between it and the server.
+The part I spent longest on was conflict resolution: two devices can both append
+to the same ledger while offline, so the server needed a deterministic merge rule
+that did not depend on wall-clock time — device clocks in the field are wrong by
+minutes to days. Records carry a monotonic local sequence number instead, and ties
+break on device ID.
+
+## Result
+
+<MetricGrid />
+
+Finalist out of 100+ teams. In the staged test we cut the network for six hours
+and queued 240 records across three devices; all 240 arrived once the link
+returned, with no duplicates and no losses.
+
+## Lessons
+
+Ordering by a monotonic counter rather than a timestamp was the single decision
+that made the sync layer correct, and we only reached it after the timestamp
+version produced scrambled ledgers in testing. I would reach for logical clocks
+immediately on anything that writes offline.

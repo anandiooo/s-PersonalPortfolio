@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2000" height="1333" viewBox="0 0 2000 1333" role="img" aria-label="Abstract photograph: a hand pulling noodles behind fogged glass">
+  <defs>
+    <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#d8ccc0"/>
+      <stop offset="1" stop-color="#a89888"/>
+    </linearGradient>
+    <linearGradient id="fog" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0.1"/>
+    </linearGradient>
+  </defs>
+  <rect width="2000" height="1333" fill="url(#glass)"/>
+  <g stroke="#8a7a68" stroke-width="7" fill="none" opacity="0.75">
+    <path d="M420 200 Q 520 600 440 1000"/>
+    <path d="M470 200 Q 580 600 500 1000"/>
+    <path d="M520 200 Q 640 600 560 1000"/>
+    <path d="M570 200 Q 700 600 620 1000"/>
+    <path d="M620 200 Q 760 600 680 1000"/>
+  </g>
+  <g fill="#6b5a4a" opacity="0.9">
+    <ellipse cx="520" cy="1080" rx="230" ry="150"/>
+  </g>
+  <rect width="2000" height="1333" fill="url(#fog)"/>
+  <g fill="#ffffff" opacity="0.25">
+    <ellipse cx="1400" cy="400" rx="300" ry="200"/>
+    <ellipse cx="700" cy="900" rx="260" ry="180"/>
+  </g>
+  <rect x="0" y="0" width="2000" height="1333" fill="none" stroke="#7a6a58" stroke-width="40"/>
+</svg>

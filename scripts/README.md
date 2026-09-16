@@ -1,0 +1,65 @@
+# Build scripts
+
+Every script here is dependency-free and runs on Node's built-ins, so none of
+them widens the dependency surface the SRS §22 stack defines.
+
+## Gates
+
+- `validate-content.ts` — content checks that Zod cannot express (§17.2): unique
+  slugs, exactly three `priority` entries, covers present on disk, About word
+  count (R13.1), body sections ≤ 6 (R11.5), and no HTML comment in MDX. Runs
+  before `next build` via `pnpm validate`, so a broken entry never reaches the
+  compiler.
+- `audit-html.mjs` — asserts the mechanical half of the §37 launch checklist
+  against the prerendered HTML: header/footer on every route (R8.1, R8.9), skip
+  link is the _first_ focusable element (R29.7), one `h1` and no skipped heading
+  levels (R29.2), alt text and explicit dimensions on every image (R29.5, R11.6),
+  photography containment (R12.1–R12.3), `noopener noreferrer` (R32.3), no
+  third-party script (R32.1), per-route metadata (R31.1), JSON-LD `Person`
+  (R31.4), lightbox absent from first paint (R12.12), gallery not
+  runtime-optimized (R20.6), and sitemap/robots contents (R31.3). Needs a build.
+- `check-prefilter.mjs` — executes the inline R10.4 prefilter from the _built_
+  `/work` HTML against stubs, including a hostile `?type=` value, and checks it is
+  ordered before the list it hides. See `src/components/work/ArchivePrefilter.tsx`.
+- `check-contrast.mjs` — computes WCAG ratios for every permitted §26.1 colour
+  pair straight out of `globals.css` (R29.1). §37 lists contrast as a manual
+  check, but it is a pure function of six hex values, so it is checked exactly and
+  re-checked on every run. Warns when a pair passes with under 15% headroom —
+  `text-muted` on `bg` is 4.63:1 against a 4.5 threshold.
+- `budget.mjs` — per-route gzipped JS against §30.1, plus the R27.5 dependency
+  ban. Measures the emitted HTML rather than a manifest, excludes the `noModule`
+  legacy bundle (§30.2 scopes the budget to evergreen browsers), and reports the
+  framework floor measured from `_global-error` so the figure separates "Next
+  costs this" from "we cost this". `--verbose` lists chunks. Needs a build.
+- `shoot.mjs` + `measure.mjs` — geometry that no HTML check can see: R28.8
+  (horizontal overflow), R9.1/R28.1 (the hero above the fold at 375×667) and
+  R28.7 (44×44 targets). `shoot` rebases a built page onto `file://` and inlines
+  its stylesheet; `measure` drives headless Chrome over the DevTools Protocol and
+  reports exact pixels, naming the element that overflows. Run via `pnpm layout`.
+
+  Two environment findings are baked in. Chrome here cannot reach the loopback
+  interface, so a running server is not usable — hence the `file://` rebase. And
+  `--window-size` does not affect the layout viewport at all (it stays 500×516),
+  so `--screenshot=…375,667` yields a 375px _crop of a 500px-wide layout_, which
+  looks exactly like an overflow bug and is not one. Only
+  `Emulation.setDeviceMetricsOverride` sets a real viewport, which is why this
+  uses CDP — over Node 24's built-in `WebSocket`, so it adds no dependency.
+
+`pnpm audit:html` runs the last two of those; `pnpm verify` runs everything in
+order. The name is `audit:html`, not `audit`, because `pnpm audit` is a built-in
+pnpm command (the dependency vulnerability scan) and silently shadows a script of
+that name — it ran instead, reported "no known vulnerabilities", and the HTML
+audit never executed.
+
+## Generators
+
+- `make-placeholders.mjs` — writes any missing placeholder asset (covers,
+  portrait, gallery, `public/cv.pdf`, `content/photography/blur.json`). Never
+  overwrites; `--force` regenerates. `pnpm dev` runs it, `pnpm build` deliberately
+  does not, so a missing cover still fails the build (R17.2).
+- `analyze.mjs` — build with `@next/bundle-analyzer` (`pnpm analyze`).
+
+## Not implemented
+
+- `optimize-images.ts` (§20.3, `pnpm images`) — needs an encoder dependency that
+  §22 does not name. See the note in the root README.

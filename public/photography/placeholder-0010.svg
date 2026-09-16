@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2000" height="1333" viewBox="0 0 2000 1333" role="img" aria-label="Abstract photograph: an empty chair in a cleared lot at dusk">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e8a86a"/>
+      <stop offset="0.5" stop-color="#a86a52"/>
+      <stop offset="1" stop-color="#3a2c33"/>
+    </linearGradient>
+  </defs>
+  <rect width="2000" height="1333" fill="url(#bg)"/>
+  <rect x="0" y="880" width="2000" height="453" fill="#4a3a3d" opacity="0.85"/>
+  <g fill="#e8e0d8" opacity="0.45"><rect x="0" y="880" width="2000" height="10"/></g>
+  <g fill="#2b2226">
+    <rect x="880" y="700" width="240" height="30" rx="8"/>
+    <rect x="900" y="730" width="24" height="180"/>
+    <rect x="1076" y="730" width="24" height="180"/>
+    <rect x="880" y="620" width="30" height="90"/>
+    <rect x="1090" y="620" width="30" height="90"/>
+    <rect x="880" y="606" width="240" height="26" rx="8"/>
+  </g>
+  <g fill="#2b2226" opacity="0.35">
+    <path d="M860 1120 L 1150 1120 L 1210 1010 L 800 1010 Z"/>
+  </g>
+  <g fill="none" stroke="#d8c0a0" stroke-width="6" opacity="0.4">
+    <path d="M0 1000 H 700"/><path d="M1300 1000 H 2000"/>
+  </g>
+</svg>

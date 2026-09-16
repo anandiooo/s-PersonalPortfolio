@@ -1,0 +1,148 @@
+---
+title: "SaniSight"
+slug: "sanisight"
+
+type: "experiment"
+category: "Computer vision"
+status: "shipped"
+
+startDate: "2024-11"
+endDate: "2025-01"
+
+shortDescription: "A weekend experiment that got out of hand: how far a small model gets on sanitation inspection photos."
+
+role: "Solo"
+teamSize: 1
+contribution:
+  "Everything — data collection, labelling, training, the evaluation pass,
+  and the write-up."
+
+outcome:
+  "Answer was mostly no: 78% top-1 on held-out photos, with errors clustered
+  on exactly the ambiguous cases human inspectors also disagreed about."
+
+metrics:
+  - label: "Images"
+    value: "3,400"
+  - label: "Best accuracy"
+    value: "78%"
+  - label: "Human ceiling"
+    value: "84%"
+
+context:
+  event: null
+  eventNote: null
+  placement: null
+  duration: "3 months"
+
+retrospective: >-
+  The hypothesis was wrong in an instructive direction. I expected a small model
+  to fail on hard visual cases — grease, glare, low light — and it was fine on
+  those. It failed on the categories where my own labelling was inconsistent,
+  which I only discovered because the held-out set disagreed with me at a rate I
+  had not measured before training. The 84% "human ceiling" number is not a
+  property of the task; it is a property of my label definitions, and I reported
+  it as the former for a month. An experiment is allowed to end in no, but it
+  should end in a true no.
+
+priority: null
+cover: "/work/sanisight/placeholder-cover.svg"
+coverAlt: "Abstract cover: cyan-to-blue gradient with a magnifier over a grid"
+
+technologies: [Python, PyTorch, torchvision]
+
+links:
+  live: ""
+  github: ""
+  demo: ""
+  figma: ""
+  paper: ""
+---
+
+{/* MOCK DATA — written to preview the finished layout, not real project detail.
+Every claim, number and date below is invented. Replace before launch. */}
+
+{/* Framework for type "experiment" (§18): Question · Hypothesis · Method ·
+Result · Learning. Five sections, so R11.5 is comfortable here.
+
+     This is the archive's only experiment, and the only entry where the answer
+     is mostly no. That is the point of keeping it. */}
+
+## Question
+
+Can a small vision model, fine-tuned on a few thousand phone photos, tell a
+clean surface from an unclean one well enough to be useful to someone doing
+sanitation inspections?
+
+The question is phrased so it could be answered no, which is what makes it an
+experiment rather than a project. I did not know the answer when I started, and
+by the end I had one I did not like.
+
+## Hypothesis
+
+I expected a clear split by difficulty. Easy frames — good light, an obvious
+stain — would be near-perfect, and the model would fall apart on the hard ones:
+glare off a steel counter, grease on a dark surface, anything shot in the
+underlit corner of a kitchen. If that were the failure mode, the useful
+conclusion would be that a small model works in good conditions and needs a
+re-shoot prompt, which is a genuinely useful product direction.
+
+That is not the split the data produced.
+
+## Method
+
+I collected 3,400 photographs from three commercial kitchens over six weeks, shot
+on two phone cameras by staff who already took inspection photos as part of their
+job. Real photos, taken for their own records, not staged for me.
+
+I labelled every frame clean or unclean against a written rule: a surface is
+unclean if a food-contact area shows residue visible at arm's length. Then I
+labelled a 400-image subset a second time, two weeks later, without looking at
+the first pass, so I could measure how consistent I was with myself.
+
+The baseline was deliberately strong rather than convenient: a frozen ImageNet
+model with a linear probe, which is the thing to beat before claiming fine-tuning
+bought anything. Held-out sets were split by kitchen, never by random frame,
+because random splits let a model memorise the specific surfaces of one room and
+score well for the wrong reason.
+
+Evidence either way was fixed in advance: above 90% would justify a product,
+below 80% would mean the approach was not viable at this data scale, and the
+middle would mean the ceiling was mine to raise.
+
+## Result
+
+Best accuracy was 78% top-1 on the held-out kitchens, against a linear probe
+baseline of 71%. Fine-tuning bought seven points, which is real but not enough to
+cross the threshold I had set.
+
+The number that reframed the whole thing came from the consistency check: my two
+independent labelling passes agreed with each other 84% of the time. So the
+model's 78% was within six points of the ceiling I had been measuring against —
+except that "84%" is not a property of sanitation inspection. It is a property of
+how loosely I had defined "residue visible at arm's length", and it moved when I
+tightened the rule.
+
+Error analysis was unambiguous once I looked. The model was fine on glare, fine
+on low light, and fine on grease. It was wrong on the same frames I had labelled
+twice with different answers.
+
+<MetricGrid />
+
+## Learning
+
+The answer generalises past this dataset in one direction and not another. It
+generalises as a caution: on a subjective visual task, the first thing to measure
+is how consistently _you_ label, because that number caps everything downstream
+and it is usually lower than anyone expects. It does not generalise as a claim
+about small models — 78% here says very little about a different task with a
+crisper definition.
+
+What I would do differently is spend the first week on the label rule rather than
+the first weekend on the data pipeline. I wrote the rule in an afternoon, then
+spent three months measuring a model against a moving target. Tightening the
+definition to something like "visible residue on a 10cm × 10cm patch" before
+collecting anything would have either raised the ceiling or told me in week one
+that the task was not well-posed enough to automate.
+
+I did not ship a product from this, and that is the honest result.

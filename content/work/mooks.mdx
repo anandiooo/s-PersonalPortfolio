@@ -1,0 +1,142 @@
+---
+title: "MOOKS"
+slug: "mooks"
+
+type: "product"
+category: "Mobile"
+status: "archived"
+
+startDate: "2025-02"
+endDate: "2025-06"
+
+shortDescription: "A study-group app built to find out whether scheduling was really the problem."
+
+role: "Product & frontend"
+teamSize: 2
+contribution:
+  "The React Native client — the group screen, the availability grid, and
+  the offline cache that let it work on campus wifi."
+
+outcome:
+  "Reached 312 sign-ups in one faculty, then stopped: the assumption it was
+  built on turned out to be wrong, and the numbers said so within a term."
+
+metrics:
+  - label: "Sign-ups"
+    value: "312"
+  - label: "Weekly active"
+    value: "41"
+  - label: "Duration"
+    value: "5 months"
+
+context:
+  event: null
+  eventNote: null
+  placement: null
+  duration: "5 months"
+
+retrospective: >-
+  We assumed students did not study together because coordinating a time was hard.
+  It was not hard; it was mildly annoying, and mild annoyance is not what stops
+  people. What stopped them was that asking four classmates to study implies they
+  might say no. The app removed the scheduling friction and left the social
+  friction completely untouched, so 312 people signed up, 41 used it weekly, and
+  the drop-off was sharpest among exactly the students we most wanted to reach —
+  the ones who did not already have a group. I would spend the first two weeks
+  trying to falsify the premise rather than building the scheduler, because the
+  scheduler worked and it did not matter.
+
+priority: null
+cover: "/work/mooks/placeholder-cover.svg"
+coverAlt: "Abstract cover: plum-to-mauve gradient with stacked cards"
+
+technologies: [React Native, TypeScript, Firebase]
+
+links:
+  live: ""
+  github: ""
+  demo: ""
+  figma: ""
+  paper: ""
+---
+
+{/* MOCK DATA — written to preview the finished layout, not real project detail.
+Every claim, number and date below is invented. Replace before launch. */}
+
+{/* Framework for type "product" (§18): Context · Problem · Users · Insight ·
+Solution · Result · Reflection. Reflection lives in `retrospective`, so six
+sections render here and R11.5 holds.
+
+     This entry is archived. Stating that in the first paragraph is deliberate:
+     a reader who discovers the ending in the last section has been misled for
+     four sections. */}
+
+## Context
+
+MOOKS was a mobile app for forming study groups, built between February and June
+2025 by two of us and used by a few hundred students in one faculty. It is on this
+site because it stopped, and because the reason it stopped is more useful than a
+successful version would have been.
+
+It never had a paid tier, a growth plan or a business model. It existed to answer
+a question we had, and it answered it.
+
+## Problem
+
+As we understood it at the time: students who wanted to study together could not
+find each other and could not agree on a time. Group chats fragment, someone
+proposes a slot, three people reply, the thread dies, and the session never
+happens. We had watched this happen in our own classes for two years and assumed
+the bottleneck was coordination — specifically, the absence of a shared calendar
+that knew everyone's timetable.
+
+That framing is what made the project feel obviously worth building. It is also
+the framing that was wrong, and nothing about it looked wrong from the inside.
+
+## Users
+
+312 students in one faculty signed up over the first six weeks, mostly through
+group chats of our own. Peak weekly active was 41. Retention past the first
+session created was poor, and it degraded from there.
+
+The distribution is the part worth stating plainly, because it is where the
+assumption died. Students who already had a study group used MOOKS happily and
+kept using it — it saved them a step. Students who did not have a group signed up
+at the same rate and then never created a session. Our target users were the
+second group, and they were the ones who left.
+
+## Insight
+
+The insight arrived late, from reading the drop-off rather than from talking to
+anyone: for a student with no study group, the hard part is not finding a time.
+It is that proposing a session to four classmates is a small social risk, and an
+app does not reduce that risk. It can make the scheduling trivially easy, which
+is what we built, and the student still has to be the one who asks.
+
+Every feature we had designed addressed the part that was already easy. That is a
+much more comfortable mistake to make than it sounds — the scheduler was a real
+problem, we solved it well, and we had a working product with a measurable
+outcome. It just was not the problem standing between us and the users we wanted.
+
+## Solution
+
+The client is React Native with a Firebase backend, and the part worth explaining
+is the offline cache. Campus wifi drops constantly in the buildings where students
+actually study, and an availability grid that shows stale data is worse than one
+that shows none — it produces confident wrong answers about who is free.
+
+So availability was modelled as last-known-per-person with an explicit timestamp
+on the face of the grid, rather than as live state. A cell you had not refreshed
+since this morning was rendered differently from one refreshed a minute ago. It
+is a small thing that took a disproportionate amount of the build, and it is the
+one piece of the app I would defend without qualification.
+
+## Result
+
+<MetricGrid />
+
+We archived it in June 2025 rather than continuing to iterate. The honest reason
+is that the fix the data pointed at — making it less socially costly to propose a
+session — was a different product, closer to a matching service than a calendar,
+and neither of us wanted to build that one. Keeping MOOKS alive with a better
+scheduler would have been work in service of a premise we no longer believed.
