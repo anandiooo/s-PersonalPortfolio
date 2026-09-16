@@ -117,10 +117,17 @@ manual checks rot:
 ### 8. Maintenance page and the production pause switch
 
 - **`/maintenance`** — a status page built from the 404's shape: a status
-  eyebrow, a headline and message from `site.config.ts`, the availability line,
-  and the email/CV buttons. Server component, so no client JS (R25.1), and it
-  reads with JavaScript off (R15.3). `noindex, follow` (R31.3) and deliberately
-  absent from the sitemap, exactly like `/404`.
+  eyebrow, a headline and message from `site.config.ts`. Server component, so no
+  client JS (R25.1), and it reads with JavaScript off (R15.3). `noindex, follow`
+  (R31.3) and deliberately absent from the sitemap, exactly like `/404`.
+- **It carries the headline and the message and nothing else.** The availability
+  line and the email/CV buttons were removed at your request while the site is
+  paused. That is a content decision rather than a deviation, and the distinction
+  is worth stating because it would be easy to file it as one: nothing in §8
+  requires contact actions on this page. R8.10 constrains the *form* of the email
+  link, not its presence on every route; R14.2 is a SHOULD; and R15.1's "MUST
+  include the email" is about the 404, which still renders `ContactActions` and
+  is checked for it on every run.
 - **Both status pages render with no chrome, and that is the point.** A nav bar
   on a paused site is a loop: every link in it redirects straight back to the
   page carrying it. So the header and footer moved out of the root layout and
@@ -142,7 +149,9 @@ manual checks rot:
 - **What still serves while paused** — `_next/` assets, the `/og` cards (so a
   link pasted into Slack still previews), and static files, `/cv.pdf` above all:
   a recruiter holding that link should not be blocked by a pause. Next checks
-  redirects _before_ the filesystem, so those exclusions are explicit.
+  redirects _before_ the filesystem, so those exclusions are explicit. Note that
+  this keeps an *already-shared* CV link working; it is not a claim that the
+  maintenance page links the CV, which it no longer does.
 - **The `source` pattern is the fragile part of the feature, not an incidental
   detail.** Three things about it:
   - Getting it wrong ships a maintenance page whose own CSS and JS 404 — hence

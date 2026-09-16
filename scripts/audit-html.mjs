@@ -30,35 +30,56 @@ if (!fs.existsSync(APP)) {
  * live in `src/app/(site)/layout.tsx`, and the two status pages sit outside that
  * group on purpose, so R8.1/R8.9 are only checked where they are actually
  * claimed. See docs/status.md.
+ *
+ * `contact` records whether the route carries the email/CV actions, and gates
+ * R8.10 and R14.2 for the same reason: `/maintenance` carries neither while the
+ * site is paused. Only `/maintenance` is `false` — the 404 keeps them, because
+ * R15.1 requires the email there.
  */
 const ROUTES = [
-  { route: "/", file: "index.html", indexable: true, chrome: true },
-  { route: "/work", file: "work.html", indexable: true, chrome: true },
+  { route: "/", file: "index.html", indexable: true, chrome: true, contact: true },
+  { route: "/work", file: "work.html", indexable: true, chrome: true, contact: true },
   {
     route: "/photography",
     file: "photography.html",
     indexable: true,
     chrome: true,
+    contact: true,
   },
-  { route: "/about", file: "about.html", indexable: true, chrome: true },
+  {
+    route: "/about",
+    file: "about.html",
+    indexable: true,
+    chrome: true,
+    contact: true,
+  },
   // R7.2 — one case study stands in for all six; they share a single template.
   {
     route: "/work/chiro",
     file: path.join("work", "chiro.html"),
     indexable: true,
     chrome: true,
+    contact: true,
   },
   // R31.1's canonical/OG do not apply: a 404 has no canonical URL and is
   // deliberately noindex. R15.1, R8.10 and R14.2 still do; R8.1/R8.9 do not,
   // because this route is chrome-free.
-  { route: "/404", file: "_not-found.html", indexable: false, chrome: false },
-  // A status page, same treatment as the 404: no canonical, noindex, no chrome,
-  // and absent from the sitemap for the same reasons.
+  {
+    route: "/404",
+    file: "_not-found.html",
+    indexable: false,
+    chrome: false,
+    contact: true,
+  },
+  // A status page, same treatment as the 404 for chrome — no canonical, noindex,
+  // and absent from the sitemap for the same reasons. It is the one route with
+  // no contact actions, so R8.10/R14.2 are asserted in the negative below.
   {
     route: "/maintenance",
     file: "maintenance.html",
     indexable: false,
     chrome: false,
+    contact: false,
   },
 ];
 
@@ -76,7 +97,7 @@ const tags = (html, name) =>
 
 const attr = (tag, name) => tag.match(new RegExp(`${name}="([^"]*)"`))?.[1];
 
-for (const { route, file, indexable, chrome } of ROUTES) {
+for (const { route, file, indexable, chrome, contact } of ROUTES) {
   const full = path.join(APP, file);
   if (!fs.existsSync(full)) {
     failures.push(`${route}  missing from build output (${file})`);
@@ -107,12 +128,24 @@ for (const { route, file, indexable, chrome } of ROUTES) {
       !/<nav\b[^>]*aria-label="Main"/.test(html) && !/<footer\b/.test(html),
     );
   }
-  check(route, "R8.10 real mailto: link", /href="mailto:[^"]+@/.test(html));
-  check(
-    route,
-    "R14.2 CV link uses download attribute",
-    /<a\b[^>]*href="\/cv\.pdf"[^>]*download=/.test(html),
-  );
+  // R8.10 / R14.2 — the contact actions. Asserted where claimed, and asserted
+  // absent where not: `/maintenance` carries neither while the site is paused,
+  // and a maintenance page that grows a stray mailto or CV link should be a
+  // deliberate act, not something that slips past a check nobody was making.
+  if (contact) {
+    check(route, "R8.10 real mailto: link", /href="mailto:[^"]+@/.test(html));
+    check(
+      route,
+      "R14.2 CV link uses download attribute",
+      /<a\b[^>]*href="\/cv\.pdf"[^>]*download=/.test(html),
+    );
+  } else {
+    check(
+      route,
+      "R8.10/R14.2 no contact actions (page carries headline only)",
+      !/href="mailto:[^"]+@/.test(html) && !/href="\/cv\.pdf"/.test(html),
+    );
+  }
 
   // R29.7 — the skip link must be the *first* focusable element, not merely
   // present, or it lands after other controls.
@@ -223,7 +256,9 @@ for (const { route, file, indexable, chrome } of ROUTES) {
     check(route, "R31.1 og:image", /property="og:image"/.test(html));
     check(route, "R31.1 twitter card", /name="twitter:card"/.test(html));
   } else {
-    check(route, "404 is noindex", /noindex/.test(html));
+    // R31.3 — for the two status pages: no canonical, no OG, and never indexed.
+    // The label is deliberately generic; `route` is printed alongside it.
+    check(route, "R31.3 is noindex", /noindex/.test(html));
   }
 }
 
