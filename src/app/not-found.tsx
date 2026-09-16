@@ -6,8 +6,13 @@ import { ContactActions } from "@/components/layout/ContactActions";
  * 404 — SRS §7.
  *
  * A 404 is a navigation failure, so this page is a navigation aid: it says what
- * happened in one line and offers the routes that actually exist. R8.9 (footer
- * on every route) is satisfied by the root layout, not by this file.
+ * happened in one line and offers the routes that actually exist.
+ *
+ * No header and no footer: this file sits outside the `(site)` route group, so
+ * it renders bare — the same treatment as `/maintenance`. R8.9 is knowingly not
+ * met here; the deviation is recorded in docs/status.md. It stays a usable
+ * navigation aid regardless, because the route list and the contact actions
+ * below are self-sufficient.
  */
 export const metadata = {
   title: "Not found",

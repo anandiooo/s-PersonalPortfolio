@@ -16,6 +16,14 @@ import { site } from "@site";
  * A status page is a navigation failure of a different kind than the 404, so
  * this follows the 404's shape rather than inventing a second one: what
  * happened, said plainly, and the two things a visitor can still do.
+ *
+ * This file sits outside the `(site)` route group, so it renders with no header
+ * and no footer. Both are deliberate and recorded in docs/status.md. A nav bar
+ * would be a loop here: while the site is paused every link in it redirects
+ * straight back to this page. `justify-center` then centres the block on the
+ * screen, which is only meaningful because the chrome is gone and `flex-1` now
+ * fills the viewport outright. The text stays left-aligned — this site never
+ * centres text.
  */
 export const metadata = {
   title: "Under maintenance",
@@ -31,7 +39,7 @@ export default function Maintenance() {
   return (
     <main
       id="main"
-      className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-s-12 px-s-6 py-s-24"
+      className="mx-auto flex w-full max-w-3xl flex-1 flex-col justify-center gap-s-12 px-s-6 py-s-24"
     >
       <div className="flex flex-col gap-s-3">
         <p className="text-text-muted font-mono text-step-n1 tracking-wide uppercase">

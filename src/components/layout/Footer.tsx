@@ -3,8 +3,10 @@ import { site } from "@site";
 /**
  * Site footer — SRS §8.2, R8.8, R8.9.
  *
- * R8.9 is why this lives in the root layout rather than per page: it renders on
- * every route, including the 404.
+ * R8.9 is why this renders on every content route from a single place: it lives
+ * in `(site)/layout.tsx` rather than in each page. It deliberately does NOT
+ * render on the two status pages — `/maintenance` and the 404 — which sit
+ * outside that group. See docs/status.md.
  *
  * Server component — no client JS (§25).
  */

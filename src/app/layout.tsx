@@ -1,7 +1,5 @@
 import type { Metadata } from "next";
 
-import { Footer } from "@/components/layout/Footer";
-import { Header } from "@/components/layout/Header";
 import { fontMono, fontSans } from "@/lib/fonts";
 import { site } from "@site";
 
@@ -10,8 +8,14 @@ import "@/styles/globals.css";
 /**
  * Root layout — SRS §8, §23.
  *
- * R8.1 / R8.9 — header and footer are here rather than in each page, so every
- * route gets them, including the 404 and any route added later.
+ * The document shell only: `<html>`, `<body>`, the fonts, the default metadata
+ * and the skip link.
+ *
+ * R8.1 / R8.9 used to be satisfied here, on the reasoning that putting the
+ * header and footer above every route meant every route got them — including
+ * the 404 and anything added later. That is no longer true. The chrome now
+ * lives in `(site)/layout.tsx` so the two status pages can render without it;
+ * see that file, and docs/status.md for the recorded deviation.
  */
 export const metadata: Metadata = {
   // R31.1 — makes every relative canonical and OG URL absolute.
@@ -35,7 +39,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="bg-bg text-text flex min-h-dvh flex-col">
         {/*
           R29.7 — the skip link is the first focusable element on every page and
-          stays out of the way until it is focused.
+          stays out of the way until it is focused. It is kept here rather than
+          in `(site)/layout.tsx` so the requirement holds uniformly, though on
+          the chrome-free status pages there is no navigation to skip.
         */}
         <a
           href="#main"
@@ -44,12 +50,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           Skip to content
         </a>
 
-        {/* R8.1 — persistent navigation, a sticky top bar (see Header). */}
-        <Header />
-
         {children}
-
-        <Footer />
       </body>
     </html>
   );
