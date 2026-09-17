@@ -6,8 +6,8 @@ type: "hackathon"
 category: "Agritech"
 status: "shipped"
 
-startDate: "2025-09"
-endDate: "2025-09"
+startDate: "2026-07"
+endDate: "2026-07"
 
 shortDescription: "Cooperative bookkeeping that works over SMS, for farms with no signal."
 
@@ -17,8 +17,8 @@ contribution: "The offline write queue, the SMS gateway bridge, and the conflict
   resolution rules between them."
 
 outcome:
-  "Garuda Hacks 7.0 finalist; 240 queued records synced with no data loss in
-  a staged 6-hour network blackout test."
+  "240 queued records synced with no data loss in a staged 6-hour network
+  blackout test."
 metrics:
   - label: "Teams"
     value: "100+"
@@ -30,14 +30,14 @@ metrics:
 context:
   event: "Garuda Hacks 7.0"
   eventNote: "Indonesia's largest student hackathon, 100+ teams"
-  placement: "Finalist"
+  placement: null
   duration: "36 hours"
 
 retrospective: "We spent four of the thirty-six hours on a login screen that the
   judges never saw, because we were scared of the sync layer and did the easy thing
   first. The sync layer is the only part anyone asked about."
 
-priority: 3
+priority: null
 cover: "/work/tetani/placeholder-cover.svg"
 coverAlt: "Abstract cover art: a dotted signal path broken by a gap"
 technologies: [Kotlin, FastAPI, PostgreSQL, Redis, Docker]
@@ -92,7 +92,7 @@ break on device ID.
 
 <MetricGrid />
 
-Finalist out of 100+ teams. In the staged test we cut the network for six hours
+Entered for Garuda Hacks 7.0. In the staged test we cut the network for six hours
 and queued 240 records across three devices; all 240 arrived once the link
 returned, with no duplicates and no losses.
 

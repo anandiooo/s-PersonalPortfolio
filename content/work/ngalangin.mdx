@@ -2,57 +2,58 @@
 title: "Ngalangin"
 slug: "ngalangin"
 
-type: "client"
-category: "Web"
+type: "ai"
+category: "Computer Vision"
 status: "shipped"
 
-startDate: "2025-07"
-endDate: "2025-10"
+startDate: "2026-02"
+endDate: "2026-06"
 
-shortDescription: "Client web build: a booking flow rebuilt around the way the staff actually take bookings."
+shortDescription: "Reading road-surface damage off ordinary phone footage, for a course that asked for a working prototype."
 
-role: "Full-stack developer"
+role: "Model and training pipeline"
 teamSize: 3
 contribution:
-  "The booking flow end to end — the availability model, the staff-facing
-  calendar, and the migration of 1,900 existing bookings off the old spreadsheet."
+  "The labelling tool the team worked in, the training pipeline, and the
+  per-segment scoring that turns frame detections into a road condition."
 
-outcome: "Replaced the phone-and-spreadsheet flow; median booking time fell from
-  about six minutes to under ninety seconds, and double-bookings stopped entirely."
+outcome:
+  "0.79 mAP@0.5 on held-out streets from a different district, on a prototype
+  that ran on a mid-range phone at 6 FPS."
 
 metrics:
-  - label: "Booking time"
-    value: "6 min → 90 s"
-  - label: "Duration"
-    value: "4 months"
-  - label: "Bookings migrated"
-    value: "1,900"
+  - label: "mAP@0.5"
+    value: "0.79"
+  - label: "Frames labelled"
+    value: "5,800"
+  - label: "On-device"
+    value: "6 FPS"
 
 context:
-  event: null
-  eventNote: null
+  event: "BINUS — Computer Vision"
+  eventNote: "Course project at Bina Nusantara University, graded on a working prototype and a written report"
   placement: null
-  duration: "4 months"
+  duration: "5 months"
 
 retrospective: >-
-  We designed the availability model before we watched anyone take a booking, and
-  it was wrong in a way no amount of review would have caught: the system treated
-  a room as unavailable the moment it was held, but the staff routinely hold two
-  options for the same guest for an hour while the guest decides. That is a real
-  business rule, not a bug, and our model called it a conflict. We only found it
-  because we sat in the back office for an afternoon. Two weeks of the build went
-  into retrofitting holds, and moving that afternoon to the first week would have
-  saved most of it.
+  We spent the first six weeks trying to detect damage in single frames, and the
+  numbers never moved past mediocre. The failure was not the model: a pothole is
+  obvious across a second of video and close to a coin flip in any one frame, so
+  we had built a hard problem out of an easy one by throwing the time dimension
+  away. Scoring per road segment instead of per frame lifted the result more than
+  any architecture change we tried. The lesson generalises past this project —
+  before tuning a model, check that the unit you are predicting on is the unit
+  the question is actually about.
 
 priority: null
 cover: "/work/ngalangin/placeholder-cover.svg"
-coverAlt: "Abstract cover: green-to-teal gradient with a calendar grid"
+coverAlt: "Abstract cover: slate-to-teal gradient with a fractured road line"
 
-technologies: [Next.js, TypeScript, PostgreSQL, Tailwind CSS]
+technologies: [Python, PyTorch, YOLOv8, OpenCV, TensorFlow Lite]
 
 links:
   live: ""
-  github: ""
+  github: "https://github.com/placeholder/ngalangin"
   demo: ""
   figma: ""
   paper: ""
@@ -61,85 +62,67 @@ links:
 {/* MOCK DATA — written to preview the finished layout, not real project detail.
 Every claim, number and date below is invented. Replace before launch. */}
 
-{/* Framework for type "client" (§18): Brief · Constraints · Solution ·
-Delivery · Result. Five sections. */}
+{/* Framework for type "ai" (§18): Problem · Data · Approach · Model ·
+Evaluation · Result · Lessons. "Model" is folded into Approach and Lessons lives
+in `retrospective`, which keeps this at five rendered sections (R11.5). */}
 
-## Brief
+## Problem
 
-The client ran bookings by phone and WhatsApp, and wrote every confirmed booking
-into one spreadsheet that three people shared. They asked for "an online booking
-system so guests can book themselves."
+Road damage gets reported by the people who hit it, which means it gets reported
+unevenly: the streets with the most traffic and the loudest residents are the
+ones that get fixed. The course brief asked for a working prototype that could
+grade a road from footage anyone could collect, on hardware anyone already has.
 
-That is not what they needed, and the useful part of the project was the two
-weeks spent working out what they did need. Guests were not asking to self-serve.
-The front desk was drowning in the _coordination_ — checking the spreadsheet,
-phoning back to confirm, checking again before committing, and re-checking when a
-second staff member had edited the same row. The request described a guest-facing
-feature; the problem was an internal one.
+The interesting constraint was the last one. A model that needs a GPU is a model
+that never leaves the lab, so from the first week we treated on-device inference
+as part of the problem rather than a later optimisation.
 
-## Constraints
+## Data
 
-Three things shaped everything downstream.
+We collected about four hours of footage from three people's commutes, filmed on
+phones mounted on handlebars and dashboards — deliberately the worst framing we
+could get, because that is what the input would actually look like. Every tenth
+frame went into a labelling set, 5,800 frames in total, each annotated with
+boxes for potholes, cracking and patching.
 
-The spreadsheet could not be switched off on day one. It had four years of
-bookings in it and it was the only record of who was staying where. Whatever we
-built had to run alongside it until the staff trusted it, and the migration had
-to be reversible.
+The labelling tool was the piece of work that paid for itself. Two of us
+annotated the first 400 frames in parallel so we could measure agreement, and
+that pass found we disagreed on where a patch ended and ordinary discolouration
+began. The rule we wrote afterwards was short and it removed most of the noise.
 
-One member of staff genuinely understood the booking rules — the unofficial ones
-about peak weekends, repeat guests, and the room that is technically bookable but
-should not be. She was not a developer and had no interest in becoming one. The
-system had to encode her rules, which meant we had to extract them from her
-without asking her to write them down as rules.
+## Approach
 
-And the season was three months away. Missing it meant launching into the busiest
-fortnight of the year, which nobody wanted.
+The pipeline is a detector plus a scoring layer, and the scoring layer is where
+the project actually lives. A YOLOv8n detector runs over frames, and the
+detections for a stretch of road are aggregated into a condition per segment
+rather than reported per frame.
 
-## Solution
+That aggregation is the whole idea. A pothole is unambiguous across a second of
+video and near-random in a single frame, so per-frame output is noisy in a way
+that no amount of training fixes. Requiring a detection to persist across
+consecutive frames, then weighting by how much of the frame it occupies, gave a
+segment score that was stable enough to rank streets against each other.
 
-The availability model is the whole build, and it is a hold-based one rather than
-a booking-based one. A room is not free or taken; it is free, held, or committed.
-A hold expires on its own and blocks nobody but the person holding it. That single
-decision answers the constraint we found in the back office, and it is the part of
-the system the staff describe as the feature, even though no guest ever sees it.
-
-The staff calendar renders availability as a grid the desk can read at a glance,
-because the desk works on paper and always has. We did not try to move them to a
-list view, a search-first flow, or anything that assumed they knew the guest's
-name before they started. It looks like the spreadsheet and behaves like a
-database, which is the least interesting design decision here and the one that
-got it adopted in a week.
-
-The guest flow is four fields and a date. We cut the account requirement
-entirely — no login, no password, a confirmation link over WhatsApp. Every field
-we removed was one the front desk had been re-typing from a phone call anyway.
-
-## Delivery
-
-We ran both systems in parallel for five weeks. Every booking taken in the new
-system wrote a row into the old spreadsheet as well, so if the staff lost
-confidence they could fall back to the process they already trusted without
-losing anything. Nobody fell back after the second week, and we turned the
-mirror off at the end of the parallel run.
-
-The migration moved 1,900 bookings across in one pass, dry-run twice against a
-copy of the production database first. We deliberately migrated only bookings
-from the previous twelve months and left the older ones in a read-only archive,
-because the staff had no use for them and every extra row was another chance to
-get a date wrong.
-
-The official handover was two sessions with the desk team and a one-page
-document, and the code went to the client's repository with the rest of their
-systems. They have run it themselves since.
-
-## Result
+## Evaluation
 
 <MetricGrid />
 
-Median booking time across the desk fell from about six minutes to under ninety
-seconds, measured from the first fortnight of parallel running against the last
-fortnight of the old process. Double-bookings stopped completely — not because
-the software is clever, but because the hold model means there is no longer a
-window in which two people can both believe a room is free.
+{/* PLACEHOLDER: replace with the real evaluation detail */}
 
-The number the client cares about is different: the desk stopped working evenings.
+We split by district, not by frame. Splitting randomly would have put frames
+from the same street on both sides of the line, and the model would have scored
+well by recognising the street. The held-out set is three districts none of the
+training footage came from, which is a harder and more honest number.
+
+0.79 mAP@0.5 for the detector; the segment score agreed with our own manual
+grading of 40 held-out segments in 34 cases.
+
+## Result
+
+The prototype runs at 6 FPS on a mid-range Android phone through TensorFlow
+Lite, which is enough to grade a road at walking pace and not enough for a car.
+For the course that was the deliverable, and it was graded on the prototype
+running live rather than on the report.
+
+We did not take it further. Grading roads is only useful with a map and a
+maintenance workflow behind it, and neither of those is a course project.

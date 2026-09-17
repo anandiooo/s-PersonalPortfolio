@@ -3,58 +3,56 @@ title: "MOOKS"
 slug: "mooks"
 
 type: "product"
-category: "Mobile"
-status: "archived"
+category: "IoT"
+status: "in-progress"
 
-startDate: "2025-02"
-endDate: "2025-06"
+startDate: "2026-09"
+endDate: null
 
-shortDescription: "A study-group app built to find out whether scheduling was really the problem."
+shortDescription: "A counter-top sensor that knows what is in the kitchen and when it turns."
 
-role: "Product & frontend"
-teamSize: 2
+role: "Hardware, firmware and client"
+teamSize: 1
 contribution:
-  "The React Native client — the group screen, the availability grid, and
-  the offline cache that let it work on campus wifi."
+  "The sensor board and its firmware, the expiry model on the server, and the
+  phone client that surfaces what is about to turn."
 
 outcome:
-  "Reached 312 sign-ups in one faculty, then stopped: the assumption it was
-  built on turned out to be wrong, and the numbers said so within a term."
+  "In progress since September 2026: the second board revision reads reliably at
+  30 cm, and the expiry model has been right on 8 of 10 staged baskets."
 
 metrics:
-  - label: "Sign-ups"
-    value: "312"
-  - label: "Weekly active"
-    value: "41"
-  - label: "Duration"
-    value: "5 months"
+  - label: "Started"
+    value: "Sep 2026"
+  - label: "Board revision"
+    value: "v2"
+  - label: "Baskets called right"
+    value: "8 / 10"
 
 context:
   event: null
   eventNote: null
   placement: null
-  duration: "5 months"
+  duration: "Ongoing"
 
 retrospective: >-
-  We assumed students did not study together because coordinating a time was hard.
-  It was not hard; it was mildly annoying, and mild annoyance is not what stops
-  people. What stopped them was that asking four classmates to study implies they
-  might say no. The app removed the scheduling friction and left the social
-  friction completely untouched, so 312 people signed up, 41 used it weekly, and
-  the drop-off was sharpest among exactly the students we most wanted to reach —
-  the ones who did not already have a group. I would spend the first two weeks
-  trying to falsify the premise rather than building the scheduler, because the
-  scheduler worked and it did not matter.
+  The first board was designed around the sensor I could get quickly rather than
+  the one the problem needed, and it could not see through a plastic bag — which
+  is how most of a kitchen is actually stored. Two weeks went into firmware
+  workarounds for a limitation that was never going to be solved in firmware. The
+  second revision changed the sensing approach entirely and read correctly on the
+  first afternoon. I should have spent a week testing three sensors on real
+  groceries before designing a board around any of them.
 
-priority: null
+priority: 2
 cover: "/work/mooks/placeholder-cover.svg"
-coverAlt: "Abstract cover: plum-to-mauve gradient with stacked cards"
+coverAlt: "Abstract cover: amber-to-rose gradient with a sweeping sensor arc"
 
-technologies: [React Native, TypeScript, Firebase]
+technologies: [ESP32, PlatformIO, TypeScript, SQLite, Next.js]
 
 links:
   live: ""
-  github: ""
+  github: "https://github.com/placeholder/mooks"
   demo: ""
   figma: ""
   paper: ""
@@ -67,76 +65,82 @@ Every claim, number and date below is invented. Replace before launch. */}
 Solution · Result · Reflection. Reflection lives in `retrospective`, so six
 sections render here and R11.5 holds.
 
-     This entry is archived. Stating that in the first paragraph is deliberate:
-     a reader who discovers the ending in the last section has been misled for
-     four sections. */}
+     Written as in-progress, so E6 asks for present tense throughout and the
+     Result section states what exists now rather than an ending. */}
 
 ## Context
 
-MOOKS was a mobile app for forming study groups, built between February and June
-2025 by two of us and used by a few hundred students in one faculty. It is on this
-site because it stopped, and because the reason it stopped is more useful than a
-successful version would have been.
+MOOKS is a counter-top device that watches what goes into a kitchen and tells
+you what is about to turn. It started in September 2026 and is still being
+built; the board is on its second revision and the client is roughly a month
+behind it.
 
-It never had a paid tier, a growth plan or a business model. It existed to answer
-a question we had, and it answered it.
+The name is the sound the thing is named after, which is the amount of thought
+that went into it.
 
 ## Problem
 
-As we understood it at the time: students who wanted to study together could not
-find each other and could not agree on a time. Group chats fragment, someone
-proposes a slot, three people reply, the thread dies, and the session never
-happens. We had watched this happen in our own classes for two years and assumed
-the bottleneck was coordination — specifically, the absence of a shared calendar
-that knew everyone's timetable.
+Household food waste is not a storage problem and it is not a shopping problem.
+It is a memory problem with a delay fuse. Something is bought, put somewhere
+reasonable, and then the next two weeks happen — and the item is discovered at
+the back of a shelf in a state that makes the decision for you. The waste is
+rarely one large event; it is a steady trickle of small ones that nobody
+notices, which is exactly why it is hard to fix by trying harder.
 
-That framing is what made the project feel obviously worth building. It is also
-the framing that was wrong, and nothing about it looked wrong from the inside.
+Every existing answer I looked at asks the user to do data entry. An app wants
+you to scan a receipt, or type items in as you unpack. That is a tax charged at
+the precise moment you are least willing to pay it, and it fails the same way
+every habit-tracking app fails: the tool is only as good as your worst week.
 
 ## Users
 
-312 students in one faculty signed up over the first six weeks, mostly through
-group chats of our own. Peak weekly active was 41. Retention past the first
-session created was poor, and it degraded from there.
+Me, and my household — which is the honest answer and it changes the design
+more than it sounds. There is no account system, no sharing, no permissions.
+One person sets it up and everyone else has to tolerate it, so the device has to
+be right without being told anything, because nobody in the house is going to
+maintain it.
 
-The distribution is the part worth stating plainly, because it is where the
-assumption died. Students who already had a study group used MOOKS happily and
-kept using it — it saved them a step. Students who did not have a group signed up
-at the same rate and then never created a session. Our target users were the
-second group, and they were the ones who left.
+That constraint is what rules out the entire category of solutions that ask for
+input. The device either notices on its own or it does not exist.
 
 ## Insight
 
-The insight arrived late, from reading the drop-off rather than from talking to
-anyone: for a student with no study group, the hard part is not finding a time.
-It is that proposing a session to four classmates is a small social risk, and an
-app does not reduce that risk. It can make the scheduling trivially easy, which
-is what we built, and the student still has to be the one who asks.
+The insight is that you do not need to identify food to know it is about to
+turn. You need to know when it arrived and roughly what class of thing it is.
 
-Every feature we had designed addressed the part that was already easy. That is a
-much more comfortable mistake to make than it sounds — the scheduler was a real
-problem, we solved it well, and we had a working product with a measurable
-outcome. It just was not the problem standing between us and the users we wanted.
+Weight and odour together separate the categories that matter — produce, dairy,
+bread, leftovers — well enough to attach the right shelf life, and the moment of
+arrival is measurable directly rather than inferred. That drops the hard problem
+(what is this?) for an easy one (when did this appear, and what family is it?).
+A confidence-scored guess with a visible "I am not sure" state is more useful on
+a counter than a system that demands to be told.
 
 ## Solution
 
-The client is React Native with a Firebase backend, and the part worth explaining
-is the offline cache. Campus wifi drops constantly in the buildings where students
-actually study, and an availability grid that shows stale data is worse than one
-that shows none — it produces confident wrong answers about who is free.
+The board is an ESP32 with a load cell and a small gas sensor, sitting under a
+shelf liner and sampling continuously. Arrival is a step change in weight that
+persists; the gas signature over the following hours assigns a family. All of it
+runs locally — no camera, nothing leaving the kitchen, which is as much a
+decision about what I am willing to build as about privacy.
 
-So availability was modelled as last-known-per-person with an explicit timestamp
-on the face of the grid, rather than as live state. A cell you had not refreshed
-since this morning was rendered differently from one refreshed a minute ago. It
-is a small thing that took a disproportionate amount of the build, and it is the
-one piece of the app I would defend without qualification.
+The server holds one table: an item, when it arrived, what family it was
+assigned, and a shelf life drawn from that family. The expiry model is
+deliberately simple and deliberately visible. The client shows three states —
+fine, turning, and past — and the only interaction it offers is to overrule the
+device, because the device will be wrong sometimes and a wrong device you cannot
+correct is one you unplug.
+
+The second board revision replaced the original sensor with a different sensing
+approach after the first one turned out to be blind through a plastic bag, which
+is how most of a kitchen is actually stored.
 
 ## Result
 
 <MetricGrid />
 
-We archived it in June 2025 rather than continuing to iterate. The honest reason
-is that the fix the data pointed at — making it less socially costly to propose a
-session — was a different product, closer to a matching service than a calendar,
-and neither of us wanted to build that one. Keeping MOOKS alive with a better
-scheduler would have been work in service of a premise we no longer believed.
+It is not finished. The current revision reads reliably at 30 cm through a shelf
+liner, and on ten staged baskets the expiry call was right eight times — both
+misses were the same family, and both were the device being confident when it
+should have said it was unsure. The client is behind the hardware and currently
+shows nothing the device cannot tell it, which is the right order to build this
+in and also the reason there is no screenshot on this page yet.

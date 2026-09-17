@@ -6,8 +6,8 @@ type: "ai"
 category: "Computer Vision"
 status: "shipped"
 
-startDate: "2026-04"
-endDate: "2026-07"
+startDate: "2026-07"
+endDate: "2026-08"
 
 shortDescription: "Vision system that flags unsafe conditions from CCTV in real time."
 
@@ -15,7 +15,7 @@ role: "ML engineer"
 teamSize: 3
 contribution: "Dataset pipeline, YOLO fine-tuning, inference service and its API."
 
-outcome: "GEMASTIK 2026 finalist; 91% mAP@0.5 on the held-out set at 24 FPS."
+outcome: "91% mAP@0.5 on the held-out set at 24 FPS, on the edge hardware the site already owned."
 metrics:
   - label: "mAP@0.5"
     value: "0.91"
@@ -27,15 +27,15 @@ metrics:
 context:
   event: "GEMASTIK 2026"
   eventNote: "National ICT competition run by Indonesia's Ministry of Education"
-  placement: "Finalist"
-  duration: "3 months"
+  placement: null
+  duration: "3 weeks"
 
 retrospective: "We tuned the detector before we understood the failure modes, so
   two weeks went into hyperparameters that were never the bottleneck. Labelling
   consistency was the bottleneck. I would build the audit pass before the first
   training run next time."
 
-priority: 2
+priority: 3
 cover: "/work/weruh/placeholder-cover.svg"
 coverAlt: "Abstract cover art: detection frames over a dim grid"
 technologies: [Python, PyTorch, YOLOv8, FastAPI, Docker]
@@ -96,9 +96,9 @@ event, up from one in nine.
 
 ## Result
 
-GEMASTIK 2026 finalist. The system ran on the site's existing edge box at 24 FPS
-with headroom left, and produced a daily summary of flagged windows rather than a
-live alarm, which is what the safety team asked for after the first demo.
+Entered for GEMASTIK 2026. The system ran on the site's existing edge box at 24
+FPS with headroom left, and produced a daily summary of flagged windows rather
+than a live alarm, which is what the safety team asked for after the first demo.
 
 ## Lessons
 
