@@ -1,6 +1,6 @@
 # Design & UX pass — status
 
-_Last updated: 2026-09-16. Node v24.16.0, pnpm 11.5.0._
+_Last updated: 2026-09-17. Node v24.16.0, pnpm 11.5.0._
 
 This is the plan-of-record for the design work done after the initial build, and
 an honest ledger of what is finished, what is deliberately not, and what is
@@ -41,9 +41,12 @@ never used, the homepage `h1` was the same size as the word "Work", and one
 - Widened `--step-3…--step-5` (1.25 → ~1.333) and added a fluid `--step-6`
   display step, `clamp(2.125rem, 1.6rem + 2.2vw, 3.375rem)` — `rem`-bounded so it
   respects browser zoom (WCAG 1.4.4).
-- Added `--s-40`/`--s-48` (between-movement spacing) and `--radius-pill`.
-- **This is the one authorised SRS edit**, marked `AMENDED v2.1` in §26.1. §26.2
-  was not touched.
+- Added `--s-40`/`--s-48` (between-section spacing) and `--radius-pill`.
+- **Authorised SRS edits: two.** `AMENDED v2.1` in §26.1, and `AMENDED v2.2`
+  (2026-09-17) in §9.1, §10, §11.1, §12, §13 and §26.1 — the archive link closes
+  the work section, all four home sections sit at one uniform gap, and the same
+  page frame now runs on every content route (see _9. Page section hierarchy_).
+  §26.2 was not touched by either.
 
 _Verified:_ `pnpm run audit:html` colour-contrast gate passes every token pair;
 `pnpm layout` passes at 200% zoom.
@@ -56,8 +59,10 @@ _Verified:_ `pnpm run audit:html` colour-contrast gate passes every token pair;
 - **`SectionHeading`** — one component (mono ordinal + real-size heading +
   hairline) replaced the twelve duplicated grey labels. Ordinals `01…04` on the
   homepage only, because it is the contents page.
-- **Whitespace rhythm** — uniform section gaps replaced with grouped movements
-  (tight within a group, large between).
+- **Whitespace rhythm** — grouped movements (tight within a group, large
+  between), reverted to one uniform `--s-40` on 2026-09-17: the 01–04 ordinals
+  already carry the grouping, and the tighter pair made TRAJECTORY read as a
+  subdivision of the work. See _9. Page section hierarchy_ below.
 - **Clarity pass** — capsule buttons/badges, decorative borders removed, the
   accent restricted to CTAs and true conversion links (body links keep full-
   contrast text with an accent underline).
@@ -72,6 +77,12 @@ _Verified:_ `pnpm run audit:html` colour-contrast gate passes every token pair;
   and `ContributionBlock` distinct by type/space rather than a tinted panel.
 - `/about` and `/photography` share the same scale and headings; containment
   (R12.1–R12.3) and the single activities line (R13.3) preserved.
+- All four routes now run the homepage's page frame — an opening block, then one
+  wrapper at one gap holding the page's sections, the opening's break `--s-48`
+  everywhere. `/work` and `/photography` gained a real `SectionHeading`
+  ("Everything", "Gallery") and `/work` gained a contact section; `/about` gained
+  a lead line from `site.config.ts`. See _9. Page section hierarchy_ for the
+  per-route table and the reasons.
 
 ### 4. Apple HIG craft, legally
 
@@ -98,9 +109,10 @@ _Verified:_ `pnpm run audit:html` colour-contrast gate passes every token pair;
   rows, expanding in place to the full card, one open at a time, CSS-only
   animation, fully readable with JavaScript off.
 - **Removed on 2026-09-16 at your request.** The homepage is back to the SRS
-  §9.1 structure — HERO → FEATURED WORK → TRAJECTORY → ARCHIVE LINK → SHORT
-  ABOUT → CONTACT — and `/work` is once again the only route carrying the full
-  list, reached through the "All work" link.
+  §9.1 structure — HERO → FEATURED WORK (ending in the ARCHIVE LINK, §9.1
+  amended v2.2) → TRAJECTORY → SHORT ABOUT → CONTACT — and `/work` is once
+  again the only route carrying the full list, reached through the "All work"
+  link.
 - `ArchiveDisclosure.tsx` and the `.disclosure-panel` rules in `globals.css`
   went with it; the client-budget effect is noted below.
 
@@ -166,6 +178,88 @@ manual checks rot:
     A future route with a dot in it would need that rule revisited.
 - **Toggling means a redeploy** — the flag is read when the config is
   evaluated. That is inherent to routing config, and it matches R36.5.
+
+### 9. Page section hierarchy (2026-09-17)
+
+Three changes, all at your request, recorded in the SRS as `AMENDED v2.2`:
+
+- **One wrapper, one gap.** The four numbered sections are now four sibling
+  containers under a single wrapper, `--s-40` apart. The v2.1 grouping (01, 02
+  and the archive link tighter than 03 and 04) is gone. The reason is the one
+  the ordinals were already giving: four numbered headings declare four peers,
+  and the tighter pair said the opposite — that TRAJECTORY was a subdivision of
+  the work rather than a section of its own.
+- **The archive link closes section 01.** "All work" moved out of `page.tsx`
+  and into `FeaturedWork.tsx`, as the last row of the section it is the exit
+  from. It had been sitting between FEATURED WORK and TRAJECTORY as a
+  heading-less block — a section that belonged to neither.
+- **The lead's break is now the largest interval on the page.** The hero's break
+  was `--s-32` (128px), *smaller* than the 160px between the sections below it,
+  so the block the page reports to was outranked by its own contents. It is now
+  `--s-48` (192px). This was left as it was in the first pass rather than changed
+  on my own initiative; you called it, and `--s-48` was already defined and
+  unspent.
+
+#### The same frame on the other four routes (`/work`, `/photography`, `/about`, `/work/[slug]`)
+
+Applied at your request, so that landing anywhere on the site shows the same
+shape. Each route now has a lead block outside the wrapper and exactly one
+wrapper at one gap holding its `<section>`s, with no page-level `mt-*`:
+
+| route           | lead                                    | wrapper gap | sections                                                      |
+| --------------- | --------------------------------------- | ----------- | ------------------------------------------------------------- |
+| `/`             | hero                                    | `--s-40`    | 01 work · 02 trajectory · 03 about · 04 contact               |
+| `/work`         | `h1` + one sentence                     | `--s-40`    | Everything · Get in touch                                     |
+| `/photography`  | `h1` + one sentence                     | `--s-40`    | Gallery · Get in touch                                        |
+| `/about`        | `h1` + lead line + portrait + body      | `--s-40`    | Education · Activities · Get in touch                         |
+| `/work/[slug]`  | back link + hero                        | `--s-16`    | cover · contribution · narrative · retrospective · related · contact |
+
+Decisions inside that, each with a reason worth keeping:
+
+- **The lead's break is `--s-48` on every route**, not just `/`. The pair of
+  values is the point: wherever you land, the interval between the page's opening
+  and its sections is larger than any interval inside the sections. On the case
+  study the ratio is deliberately steeper (192px against 64px) because its blocks
+  are steps in one argument rather than peers.
+- **The case study's gap is `--s-16`, not the index routes' `--s-40`.** On `/work`
+  and `/photography` the sections are things a reader may take in any order, so
+  the gap separates them. On a case study they are read top to bottom, so the gap
+  is a pause inside one document, and the hierarchy is carried by the lead break
+  being three times larger than any of them.
+- **`/about`'s lead is a `<section>`, not a `<header>`.** It holds the portrait
+  and 200+ words of body — content a reader may want to jump to — where the other
+  routes' leads are a title and a sentence. `/work`, `/photography` and the case
+  study keep `<header>` mastheads.
+- **`/work` and `/photography` gained a real `SectionHeading`** ("Everything",
+  "Gallery"). Once a page is framed as sections, a list or grid floating under the
+  h1 is the one block whose place in the hierarchy is unstated (R29.2 — a section
+  is named by its own heading). The archive's cards went from `h2` to `h3` with
+  it; `WorkCard`'s doc comment says why both routes land on `h3`.
+- **`/work` gained a "Get in touch" section.** It was the only content route that
+  did not end with one. All four copies of that block are now the shared
+  `ContactSection` (`src/components/layout/ContactSection.tsx`), which takes the
+  ordinal as an optional prop — `/` is the only page that numbers its sections,
+  and `index="04"` is passed from there alone.
+- **Two SRS amendments came with it.** §9.1's homepage diagram gained the ARCHIVE
+  LINK under FEATURED WORK; §26.1's spacing note records `--s-48` as the lead
+  break. `/about` also gained `site.aboutLead`, which is outside Appendix B like
+  `shortAbout` and `title` — same reason: §8.4 keeps personal strings out of
+  `src/components/`.
+
+`WorkArchive`'s filter strip lost its top rule (`border-y` → `border-b`) in the
+same pass: with a `SectionHeading` above it, that rule was a third line inside
+100px doing what the gap and the heading's own hairline already do (R26.2).
+
+**One interval is still larger than the lead's, and it is not in the page.**
+Every page's wrapper ends with `pb-s-24` (96px) and `Footer.tsx` opens with
+`mt-s-32` (128px), so the last content and the footer rule are 224px apart —
+bigger than the 192px that introduces the sections. That pair predates this pass
+and the footer sits outside the page's own composition, so it is arguably not the
+same kind of interval at all. Raising the lead's break again would only start a
+race between two numbers. Left as it is rather than changed on my own initiative;
+if the lead should outrank everything on screen including the site chrome, the
+cleaner fix is to drop one of the two — `pb-s-24` on the pages, or `mt-s-32` on
+the footer — rather than to move the lead to `--s-64`.
 
 ---
 

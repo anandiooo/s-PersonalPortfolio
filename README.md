@@ -3,7 +3,7 @@
 Statically generated portfolio and engineering archive.
 Next.js (App Router) · TypeScript · Tailwind CSS · MDX · no backend.
 
-The specification is [`portfolio-srs-v2.0.md`](./portfolio-srs-v2.0.md) — it is
+The specification is [`portfolio-srs-v2.0.md`](./docs/portfolio-srs-v2.0.md) — it is
 the source of truth for every requirement (`R#.#`, `E#`). The implementation
 brief lives in [`agent/brief1.md`](./agent/brief1.md).
 
@@ -219,9 +219,9 @@ What that does _not_ cover, because it needs a real device or a deploy: focus
 order by hand, the keyboard pass through the lightbox, LCP on 4G, Lighthouse, and
 the OG previews in Slack/LinkedIn/WhatsApp. Those remain manual §37 items.
 
-### Design system — the §26.1 amendment
+### Design system — the §26.1 amendments
 
-§26.1 was amended once (marked `AMENDED v2.1` in the SRS) because R26.2
+§26.1 was first amended in v2.1 (marked `AMENDED v2.1` in the SRS) because R26.2
 ("hierarchy MUST be carried by type scale and spacing") was **not being met**:
 `--step-5` was defined and never used, the homepage `h1` rendered at the same
 size as the word "Work", and one 12.8px grey mono label was the only structural
@@ -234,9 +234,29 @@ What changed, and nothing else:
 - `--step-6` added: a fluid display step, `clamp(2.125rem, 1.6rem + 2.2vw, 3.375rem)`.
   Both bounds and the constant are in `rem` deliberately — a `vw`-only expression
   ignores browser zoom and would fail WCAG 1.4.4.
-- `--s-40` / `--s-48` added for between-movement spacing.
+- `--s-40` / `--s-48` added for between-section spacing. All four numbered home
+  sections take `--s-40` (v2.2 — see below).
 - `--radius-pill` added. `--radius` stays 8px: only things a finger touches are
   capsule-rounded, which is what keeps the page crisp.
+
+§26.1 was amended a second time in v2.2, for the opposite reason: the grouped
+movements v2.1 introduced were repeating what the `01`–`04` ordinals in the
+section headings already say, and they made TRAJECTORY read as a subdivision of
+the work. The four home sections are now four siblings under one wrapper at one
+gap. §9.1 was amended with it — the "All work" link, previously a heading-less
+block between FEATURED WORK and TRAJECTORY, now closes section 01 from inside
+`FeaturedWork.tsx`.
+
+The same frame now runs on all four content routes, not just `/`. `/work`,
+`/photography`, `/about` and `/work/[slug]` each open with a lead block outside
+the wrapper — title, one sentence, and the break below it — followed by one
+wrapper at one gap holding the page's `<section>`s, with no page-level `mt-*`.
+The lead's break is `--s-48` everywhere, so the largest interval inside any
+page's own composition is the same one, and it is always the one that introduces
+the sections. The gap is `--s-40` on the three index-shaped routes and `--s-16`
+on the case study, whose blocks are steps in one argument rather than peers.
+Details, the two SRS points that needed amending for it, and the one interval
+still larger than the lead's are in `docs/status.md` §9.
 
 §26.2 needed no amendment — removing the panels and decorative borders moved the
 implementation _toward_ R26.2, not away from it.

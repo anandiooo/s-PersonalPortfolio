@@ -2,7 +2,7 @@
 
 # Project instructions
 
-Read [`portfolio-srs-v2.0.md`](./portfolio-srs-v2.0.md) in full before changing
+Read [`portfolio-srs-v2.0.md`](./docs/portfolio-srs-v2.0.md) in full before changing
 anything. It is the source of truth. [`agent/brief1.md`](./agent/brief1.md)
 describes how to execute it — if the two ever conflict, the SRS wins.
 

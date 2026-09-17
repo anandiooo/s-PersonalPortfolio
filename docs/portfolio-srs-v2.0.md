@@ -145,10 +145,19 @@ All identity strings (name, email, socials, availability, hero copy) MUST live i
    9.1 Structure
    HERO (contact + CV visible here)
    FEATURED WORK (exactly 3)
+     └ ARCHIVE LINK (closes the work section)
    TRAJECTORY (one screen)
-   ARCHIVE LINK
    SHORT ABOUT (one paragraph + portrait + text link to /photography)
    CONTACT
+   AMENDED v2.2 (Sept 2026). The archive link was a block of its own between
+   TRAJECTORY and SHORT ABOUT, which read as a heading-less sixth section: the
+   reader met "All work" after a section it has nothing to do with. It is now
+   the last row of FEATURED WORK, under that section's own ordinal. The four
+   numbered sections also now sit in one wrapper at one uniform gap — the
+   tighter grouping of the first two said TRAJECTORY was a subdivision of the
+   work, which the 01–04 ordinals already deny (R26.2). The order and the
+   number of sections are unchanged; only where the link sits and how far apart
+   the sections are.
    9.2 Hero
    ID Requirement
    R9.1 Hero MUST contain, above the fold at 375×667: name; role + institution + technical focus; current build with link; availability; email button; CV button; GitHub link.
@@ -196,6 +205,13 @@ One paragraph, portrait photo, and one text line linking to photography: "I also
     R10.5 Empty filter result MUST show a message and a reset action.
     R10.6 Each row/card MUST show: title, one-liner, year, type, role, outcome (if present), cover thumbnail.
     R10.7 Entries MUST NOT be paginated in V1.
+    AMENDED v2.2 (Sept 2026). The page now follows the same frame as every
+    other content route (see §26.1): title and one sentence, then the list under
+    a section heading of its own ("Everything"), then a contact section. The
+    heading is new because the entries previously hung directly off the h1, so
+    nothing said where the archive began (R29.2). The contact section is R10's
+    addition to §9.1's CONTACT pattern; the route was the only content route
+    with no way to make contact from the page. No requirement above changes.
 11. Case Study (/work/[slug])
     11.1 Page frame
     HERO title · one-liner · role · team size · dates · context badge · links
@@ -213,6 +229,12 @@ One paragraph, portrait photo, and one text line linking to photography: "I also
     R11.6 Images MUST have explicit dimensions and alt text; build MUST fail on missing alt.
     R11.7 Page MUST end with a contact CTA.
     R11.8 Related entries MUST be selected by shared type then nearest date, computed at build.
+    AMENDED v2.2 (Sept 2026). The frame is §11.1's order, unchanged; what changed
+    is how it is spaced. The back link and hero form the opening block, and the
+    blocks below them sit in one wrapper at one gap (--s-16) with no per-block
+    margins, so the page has no `mt-*` at its top level. The opening's break is
+    --s-48, three times the gap, which is what carries the hierarchy here — see
+    §26.1.
 12. Photography (/photography)
     Photography is a separate, self-contained section.
 
@@ -232,6 +254,11 @@ R12.9 Per-image metadata limited to location and year. No EXIF, no gear, no expl
 R12.10 No albums/series/nesting in V1.
 R12.11 Page footer MUST have one line of context and an email link.
 R12.12 Lightbox MUST be code-split and MUST NOT load on initial paint.
+AMENDED v2.2 (Sept 2026). Same page frame as every content route (see §26.1):
+the grid now sits under a "Gallery" section heading, and R12.11's footer line
+is the shared contact section rather than a hand-written block. The heading is
+new for the same reason as §10's — an unnamed grid under the h1 left the
+gallery's place in the hierarchy to be inferred. No requirement above changes.
 12.3 Data source
 content/photography/gallery.json — one object per image (see §17.3). Adding a photo = drop file + add object.
 
@@ -242,6 +269,12 @@ content/photography/gallery.json — one object per image (see §17.3). Adding a
     R13.3 Activities render as one compact inline list, no cards, no links, no detail pages.
     R13.4 Contact block: email, LinkedIn, GitHub, availability.
     R13.5 Education (BINUS, CS, expected graduation) MUST appear as plain text.
+AMENDED v2.2 (Sept 2026). Same page frame as every content route (see §26.1).
+The page gains a lead line under the h1, from site.config.ts — /work and
+/photography both opened with a title and one sentence, and /about opened with
+the title alone, so it had no first paragraph and a differently shaped lead.
+The line is not part of R13.1's 200–350 word body, which stays in
+content/about.mdx and keeps its own length gate.
     Also: Codeavour (judge, 2025) · Hishot (committee, 2025) ·
     Color of Kindness (volunteer, 2024) · Studi Bandung (2024)
 14. CV & Static Files
@@ -497,6 +530,7 @@ No backend. No database. No auth. No CMS.
     Component Type Client JS Notes
     Header Layout Yes (scroll state) Minimal; no menu library
     ContactActions Layout No Email + CV buttons
+    ContactSection Layout No Wraps ContactActions; used by all 5 content routes
     Footer Layout No
     Hero Home No LCP element; no animation
     FeaturedWork Home No
@@ -558,9 +592,24 @@ No backend. No database. No auth. No CMS.
 --s-1: 0.25rem; --s-2: 0.5rem; --s-3: 0.75rem; --s-4: 1rem;
 --s-6: 1.5rem; --s-8: 2rem; --s-12: 3rem; --s-16: 4rem;
 --s-24: 6rem; --s-32: 8rem;
-/* AMENDED v2.1 — between-movement spacing. Uniform section gaps read as a
-   list rather than a composition; these give the largest intervals somewhere
-   to go without inflating the ones inside a group. */
+/* AMENDED v2.1 — between-section spacing, added so the largest intervals had
+   somewhere to go without inflating the ones inside a group.
+   AMENDED v2.2 (Sept 2026). v2.1 read a uniform section gap as "a list rather
+   than a composition" and took the first two home sections closer together
+   than the rest. The 01–04 ordinals in those sections' headings already
+   declare four peers, so the tighter pair was a second signal for the same
+   thing — and it made TRAJECTORY read as a subdivision of the work. All four
+   sections use --s-40.
+
+   The same v2.2 amendment fixes the page frame on every content route: an
+   opening block outside the section wrapper, then one wrapper at one gap
+   holding that page's sections, no page-level margins. --s-48 (192px) is the
+   break below the opening block, so the largest interval on any route is the
+   one that introduces the sections rather than one inside them. The gap is
+   --s-40 on /, /work, /photography and /about, whose sections are peers a
+   reader may take in any order; the case study keeps --s-16, because its
+   blocks are read as steps in one argument and the hierarchy there is the
+   opening's 192px against their 64px. */
 --s-40: 10rem; --s-48: 12rem;
 
 --radius: 8px;
