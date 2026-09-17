@@ -24,8 +24,10 @@ import { formatDateRange, startYear } from "@/lib/dates";
  * `headingLevel` is separate from `variant` on purpose: `variant` is layout,
  * `headingLevel` is document structure, and R29.2 ("heading levels never skip")
  * is a property of the page the card lands in, not of how the card looks. On the
- * homepage the cards sit under a "Selected work" h2, so they are h3; on /work
- * they sit directly under the page h1, so they are h2.
+ * homepage the cards sit under a "Selected work" h2; on /work they sit under the
+ * archive section's own h2. Both are h3, for the same reason rather than by
+ * coincidence — §10's list gained a heading of its own, so the entries stopped
+ * being the page's top level of structure.
  */
 export function WorkCard({
   entry,

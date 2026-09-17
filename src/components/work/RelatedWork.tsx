@@ -17,7 +17,7 @@ export function RelatedWork({ entries }: { entries: WorkEntry[] }) {
   return (
     <section
       aria-labelledby="related-heading"
-      className="mt-s-16 flex flex-col gap-s-6"
+      className="flex flex-col gap-s-6"
     >
       <SectionHeading id="related-heading">Related work</SectionHeading>
       <ul className="flex flex-col gap-s-6">

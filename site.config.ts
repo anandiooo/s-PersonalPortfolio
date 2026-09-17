@@ -94,6 +94,18 @@ export const site = {
   shortAbout:
     "I am a Computer Science undergraduate at BINUS, and I build AI systems end to end — data, model, interface, deployment. Chiro, my current project, is a personal agent I use every day; Weruh is a warehouse safety system I built for GEMASTIK. I am most useful on problems where the hard part is not the model but deciding what to measure. I shoot photographs when I am not building, and I would rather work on something unglamorous that ships.",
 
+  // SRS §13 — the /about lead line, under the h1. Added in v2.2 of the page
+  // frame: /work and /photography both open with a title and one sentence, and
+  // /about opened with the title alone, so the page had no first paragraph to
+  // read and its lead block was shaped differently from every other route's.
+  // Outside Appendix B, like `shortAbout` and `title`, and here for the same
+  // reason: §8.4 forbids personal strings in the components.
+  // TODO(mock): preview copy. Replace with the author's own, and keep §9.2's
+  // prohibited-copy rule — no "passionate about", nothing a stranger could have
+  // written about themselves.
+  aboutLead:
+    "I study Computer Science at BINUS and build AI systems end to end. This page holds the parts of that which do not fit into one paragraph.",
+
   // TODO(mock): real mailbox. Left as the RFC 2606 reserved domain rather than a
   // plausible-looking address, because a fake mailbox that reads as real is the
   // one placeholder that can actually cost someone something. This label is the

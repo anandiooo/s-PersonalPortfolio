@@ -149,7 +149,14 @@ export function WorkArchive({
 
   return (
     <>
-      <div className="border-border flex flex-col gap-s-4 border-y py-s-6">
+      {/*
+        One hairline, not two. This strip carried `border-y` while it sat
+        directly under the page h1; now that a `SectionHeading` opens the section
+        above it, the top rule was a third line inside 100px doing what the gap
+        and the heading's own hairline already do (R26.2). The bottom rule stays:
+        it separates the controls from what they control.
+      */}
+      <div className="border-border flex flex-col gap-s-4 border-b py-s-6">
         <div
           role="group"
           aria-label="Filter by type"
@@ -223,7 +230,7 @@ export function WorkArchive({
               data-type={entry.type}
               data-year={entry.year}
             >
-              <WorkCard entry={entry} variant="archive" headingLevel={2} />
+              <WorkCard entry={entry} variant="archive" headingLevel={3} />
             </li>
           ))}
         </ul>

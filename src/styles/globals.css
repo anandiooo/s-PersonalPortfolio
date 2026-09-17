@@ -48,8 +48,10 @@
   --s-16: 4rem;
   --s-24: 6rem;
   --s-32: 8rem;
-  /* Between-movement spacing (§26.1, amended v2.1). Uniform section gaps read
-     as a list; these give the largest intervals somewhere to go. */
+  /* Between-section spacing (§26.1, amended v2.1 and v2.2). All four numbered
+     home sections use --s-40. The tighter grouping of the first two went in
+     v2.2: the 01–04 ordinals in the headings already declare four peers, so the
+     tighter pair was a second signal for the same thing. */
   --s-40: 10rem;
   --s-48: 12rem;
 

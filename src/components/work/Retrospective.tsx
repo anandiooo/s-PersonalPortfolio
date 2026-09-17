@@ -14,7 +14,7 @@ export function Retrospective({ children }: { children: string }) {
   return (
     <section
       aria-labelledby="retrospective-heading"
-      className="mt-s-16 flex flex-col gap-s-4"
+      className="flex flex-col gap-s-4"
     >
       <SectionHeading id="retrospective-heading">Retrospective</SectionHeading>
       {/* Italic is the change of voice, not decoration: this is the only place

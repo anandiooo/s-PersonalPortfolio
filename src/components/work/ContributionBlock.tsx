@@ -27,7 +27,7 @@ export function ContributionBlock({
   return (
     <section
       aria-labelledby="contribution-heading"
-      className="border-border mt-s-16 flex flex-col gap-s-4 border-t pt-s-8"
+      className="border-border flex flex-col gap-s-4 border-t pt-s-8"
     >
       <h2
         id="contribution-heading"
