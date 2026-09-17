@@ -61,4 +61,9 @@ next-env.d.ts
 # what the repository is supposed to carry.
 /.claude/plans/
 
+# Installed agent skills (apple-hig). Tooling, not project source: the SRS owns
+# this repo's design decisions, and a third-party HIG corpus installed
+# per-machine has no business shipping in it. See the skill repo's README.
+/.claude/skills/
+
 .vercel
