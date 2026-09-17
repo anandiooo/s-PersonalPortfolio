@@ -185,13 +185,30 @@ const BORDER = [180, 184, 192];
 const CAPTION = [113, 113, 122];
 const SUBTITLE = [161, 161, 170];
 
+/**
+ * Every work slug, in the order the covers are tinted.
+ *
+ * R20.4 — one directory per entry under `public/work/[slug]/`. A slug listed
+ * here with no matching entry in `content/work/` is harmless (an unused file);
+ * an entry whose slug is missing here is not, because the build fails on a
+ * `cover` path that does not resolve.
+ */
 const workSlugs = [
   "chiro",
+  "mooks",
   "weruh",
   "tetani",
-  "ngalangin",
-  "mooks",
+  "jalur-mimpi",
+  "logicheck",
   "sanisight",
+  "ngalangin",
+  "beesports",
+  "implikasi",
+  "canomaly",
+  "ajarin",
+  "ai-enfo",
+  "schoolgenix",
+  "rungkad",
 ];
 
 const targets = [];
