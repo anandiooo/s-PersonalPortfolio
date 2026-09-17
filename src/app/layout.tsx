@@ -20,10 +20,12 @@ import "@/styles/globals.css";
 export const metadata: Metadata = {
   // R31.1 — makes every relative canonical and OG URL absolute.
   metadataBase: new URL(site.url),
-  title: {
-    default: `${site.name} — ${site.role}`,
-    template: `%s — ${site.name}`,
-  },
+  // R31.1 — the site title, from site.config.ts. A plain string rather than
+  // `{ default, template }`: with no template, a page that sets a title of its
+  // own replaces this one outright instead of being wrapped in it, so `/work`
+  // is titled "Work" and not "Work | Anandhio Varistama". `/` sits in this
+  // layout's own segment, so it takes this value directly.
+  title: site.title,
   description: `${site.role}, ${site.focus}.`,
   // R32.x — no tracking, no third-party embeds, so no referrer or permission
   // leaks are possible from this site.

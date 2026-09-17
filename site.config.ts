@@ -18,6 +18,25 @@ export const site = {
   // it is the intended subject rather than an invention — confirm the spelling.
   name: "Anandhio Varistama",
 
+  /**
+   * R31.1 — the document <title> for `/`, and the fallback for any route that
+   * sets no title of its own.
+   *
+   * Written out rather than composed in the layout from `name`, so there is one
+   * place to read the site's full title instead of an expression to reassemble.
+   *
+   * There is deliberately no `template` beside it: a page that sets a title now
+   * uses that title alone, so `/work` reads "Work" rather than "Work | <name>".
+   * That is the point of dropping it, but it is worth knowing the site name no
+   * longer follows a subpage into the tab — if it should, this becomes
+   * `{ default, template }` again and the layout goes back to reading both.
+   *
+   * Beyond Appendix B, which lists no key for it. It lives here rather than in
+   * `src/app/layout.tsx` because §8.4 keeps identity strings out of the
+   * components and R31.1 wants titles generated from config.
+   */
+  title: "Anandhio Varistama | Portfolio",
+
   // SRS §9.2 — hero line 1. Reference copy, final wording is the author's.
   role: "Computer Science undergraduate at BINUS University",
   focus: "building AI systems and agents",
@@ -58,15 +77,22 @@ export const site = {
   maintenance: {
     headline: "Back shortly.",
     message:
-      "I am reworking this site. The work itself has not gone anywhere — if you came for the CV or you want to talk about a role, both are below, and email reaches me either way.",
+      "I am reworking this site. The work itself has not gone anywhere — it is simply not on display at the moment.",
   },
 
   // SRS §9.5 — the homepage Short About paragraph. Beyond Appendix B, which
   // lists no key for it; added here rather than inlined in the component,
   // because §8.4 forbids personal strings outside this file.
   // TODO(mock): preview copy, 80 words. Replace with the author's own.
+  //
+  // The Weruh clause used to read "a warehouse safety system that reached the
+  // GEMASTIK finals". The case study for it now records no placement, so the two
+  // contradicted each other on the same site — and the case study is the page
+  // with the evidence on it. Reworded to claim only what the entry supports.
+  // If Weruh did place, restore the stronger sentence here *and* set
+  // `context.placement` in content/work/weruh.mdx, so the pages agree again.
   shortAbout:
-    "I am a Computer Science undergraduate at BINUS, and I build AI systems end to end — data, model, interface, deployment. Chiro, my current project, is a personal agent I use every day; Weruh was a warehouse safety system that reached the GEMASTIK finals. I am most useful on problems where the hard part is not the model but deciding what to measure. I shoot photographs when I am not building, and I would rather work on something unglamorous that ships.",
+    "I am a Computer Science undergraduate at BINUS, and I build AI systems end to end — data, model, interface, deployment. Chiro, my current project, is a personal agent I use every day; Weruh is a warehouse safety system I built for GEMASTIK. I am most useful on problems where the hard part is not the model but deciding what to measure. I shoot photographs when I am not building, and I would rather work on something unglamorous that ships.",
 
   // TODO(mock): real mailbox. Left as the RFC 2606 reserved domain rather than a
   // plausible-looking address, because a fake mailbox that reads as real is the
@@ -108,10 +134,10 @@ export const site = {
    * They are deliberately NOT entries and have no detail pages.
    */
   activities: [
-    "Codeavour (judge, 2025)",
-    "Hishot (committee, 2025)",
-    "Color of Kindness (volunteer, 2024)",
-    "Studi Bandung (2024)",
+    "Codeavour 7.0 (documentation team, 2026)",
+    "Hishot (documentation team, 2026)",
+    "Color of Kindness (volunteer, 2026)",
+    "Studi Bandung (organization activity, 2026)",
   ],
 } as const;
 

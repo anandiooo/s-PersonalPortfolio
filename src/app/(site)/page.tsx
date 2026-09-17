@@ -19,7 +19,10 @@ import { site } from "@site";
  */
 
 export const metadata = buildMetadata({
-  title: `${site.name} — ${site.role}`,
+  // The same value the root layout sets, from the same source. Kept explicit
+  // rather than dropped, because `buildMetadata` requires a title and because
+  // this route's description deliberately differs from the layout's.
+  title: site.title,
   description: `${site.role}, ${site.focus}. ${site.availability}`,
   path: "/",
 });
