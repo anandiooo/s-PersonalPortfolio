@@ -354,6 +354,23 @@ export function getPhotos(): Photo[] {
     );
   }
 
+  /*
+   * Gallery order — newest year first, matching the work archive (§24.1), with
+   * `src` as the tiebreak so the result never depends on the order the objects
+   * happen to sit in the file.
+   *
+   * The tiebreak is the point. §12.3 defines adding a photograph as "drop file
+   * + add object", which means appending to the end of the array; sorting here
+   * means a photograph added that way still lands under its own year, and the
+   * JSON stays free to be written in whatever order is convenient to read.
+   *
+   * This order is not cosmetic: R20.8 takes the first three of it as the
+   * eager-loading set, which is what §17.3 means by "priority: 1 on the first
+   * three only". A new photograph at the top therefore also needs `priority: 1`
+   * set on it in the JSON and the flag dropped from whichever one it displaced.
+   */
+  parsed.data.sort((a, b) => b.year - a.year || a.src.localeCompare(b.src));
+
   photoCache = parsed.data;
   return parsed.data;
 }
