@@ -1,0 +1,137 @@
+---
+title: "AI Enfo"
+slug: "ai-enfo"
+
+type: "ai"
+category: "Artificial Intelligence"
+status: "shipped"
+
+startDate: "2025-09"
+endDate: "2025-12"
+
+shortDescription: "Building a university timetable as a constraint problem, and finding the objective was the hard part."
+
+role: "Constraint model and solver"
+teamSize: 3
+contribution:
+  "The constraint model, the two-phase solver, and the independent checker we
+  used to verify the output rather than trusting the solver's own report."
+
+outcome:
+  "240 courses placed with all nine hard constraints satisfied, and 38% fewer
+  soft-constraint violations than the department's hand-built timetable."
+
+metrics:
+  - label: "Courses placed"
+    value: "240"
+  - label: "Hard constraints"
+    value: "9"
+  - label: "Soft violations"
+    value: "38% fewer"
+
+context:
+  event: "BINUS — Artificial Intelligence"
+  eventNote: "Course project at Bina Nusantara University, graded on a working solver and a written report"
+  placement: null
+  duration: "4 months"
+
+retrospective: >-
+  Our first solution satisfied every hard constraint and was unusable. It gave
+  one lecturer four consecutive three-hour sessions on a Friday, which breaks no
+  rule we had written and which no department would accept. We had spent three
+  weeks treating the soft constraints as a tiebreak to apply after feasibility,
+  when in fact the objective is the entire product and feasibility is the easy
+  half. The rewrite that made the objective primary is what produced every number
+  worth reporting. Before that we were solving a problem nobody had.
+
+priority: null
+cover: "/work/ai-enfo/placeholder-cover.svg"
+coverAlt: "Abstract cover: violet-to-indigo gradient across a timetable grid"
+
+technologies: [Python, OR-Tools, MiniZinc, pandas]
+
+links:
+  live: ""
+  github: "https://github.com/placeholder/ai-enfo"
+  demo: ""
+  figma: ""
+  paper: ""
+---
+
+{/* MOCK DATA — written to preview the finished layout, not real project detail.
+Every claim, number and date below is invented. Replace before launch. */}
+
+{/* Framework for type "ai" (§18): Problem · Data · Approach · Model ·
+Evaluation · Result · Lessons. This is a search and constraint project with no
+dataset, so "Data" and "Model" do not apply; Lessons is folded into
+`retrospective`. Four sections render (R11.5). */}
+
+## Problem
+
+Every semester a department builds its timetable by hand in a spreadsheet, and
+every semester it takes weeks. The rules are individually trivial and jointly
+brutal: a lecturer cannot be in two rooms at once, a lab course needs a lab, a
+three-hour session has to sit in one block, no cohort can have two classes
+simultaneously, and the whole thing has to fit inside a five-day week that
+several hundred courses are competing for.
+
+The hand-built timetable satisfies the rules that are physically impossible to
+break and quietly sacrifices the ones that are merely unpleasant. Lecturers
+teach six hours straight. Two hard courses land on the same day. Everyone
+involved knows which compromises were made, and nobody can find a better
+arrangement by hand, because the search space is far past what a person can
+hold.
+
+## Approach
+
+We modelled it as a constraint satisfaction problem and solved it in two phases:
+a backtracking search with forward checking to find a feasible arrangement, then
+local search over the feasible region to reduce the soft costs. The split exists
+because the two halves want opposite things. Feasibility wants completeness and
+does not care how long it takes to reach any particular solution; optimisation
+wants to move fast through a space it is allowed to never leave.
+
+The hard constraints are nine, of which four are structural (rooms, capacities,
+lab equipment, session blocks) and five are about people. The soft constraints
+are preferences with weights: avoid consecutive sessions beyond a threshold,
+spread a lecturer's load across the week, keep morning slots for courses that
+have historically been scheduled in the morning.
+
+That last one is where the project actually was. A soft constraint is not a rule
+with a lower priority — it is a statement about what the department means by a
+good timetable, and most of them were never written down anywhere. We spent
+three weeks extracting them from the person who had been building the timetable
+for eleven years, and every hour of that was worth more than an hour spent on
+the solver.
+
+The local search is simulated annealing over swap moves: pick two sessions,
+exchange their slots, accept the swap if it improves the weighted cost and
+sometimes if it does not. The acceptance probability falls on a schedule tuned
+so a run finishes inside ninety seconds, which was the constraint the department
+gave us rather than anything we chose.
+
+## Evaluation
+
+<MetricGrid />
+
+We verified the hard constraints with a checker written separately from the
+solver, which reads the finished timetable and tests each rule against it. This
+matters more than it sounds: a solver that reports its own constraint
+satisfaction is reporting on the model, not on the world, and a modelling error
+would be invisible. The checker shares no code with the solver and disagreed with
+it twice during development, both times correctly.
+
+Four datasets across two faculties, from 90 courses to 240. On the largest, the
+solver placed all 240 courses with all nine hard constraints satisfied in 88
+seconds, and produced 38% fewer weighted soft violations than the timetable the
+department had actually used that semester — hand-built, and the upper bound
+everyone assumed was close to optimal.
+
+## Result
+
+The solver runs in under ninety seconds on the full faculty and produces a
+timetable the department's scheduler described as "one I would not have to
+fix", which is a stronger result than any number in the report. The soft
+violations it removes are not distributed evenly: most of the gain comes from
+spreading lecturer load, which the hand-built version had never optimised for
+because it is invisible when you are looking at one row at a time.

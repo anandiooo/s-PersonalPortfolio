@@ -1,0 +1,122 @@
+---
+title: "Canomaly"
+slug: "canomaly"
+
+type: "hackathon"
+category: "Security"
+status: "shipped"
+
+startDate: "2025-10"
+endDate: "2025-10"
+
+shortDescription: "Finding the odd sessions in university lab logs, where the interesting anomalies are the quiet ones."
+
+role: "Feature set and evaluation"
+teamSize: 3
+contribution:
+  "The per-session feature set, the per-cohort baselines, and the hand-labelled
+  week we used as ground truth — which was most of the work."
+
+outcome:
+  "Ranked 1.2 million lab sessions with 0.72 precision at 50, against a
+  hand-labelled week of real incidents."
+
+metrics:
+  - label: "Sessions"
+    value: "1.2M"
+  - label: "Features"
+    value: "34"
+  - label: "Precision@50"
+    value: "0.72"
+
+context:
+  event: "Compshere 2025"
+  eventNote: "BINUS's annual computer science competition"
+  placement: null
+  duration: "36 hours"
+
+retrospective: >-
+  We built the detector for a day and a half and spent the last six hours
+  labelling, which is the correct ratio and the opposite of what we planned. Our
+  first evaluation used the top-ranked sessions as if they were true positives,
+  which is circular — the model was scored against its own opinion. The number
+  only became real once a human went through the top hundred and marked which
+  ones mattered, and two of the three we had confidently called intrusions turned
+  out to be a researcher who had changed project that week. Any ranking that
+  cannot be checked by a person is a demo, not a detector.
+
+priority: null
+cover: "/work/canomaly/placeholder-cover.svg"
+coverAlt: "Abstract cover: charcoal-to-amber gradient with a single lit outlier"
+
+technologies: [Python, scikit-learn, DuckDB, FastAPI, Next.js]
+
+links:
+  live: ""
+  github: "https://github.com/placeholder/canomaly"
+  demo: ""
+  figma: ""
+  paper: ""
+---
+
+{/* MOCK DATA — written to preview the finished layout, not real project detail.
+Every claim, number and date below is invented. Replace before launch. */}
+
+{/* Framework for type "hackathon" (§18): Challenge · Idea · Build · My Role ·
+Result · Lessons. Lessons is folded into `retrospective`, which keeps this at
+five rendered sections (R11.5). */}
+
+## Challenge
+
+A campus lab authenticates thousands of times a day and the security team's
+tooling watches for the loud signals: failed logins, out-of-hours access, a
+machine contacting something it should not. Those rules work. They are also the
+patterns an intruder avoids, because everyone knows they are watched.
+
+What no threshold catches is a valid account doing something slightly unlike
+itself — logging in from a different building, at a different hour, on a machine
+it has never used, and doing nothing obviously wrong afterwards. Each of those is
+ordinary. Together they are the shape of an account that has changed hands, and
+there is no single number to put a threshold on.
+
+## Idea
+
+Stop scoring sessions against a global rule and score them against the account's
+own history. Every session is compared to what that account usually does and to
+what accounts in its cohort usually do — students in a cohort share machines and
+follow timetables, so the cohort is a meaningful baseline in a way it would not
+be for staff.
+
+The output is a ranked list rather than an alarm, because a security team cannot
+act on a percentage. Fifty sessions a day that a person can read is a tool; a
+thousand flagged rows is the same problem as no tool at all.
+
+## Build
+
+1.2 million sessions from a semester of authentication logs, reduced to 34
+features each: time against the account's own distribution, machine novelty,
+building novelty, session length, the count of distinct machines in the
+preceding hour, and similar.
+
+Detection is an ensemble of isolation forests, one per cohort, each trained on
+that cohort's sessions and applied to its own members. Splitting by cohort rather
+than training one global model was the decision that made the ranking usable —
+the global version's top fifty was entirely one lab's evening classes, because
+that cohort is genuinely unusual in aggregate.
+
+## My Role
+
+I built the feature set and the evaluation, and the evaluation is where the
+project turned. Precision@50 is measured against a week of logs that one of us
+went through by hand and labelled, without seeing the model's output, using a
+written standard for what counts as an incident. That week is the only reason
+we can report a number at all instead of a screenshot.
+
+## Result
+
+Entered for Compshere 2025. On the held-out labelled week the ensemble reached
+0.72 precision at 50 and 0.41 at 200 — the curve flattens fast, which is the
+honest shape of the problem. The highest-ranked session of the entire run was a
+professor whose access pattern had changed because they had started a new
+project, which is exactly the false positive the system will always produce and
+exactly why the output is a list a human reads.

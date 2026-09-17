@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" role="img" aria-label="Abstract cover art: two claim blocks joined by a single link">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#3b0f22"/>
+      <stop offset="1" stop-color="#5a2510"/>
+    </linearGradient>
+  </defs>
+  <rect width="1600" height="1000" fill="url(#bg)"/>
+  <g fill="#9a4258" opacity="0.7">
+    <rect x="230" y="360" width="440" height="280" rx="22"/>
+    <rect x="930" y="360" width="440" height="280" rx="22"/>
+  </g>
+  <g fill="#ffc9a8" opacity="0.75">
+    <rect x="280" y="420" width="300" height="20" rx="10"/>
+    <rect x="280" y="470" width="340" height="20" rx="10"/>
+    <rect x="980" y="420" width="320" height="20" rx="10"/>
+    <rect x="980" y="470" width="240" height="20" rx="10"/>
+  </g>
+  <g stroke="#fb923c" stroke-width="7" opacity="0.95">
+    <path d="M670 500 H 930"/>
+  </g>
+  <path d="M900 470 L 930 500 L 900 530" fill="none" stroke="#fb923c" stroke-width="7" stroke-linejoin="round"/>
+  <g fill="#fb923c" opacity="0.5">
+    <rect x="700" y="470" width="140" height="14" rx="7"/>
+    <rect x="700" y="516" width="90" height="14" rx="7"/>
+  </g>
+</svg>
