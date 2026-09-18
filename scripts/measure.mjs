@@ -16,9 +16,14 @@
  * (§22, brief §4).
  *
  * Usage: node scripts/measure.mjs <width> <height> <name ...>
- *        node scripts/measure.mjs 375 667 home work work-chiro
+ *        node scripts/measure.mjs 375 667 home photography work-chiro
  * Input:  .shots/<name>.html  from `node scripts/shoot.mjs`
  * Output: report on stdout, plus .shots/<name>-<width>.png
+ *
+ * v3.0 — the R9.1 hero check still applies to `home`, but `home` is now the
+ * whole site: the fold measurement is unchanged, and the sections below it are
+ * measured by the R28.8 overflow scan like any other page. `work` and `about`
+ * are no longer separate shots — they are sections of `home`.
  */
 import { spawn } from "node:child_process";
 import fs from "node:fs";
@@ -47,7 +52,7 @@ const width = Number(process.argv[2] ?? 375);
 const height = Number(process.argv[3] ?? 667);
 const names = process.argv.slice(4);
 if (!names.length) {
-  console.error("usage: node scripts/measure.mjs 375 667 home work …");
+  console.error("usage: node scripts/measure.mjs 375 667 home …");
   process.exit(1);
 }
 

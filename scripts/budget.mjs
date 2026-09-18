@@ -22,20 +22,29 @@ const ROOT = process.cwd();
 const APP = path.join(ROOT, ".next", "server", "app");
 const STATIC = path.join(ROOT, ".next");
 
-/** §30.1 — gzipped JS budget per route, in KB. */
+/** §30.1 — gzipped JS budget per route, in KB.
+ *
+ * v3.0 — `/work` is gone. Its archive was absorbed by `/`, which keeps `/`'s
+ * own 120KB row rather than gaining a second one: §30.1 budgets the route a
+ * visitor loads, and `/` is still one route. If the merged page ever fails this
+ * row, the archive's `FilterChips` is the first thing to look at (§25).
+ */
 const BUDGETS = [
   { route: "/", html: "index.html", kb: 120 },
-  { route: "/work", html: "work.html", kb: 120 },
   { route: "/work/[slug]", html: path.join("work", "chiro.html"), kb: 140 },
   { route: "/photography", html: "photography.html", kb: 160 },
 ];
 
 /**
- * R27.5 — Framer Motion must not appear in the / or /work bundles. Listed as a
+ * R27.5 — Framer Motion must not appear in the / bundle. Listed as a
  * substring check on chunk contents because the package is not a dependency
  * today; the gate exists so that adding it cannot silently land here.
+ *
+ * The case-study route is covered by the same rule through `/`'s chunk graph
+ * being a subset of it, and R27.5's original `/work` row is now `/` — which is
+ * where the old archive lives.
  */
-const BANNED = [{ needle: "framer-motion", routes: ["/", "/work"] }];
+const BANNED = [{ needle: "framer-motion", routes: ["/"] }];
 
 if (!fs.existsSync(APP)) {
   console.error("✗ no build output — run `pnpm build` first");
@@ -189,7 +198,7 @@ if (fs.existsSync(floorHtml)) {
     console.log(
       `\n  ⚠ The floor alone exceeds the tightest §30.1 budget ` +
         `(${Math.min(...BUDGETS.map((b) => b.kb))} KB).\n` +
-        "    No change to this codebase can bring / and /work inside it. This needs\n" +
+        "    No change to this codebase can bring these routes inside it. This needs\n" +
         "    an owner decision, not a code change — see the note in README.\n",
     );
   }
@@ -198,7 +207,7 @@ if (fs.existsSync(floorHtml)) {
 console.log(
   failed
     ? "\n✗ budget gate failed\n"
-    : "\n✓ every route within budget; no banned dependency in / or /work\n",
+    : "\n✓ every route within budget; no banned dependency in /\n",
 );
 
 process.exit(failed ? 1 : 0);

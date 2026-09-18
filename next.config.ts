@@ -46,11 +46,28 @@ const nextConfig: NextConfig = {
     // R7.3 / R36.4 — slugs are stable once published. A rename MUST add an
     // entry here in the same commit, e.g.
     //   { source: "/work/old-slug", destination: "/work/new-slug", permanent: true },
+    //
+    // v3.0 — the two routes the one-page restructure retired. `/work` and
+    // `/about` are now sections of `/`, and an old inbound link has to land on
+    // the section it used to render rather than the top of the page.
+    //
+    // The sources are exact strings, not `:path*` or `(.*)`, and that is
+    // load-bearing: `public/work/<slug>/cover.webp` and
+    // `public/about/placeholder-portrait.svg` are real files served under those
+    // prefixes. A wildcard source would swallow every cover image on the site.
+    // Exact sources leave the filesystem alone.
+    //
+    // 308 vs 307: `permanent: true` is deliberate here and is the opposite of
+    // the maintenance switch below. These two routes are gone for good, so the
+    // result is allowed to be cached indefinitely.
     const slugRedirects: {
       source: string;
       destination: string;
       permanent: boolean;
-    }[] = [];
+    }[] = [
+      { source: "/work", destination: "/#work", permanent: true },
+      { source: "/about", destination: "/#about", permanent: true },
+    ];
 
     if (!MAINTENANCE) return slugRedirects;
 

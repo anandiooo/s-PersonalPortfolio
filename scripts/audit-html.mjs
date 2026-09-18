@@ -38,17 +38,9 @@ if (!fs.existsSync(APP)) {
  */
 const ROUTES = [
   { route: "/", file: "index.html", indexable: true, chrome: true, contact: true },
-  { route: "/work", file: "work.html", indexable: true, chrome: true, contact: true },
   {
     route: "/photography",
     file: "photography.html",
-    indexable: true,
-    chrome: true,
-    contact: true,
-  },
-  {
-    route: "/about",
-    file: "about.html",
     indexable: true,
     chrome: true,
     contact: true,
@@ -200,16 +192,49 @@ for (const { route, file, indexable, chrome, contact } of ROUTES) {
   // A correctness requirement, not a style note (brief §2). The gallery lives
   // under /photography/; the About portrait under /about/ is the one exception
   // R12.3 allows.
+  //
+  // v3.0 added a second exception, and it is carved out narrowly on purpose:
+  // `/` now ends with a three-photograph teaser (R12.3 as amended), so the
+  // images are allowed there — but only inside the section that renders them,
+  // and only up to three. Exempting the route outright was the tempting version
+  // and it is the wrong one: it would let the whole gallery quietly move onto
+  // the homepage, which is the exact outcome R12.1 exists to prevent.
   if (route !== "/photography") {
     const gallery = imgs
       .map((t) => attr(t, "src") ?? "")
       .filter((src) => /(?:^|%2F|\/)photography(?:%2F|\/)/.test(src));
-    check(
-      route,
-      "R12.1/R12.2 no gallery photograph outside /photography",
-      gallery.length === 0,
-      gallery.slice(0, 2).join(", "),
-    );
+
+    if (route === "/") {
+      const anchor = html.indexOf('id="photography"');
+      const open = anchor === -1 ? -1 : html.lastIndexOf("<section", anchor);
+      const next = anchor === -1 ? -1 : html.indexOf("<section", anchor + 1);
+      const teaser =
+        open === -1 ? "" : html.slice(open, next === -1 ? undefined : next);
+
+      const inTeaser = gallery.filter((src) => teaser.includes(src));
+      check(
+        route,
+        "R12.3 teaser carries at most 3 photographs",
+        inTeaser.length > 0 && inTeaser.length <= 3,
+        `${inTeaser.length}`,
+      );
+      check(
+        route,
+        "R12.1/R12.2 no gallery photograph outside the teaser",
+        inTeaser.length === gallery.length,
+        gallery
+          .filter((src) => !teaser.includes(src))
+          .slice(0, 2)
+          .join(", "),
+      );
+    } else {
+      check(
+        route,
+        "R12.1/R12.2 no gallery photograph outside /photography",
+        gallery.length === 0,
+        gallery.slice(0, 2).join(", "),
+      );
+    }
   }
 
   // ---- External links ------------------------------------------------------
@@ -347,9 +372,7 @@ if (check("/sitemap.xml", "R31.3 generated", fs.existsSync(sitemap))) {
   const urls = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
   for (const expected of [
     "/",
-    "/work",
     "/photography",
-    "/about",
     "/work/chiro",
   ]) {
     check(

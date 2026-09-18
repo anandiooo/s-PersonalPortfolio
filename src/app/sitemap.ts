@@ -12,6 +12,13 @@ import { site } from "@site";
  * recruiter is here for, and §31 says explicitly not to over-invest in SEO.
  *
  * `/404` is deliberately absent — it is not a page to index.
+ *
+ * v3.0 — `/work` and `/about` were dropped. Both now 301 to an anchor on `/`, a
+ * URL that is already the first entry below; listing them would advertise two
+ * redirects as if they were destinations. The case-study entries stay exactly as
+ * they were: R31.1's per-entry card is the reason this site has a sitemap at
+ * all, and v3.0 deliberately left `/work/[slug]` a real route so those URLs keep
+ * working.
  */
 
 /**
@@ -32,22 +39,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly",
       priority: 1,
     },
-    {
-      url: `${site.url}/work`,
-      changeFrequency: "monthly",
-      priority: 0.9,
-    },
     ...entries.map((entry) => ({
       url: `${site.url}/work/${entry.slug}`,
       lastModified: lastModified(entry.startDate, entry.endDate),
       changeFrequency: "yearly" as const,
       priority: 0.8,
     })),
-    {
-      url: `${site.url}/about`,
-      changeFrequency: "yearly",
-      priority: 0.6,
-    },
     {
       // R12.1 — photography is deliberately last and lowest: it is adjacent to
       // the work, not equal to it (§4), and §31 ranks it below everything else.

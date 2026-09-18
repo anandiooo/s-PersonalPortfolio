@@ -13,7 +13,7 @@
  * with the real stylesheet is exactly the layout a visitor gets on first paint —
  * which is what R9.1's above-the-fold requirement is about.
  *
- * Usage: node scripts/shoot.mjs [<route> ...]     e.g. / /work /work/chiro
+ * Usage: node scripts/shoot.mjs [<route> ...]     e.g. / /photography /work/chiro
  * Output: .shots/<name>.html   (screenshot separately with Chrome --screenshot)
  */
 import fs from "node:fs";
@@ -25,19 +25,24 @@ const APP = path.join(ROOT, ".next", "server", "app");
 const NEXT = path.join(ROOT, ".next");
 const OUT = path.join(ROOT, ".shots");
 
-/** Route → prerendered HTML file. */
+/**
+ * Route → prerendered HTML file.
+ *
+ * v3.0 — `/work` and `/about` are sections of `/` now, so they are not
+ * photographable routes; ask for `/` and the section is in the shot.
+ * `/work/chiro` stays: the case study is still a real route on a hard load,
+ * which is exactly the thing worth checking after the modal work.
+ */
 const FILES = {
   "/": "index.html",
-  "/work": "work.html",
   "/photography": "photography.html",
-  "/about": "about.html",
   "/work/chiro": path.join("work", "chiro.html"),
   "/404": "_not-found.html",
 };
 
 const routes = process.argv.slice(2);
 if (routes.length === 0) {
-  console.error("usage: node scripts/shoot.mjs / /work /work/chiro");
+  console.error("usage: node scripts/shoot.mjs / /photography /work/chiro");
   process.exit(1);
 }
 

@@ -1,11 +1,15 @@
 /**
- * Verifies the R10.4 prefilter — the inline script from the built /work HTML,
+ * Verifies the R10.4 prefilter — the inline script from the built `/` HTML,
  * executed against stubs.
  *
  * The script is the only thing standing between a deep link and a flash of the
  * unfiltered archive, and it is hand-written string-in-a-string code that the
  * type checker cannot see into. So it is checked against the *built* output,
  * not the source: what ships is what gets tested.
+ *
+ * v3.0 — the archive moved from `/work` to the `#archive` section of `/`, so
+ * this reads `index.html`. The prefilter itself is unchanged; only the file it
+ * is read out of moved.
  *
  * Run after `pnpm build`.
  */
@@ -14,7 +18,7 @@ import fs from "node:fs";
 import path from "node:path";
 import vm from "node:vm";
 
-const HTML = path.join(process.cwd(), ".next", "server", "app", "work.html");
+const HTML = path.join(process.cwd(), ".next", "server", "app", "index.html");
 
 if (!fs.existsSync(HTML)) {
   console.error("✗ no build output — run `pnpm build` first");
@@ -26,7 +30,7 @@ const html = fs.readFileSync(HTML, "utf8");
 const script = html.match(
   /<script id="archive-prefilter-init">([\s\S]*?)<\/script>/,
 )?.[1];
-assert.ok(script, "prefilter script not found in built /work HTML");
+assert.ok(script, "prefilter script not found in built / HTML");
 
 /** Ordering is the whole guarantee: the rule must exist before the list parses. */
 const iScript = html.indexOf("archive-prefilter-init");
