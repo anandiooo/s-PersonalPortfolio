@@ -15,7 +15,7 @@ import type { ArchiveItem } from "@/lib/content";
  *
  * Why this is a client component, and why it does not use `useSearchParams`:
  *
- *   R7.1  requires /work to be statically generated. Reading `searchParams` in
+ *   R7.1  requires `/` to be statically generated. Reading `searchParams` in
  *         the page — or calling `useSearchParams()` — opts the route out of
  *         static rendering.
  *   R10.3 requires client-side filtering with no route change and no refetch.
@@ -35,6 +35,12 @@ import type { ArchiveItem } from "@/lib/content";
  */
 
 type Filter = { type: string | null; year: string | null };
+
+/**
+ * `next/image` sizes for a tile in this list's grid — 2-up from sm. The section
+ * owns the grid, so the section owns this; a tile cannot infer its own cell.
+ */
+const CARD_SIZES = "(max-width: 640px) 100vw, 50vw";
 
 const NO_FILTER: Filter = { type: null, year: null };
 
@@ -219,7 +225,11 @@ export function WorkArchive({
         </div>
       ) : (
         // R10.7 — every entry is rendered. There is no pagination in V1.
-        <ul className="mt-s-8 flex flex-col gap-s-12">
+        //
+        // v3.1 — 2-up from sm, one column below. The tiles are taller than the
+        // index rows they replaced, so the archive is three rows of two rather
+        // than a list; R10.6's field list is unchanged.
+        <ul className="mt-s-8 grid gap-s-6 sm:grid-cols-2">
           {visible.map((entry) => (
             // The data attributes are what the R10.4 prefilter selects on. They
             // stay after hydration: they cost nothing and keep the markup and
@@ -230,7 +240,7 @@ export function WorkArchive({
               data-type={entry.type}
               data-year={entry.year}
             >
-              <WorkCard entry={entry} variant="archive" headingLevel={3} />
+              <WorkCard entry={entry} sizes={CARD_SIZES} />
             </li>
           ))}
         </ul>
