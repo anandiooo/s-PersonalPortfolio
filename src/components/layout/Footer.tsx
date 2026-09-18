@@ -35,7 +35,7 @@ export function Footer() {
 
   return (
     <footer className="border-border mt-s-32 border-t">
-      <div className="mx-auto flex w-full max-w-5xl flex-col gap-s-4 px-s-6 py-s-12 sm:flex-row sm:items-center sm:justify-between">
+      <div className="mx-auto flex w-full max-w-[var(--page)] flex-col gap-s-4 px-s-6 py-s-12 sm:flex-row sm:items-center sm:justify-between">
         <nav aria-label="Contact and profiles">
           <ul className="flex flex-wrap items-center gap-s-1">
             {links.map((link) => (

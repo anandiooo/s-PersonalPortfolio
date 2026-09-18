@@ -137,7 +137,7 @@ export function Header() {
         "bg-bg/85 border-border border-b backdrop-blur",
       ].join(" ")}
     >
-      <ul className="mx-auto justify-center flex w-full max-w-5xl flex-wrap items-stretch gap-s-1 px-s-6">
+      <ul className="mx-auto justify-center flex w-full max-w-[var(--page)] flex-wrap items-stretch gap-s-1 px-s-6">
         {NAV.map((item) => {
           /**
            * On `/` an in-page anchor, anywhere else the same anchor reached

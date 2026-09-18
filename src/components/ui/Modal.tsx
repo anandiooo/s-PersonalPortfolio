@@ -126,9 +126,15 @@ export function Modal({
       onClick={closeOnBackdrop}
       className="bg-bg/80 fixed inset-0 z-100 overflow-y-auto backdrop-blur-xl"
     >
+      {/*
+        The stage's width is the panel's plus its own `px-s-6` either side, so
+        `948px` here is a `900px` card. The two numbers are a pair: change the
+        padding and this must move with it. Deliberately not `max-w-5xl` — the
+        modal answers to the design reference, not to the page column behind it.
+      */}
       <div
         onClick={closeOnBackdrop}
-        className="mx-auto w-full max-w-3xl px-s-6 py-s-8"
+        className="mx-auto w-full max-w-[948px] px-s-6 py-s-8"
       >
         <div className="bg-surface border-border relative rounded-[var(--radius)] border pt-s-16 px-s-6 pb-s-6 sm:px-s-8 sm:pb-s-8">
           {/*

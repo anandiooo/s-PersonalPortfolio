@@ -27,7 +27,7 @@ export default function PhotographyPage() {
   const blur = getBlurPlaceholders();
 
   return (
-    <main id="main" className="mx-auto w-full max-w-5xl flex-1 px-s-6">
+    <main id="main" className="mx-auto w-full max-w-[var(--page)] flex-1 px-s-6">
       <div className="pt-s-16 pb-s-48 sm:pt-s-24">
         <header className="flex flex-col gap-s-4">
           <h1 className="text-step-4 font-semibold tracking-[-0.02em]">

@@ -64,7 +64,7 @@ export default async function CaseStudyPage({
   if (!entry) notFound();
 
   return (
-    <main id="main" className="mx-auto w-full max-w-5xl flex-1 px-s-6">
+    <main id="main" className="mx-auto w-full max-w-[var(--page)] flex-1 px-s-6">
       <CaseStudyContent
         entry={entry}
         lead={

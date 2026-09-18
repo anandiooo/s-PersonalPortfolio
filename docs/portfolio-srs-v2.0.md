@@ -1,6 +1,6 @@
 Portfolio Website — Software Requirements Specification
 Version: 2.0 (full build spec) Supersedes: v1.1, v1.2 Date: September 2026 Status: Approved for implementation
-Amendments: v2.1, v2.2 (2026-09-17), v3.0 (2026-09-19), v3.1 (2026-09-19) — each marked in place where it applies.
+Amendments: v2.1, v2.2 (2026-09-17), v3.0 (2026-09-19), v3.1 (2026-09-19), v3.2 (2026-09-19) — each marked in place where it applies.
 
 v3.0 is the one-page restructure. The site is now a single page whose navbar
 scrolls between sections, and a case study opens as a modal over that page
@@ -17,6 +17,11 @@ centred panel over the blurred page rather than a full-bleed sheet. Sections
 changes. **R26.2, R26.6 and the §26.2 glassmorphism prohibition are each narrowed
 rather than repealed** — the first two still govern sections, and the third has
 always been violated in a narrow way by the header and the lightbox.
+
+v3.2 is a width pass. The content column narrows to 950px via a new `--page`
+token, and the case-study modal's panel widens to 900px. No requirement changes:
+the modal's extra width is R11.14's frame answering to the design reference, and
+the narrower column is §26.1 alone.
 
 Table of Contents
 Part I — Product
@@ -872,6 +877,15 @@ AMENDED v3.0 (Sept 2026). The budget is unchanged and now exactly spent:
    the page crisp while following the HIG convention for controls. */
 --radius-pill: 999px;
 --measure: 68ch;
+/* AMENDED v3.2 (2026-09-19) — the site's content column, 950px, narrowed from
+   Tailwind's 5xl (1024px). One token because the header, the footer and every
+   content route share a frame: a page narrower than the bar above it reads as a
+   mistake, and four copies of a magic number is how they drift apart. Nothing
+   about the frame's structure changes — same lead block, same one wrapper at
+   one gap (v2.2) — only the width it resolves inside. `--measure` is untouched,
+   so body copy still never exceeds 68ch at any viewport; at 950px it is the
+   measure, not the page, that binds first. */
+--page: 59.375rem;
 }
 ID Requirement
 R26.1 Exactly one accent colour. Used for links and CTAs only.

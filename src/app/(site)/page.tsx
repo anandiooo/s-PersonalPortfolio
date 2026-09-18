@@ -61,7 +61,7 @@ export default function Home() {
   const years = getAllYears();
 
   return (
-    <main id="main" className="mx-auto w-full max-w-5xl flex-1 px-s-6">
+    <main id="main" className="mx-auto w-full max-w-[var(--page)] flex-1 px-s-6">
       {/*
         R31.4 — JSON-LD Person, so a search result can associate the name with
         BINUS and the GitHub/LinkedIn profiles instead of guessing. Rendered as a
