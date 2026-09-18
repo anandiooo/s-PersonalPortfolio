@@ -24,21 +24,18 @@ const DEFAULT_OG_SIZE = { width: 1200, height: 630 };
  * same strings: the page's own `<head>`, and the OG image generated for it
  * (R31.2). Writing them twice would let a link preview disagree with the page it
  * previews, which is the one failure mode an OG image exists to avoid.
+ *
+ * v3.0 — `work` and `about` were removed. Both are sections of `/` now, and
+ * `og/[...slug]/route.tsx` builds its `generateStaticParams` from this object's
+ * keys, so leaving them in would keep generating two cards nothing references.
+ * `/photography` is the only route left with a fixed section card — and the only
+ * one that needs it, since a case study already gets a card of its own.
  */
 export const SITE_SECTIONS = {
-  work: {
-    title: "Work",
-    description:
-      "Every project, competition build and client engagement, newest first.",
-  },
   photography: {
     title: "Photography",
     description:
       "Photographs, mostly taken while walking somewhere else. Location and year only.",
-  },
-  about: {
-    title: "About",
-    description: `About ${site.name} — ${site.role}, ${site.focus}.`,
   },
 } as const;
 

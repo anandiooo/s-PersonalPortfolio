@@ -1,8 +1,8 @@
 /**
  * Archive pre-filter — SRS R10.4.
  *
- * R10.4 requires a deep link (`/work?year=2025&type=ai`) to render correctly on
- * *first paint*. React alone cannot do that on a static route: the server HTML
+ * R10.4 requires a deep link (`/?year=2025&type=ai#archive`) to render correctly
+ * on *first paint*. React alone cannot do that on a static route: the server HTML
  * is painted as soon as it parses, and the earliest a client component can
  * narrow the list is its layout effect, which runs after hydration — several
  * hundred milliseconds later on a 4G phone. The visitor sees every entry first,

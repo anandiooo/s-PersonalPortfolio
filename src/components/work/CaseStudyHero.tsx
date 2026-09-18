@@ -28,8 +28,22 @@ const LINK_LABELS: Record<string, string> = {
  *
  * Server component. R27.6 keeps this free of entrance animation: it is the
  * first thing on the page and must never animate in.
+ *
+ * `headingLevel` is separate from the content for the same reason `WorkCard`
+ * splits it: the level is document structure, not presentation (R29.2). On
+ * `/work/[slug]` this title is the page's only `h1`. In the modal it opens over
+ * `/`, whose `h1` is already the hero name, so the title steps down to `h2`
+ * rather than giving the page a second `h1`.
  */
-export function CaseStudyHero({ entry }: { entry: WorkEntry }) {
+export function CaseStudyHero({
+  entry,
+  headingLevel = 1,
+}: {
+  entry: WorkEntry;
+  headingLevel?: 1 | 2;
+}) {
+  const Heading = headingLevel === 1 ? "h1" : "h2";
+
   const links = Object.entries(entry.links).filter(
     ([, href]) => typeof href === "string" && href.length > 0,
   ) as [string, string][];
@@ -59,9 +73,9 @@ export function CaseStudyHero({ entry }: { entry: WorkEntry }) {
       </p>
 
       <div className="flex flex-col gap-s-4">
-        <h1 className="text-step-6 font-semibold tracking-[-0.02em]">
+        <Heading className="text-step-6 font-semibold tracking-[-0.02em]">
           {entry.title}
-        </h1>
+        </Heading>
         {/* Full contrast, like the homepage role line: this is the sentence that
             decides whether the rest of the page gets read. */}
         <p className="text-step-1 max-w-[var(--measure)]">

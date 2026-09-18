@@ -129,7 +129,29 @@
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;
-    scroll-behavior: auto; /* R27.2 — no scroll hijacking, no smooth-scroll capture */
+    /* R27.2 as amended v3.0 — smooth scrolling *to an anchor* is permitted. What
+       R27.2 prohibits is hijacking the scroll gesture (preventDefault on wheel or
+       touchmove), pinning, and parallax on text; none of those happen here, and
+       none of them are possible from this property alone. The v1.1 reading of
+       "no smooth-scroll" was written when the nav was route links and there was
+       nothing on a page to scroll to.
+
+       The reduced-motion override below still forces `auto !important`, which is
+       what makes this safe to turn on: a reader who has asked for less motion
+       gets the instant jump they asked for. */
+    scroll-behavior: smooth;
+  }
+
+  /* v3.0 — an anchor target must clear the sticky bar (R8.4). Without this, a
+     jump to #work lands with the section's own heading hidden behind the bar.
+
+     Applied to `[id]` rather than to a list of the seven section ids, so a
+     section added later cannot silently forget it — and `scroll-margin` only has
+     an effect when something is scrolled *to*, so nothing else on the page
+     moves. 3.5rem is the bar's own height (R8.4's `min-h-14`), plus one step of
+     breathing room. */
+  [id] {
+    scroll-margin-top: calc(3.5rem + var(--s-4));
   }
 
   body {

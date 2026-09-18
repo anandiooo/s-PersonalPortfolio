@@ -2,42 +2,114 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
 
 /**
- * Site navigation — SRS §8.1, R8.4, R8.5, R8.6, R8.7, R28.7.
+ * Site navigation — SRS §8.1, R8.4, R8.5, R8.6, R8.7, R28.7, and R8.13 (v3.0).
  *
- * A sticky top bar. Two deliberate departures from §8 as written, both
- * requested by the author and recorded in the README:
+ * Until v3.0 these were route links. They are now anchors: the site is one page
+ * (§9.1), so the bar scrolls between its sections rather than navigating
+ * between routes.
  *
- *   - The name/brand is gone from the bar. `Home` is the first tab because the
- *     name used to be the only link back to `/` — the footer has no Home — so
- *     without this a visitor on an interior route could not get back.
- *   - Email and CV are NOT in the bar. R8.2/R8.3 want them visible as distinct
- *     actions at every width; that is not met here. They remain in the hero and
- *     the footer, so contact still exists on every route, just not pinned.
+ * A deliberate departure from §8 as written, unchanged from before and recorded
+ * in the README: the name/brand is not in the bar, and Email/CV are not either.
+ * `Home` is the first tab because the name used to be the only link back to `/`.
  *
  * R8.4 — a sticky bar that carries a background. It keeps the background at all
- * times rather than gaining one after 64px of scroll, so there is no scroll
- * listener; the bar is the site's single translucency.
+ * times rather than gaining one after 64px of scroll, so there is no listener
+ * for that.
  *
- * Still a client component, only for R8.6 (marking the active route), so it uses
- * `usePathname`. It remains one of the three client components R25.1 budgets
- * on `/`.
+ * Still a client component. It was one for R8.6 (marking the active route), and
+ * it still is — the active state is now a *section* rather than a route, so the
+ * scroll-spy lives here rather than in a component of its own. That is
+ * deliberate: R25.1 budgets three client components on `/` and the archive
+ * section spends the last of them, so a separate ScrollSpy component would
+ * break the budget to do what is twenty lines here.
+ *
+ * R29.8 — the links are anchors. With JavaScript disabled they still jump; only
+ * the active-state highlight is lost, which is the correct thing to degrade.
  */
 
 /**
- * R8.5 — Photography after Work. Home leads because the bar no longer carries
- * the name. This array is the only place the order is expressed.
+ * R8.5 — Photography after Work, and Home leads because the bar no longer
+ * carries the name. This array is the only place the order is expressed.
+ *
+ * `id` is the section on `/`. The bar is shared by every route (it lives in
+ * `(site)/layout.tsx`), so off `/` these become cross-route hashes: `/#work`.
+ * That is the one nav list doing two jobs, rather than a second list that has
+ * to be kept in step with this one.
  */
 const NAV = [
-  { href: "/", label: "Home" },
-  { href: "/work", label: "Work" },
-  { href: "/photography", label: "Photography" },
-  { href: "/about", label: "About" },
+  { id: "home", label: "Home" },
+  { id: "work", label: "Work" },
+  { id: "photography", label: "Photography" },
+  { id: "about", label: "About" },
 ] as const;
+
+/**
+ * R8.4 — the bar's own height, `min-h-14`. The spy band starts below it so a
+ * section counts as active once it is actually clear of the bar rather than
+ * when its first pixel reaches the top of the window.
+ */
+const HEADER_PX = 56;
 
 export function Header() {
   const pathname = usePathname();
+  const isHome = pathname === "/";
+
+  const [activeSection, setActiveSection] = useState<string | null>(null);
+
+  /**
+   * R8.6 — the scroll-spy. An IntersectionObserver rather than a scroll
+   * listener: it fires only when a boundary is crossed, and R27.2 forbids the
+   * kind of scroll handling that would justify the cost of one.
+   *
+   * The band is a thin strip just under the bar (`rootMargin` top `-56px`,
+   * bottom `-70%`), so "active" means "the section currently under the bar"
+   * rather than "a section that is on screen somewhere". Intersecting ids are
+   * tracked in a Set because the callback only reports entries that *changed* —
+   * filtering the callback's own entries would lose a section that is still in
+   * the band but did not move this frame.
+   */
+  useEffect(() => {
+    if (!isHome) {
+      setActiveSection(null);
+      return;
+    }
+
+    const sections = NAV.map((item) => document.getElementById(item.id)).filter(
+      (el): el is HTMLElement => el !== null,
+    );
+    if (sections.length === 0) return;
+
+    const inBand = new Set<string>();
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) inBand.add(entry.target.id);
+          else inBand.delete(entry.target.id);
+        }
+
+        // Two sections can share the band on a short viewport. The topmost wins,
+        // read off the DOM rather than from this array, so the answer does not
+        // depend on NAV being in document order — it is in R8.5's order, which
+        // is a different thing.
+        const topmost = [...inBand]
+          .map((id) => document.getElementById(id))
+          .filter((el): el is HTMLElement => el !== null)
+          .sort(
+            (a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top,
+          )[0];
+
+        setActiveSection(topmost?.id ?? null);
+      },
+      { rootMargin: `-${HEADER_PX}px 0px -70% 0px` },
+    );
+
+    for (const section of sections) observer.observe(section);
+    return () => observer.disconnect();
+  }, [isHome]);
 
   return (
     <nav
@@ -51,29 +123,59 @@ export function Header() {
     >
       <ul className="mx-auto justify-center flex w-full max-w-5xl flex-wrap items-stretch gap-s-1 px-s-6">
         {NAV.map((item) => {
-          const active =
-            item.href === "/"
-              ? pathname === "/"
-              : pathname === item.href || pathname.startsWith(`${item.href}/`);
+          /**
+           * On `/` an in-page anchor, anywhere else the same anchor reached
+           * through the home route. Rendered as a plain `<a>` on `/` so the jump
+           * is the browser's own — smooth via `scroll-behavior`, and working
+           * with JavaScript disabled (R29.8). Off `/` it is a `Link`, so
+           * returning to the page is a soft navigation.
+           */
+          const href = isHome ? `#${item.id}` : `/#${item.id}`;
+
+          /**
+           * R8.6 — on `/` the active item is the section in view; elsewhere it
+           * is the route being read. `/work/[slug]` counts as Work: a case study
+           * is what the Work section links to.
+           */
+          const active = isHome
+            ? activeSection === item.id
+            : pathname === `/${item.id}` ||
+              pathname.startsWith(`/${item.id}/`);
+
+          const className = [
+            // R28.7 — a full-height tap target, never below 44px.
+            "flex min-h-14 items-center px-s-3",
+            "text-step-n1 no-underline transition-colors duration-200 ease-out",
+            // R8.6 / R29.9 — weight and an underline carry the active state, so
+            // it never rests on colour alone.
+            active
+              ? "text-text font-semibold underline decoration-2 underline-offset-4"
+              : "text-text-muted hover:text-text",
+          ].join(" ");
 
           return (
-            <li key={item.href}>
-              <Link
-                href={item.href}
-                aria-current={active ? "page" : undefined}
-                className={[
-                  // R28.7 — a full-height tap target, never below 44px.
-                  "flex min-h-14 items-center px-s-3",
-                  "text-step-n1 no-underline transition-colors duration-200 ease-out",
-                  // R8.6 / R29.9 — weight and an underline carry the active
-                  // state, so it never rests on colour alone.
-                  active
-                    ? "text-text font-semibold underline decoration-2 underline-offset-4"
-                    : "text-text-muted hover:text-text",
-                ].join(" ")}
-              >
-                {item.label}
-              </Link>
+            <li key={item.id}>
+              {isHome ? (
+                // `aria-current="location"` rather than `"page"`: the link names
+                // a place within this page, which is exactly what that token is
+                // for. Off `/` the same item leads to a different route, so
+                // `"page"` is the honest one there.
+                <a
+                  href={href}
+                  aria-current={active ? "location" : undefined}
+                  className={className}
+                >
+                  {item.label}
+                </a>
+              ) : (
+                <Link
+                  href={href}
+                  aria-current={active ? "page" : undefined}
+                  className={className}
+                >
+                  {item.label}
+                </Link>
+              )}
             </li>
           );
         })}

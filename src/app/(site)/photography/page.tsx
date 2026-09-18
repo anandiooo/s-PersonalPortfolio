@@ -42,10 +42,10 @@ export default function PhotographyPage() {
 
       <div className="flex flex-col gap-s-40 pb-s-24">
         {/*
-          The gallery needs a heading for the same reason /work's list did: now
-          that the page is framed as sections, a grid floating under the title is
-          the one block whose place in the hierarchy is unstated (R29.2 — a
-          section is named by its own heading).
+          The gallery needs a heading for the same reason the archive's list
+          did: now that the page is framed as sections, a grid floating under
+          the title is the one block whose place in the hierarchy is unstated
+          (R29.2 — a section is named by its own heading).
 
           No wrapper around the grid, unlike the archive: `PhotoGrid` returns
           `[grid, lightbox?]` and the lightbox is `fixed`, so it is out of flow

@@ -1,5 +1,3 @@
-import Link from "next/link";
-
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { site } from "@site";
 
@@ -8,22 +6,36 @@ import { site } from "@site";
  *
  * R9.9  — one screen or less, and not a separate route.
  * R9.10 — four stages, labels authored by hand in site.config.ts. Each links to
- *         /work?year=YYYY.
+ *         the archive filtered to its year.
  * R9.11 — no scroll hijacking, no pinning, no horizontal scroll capture. This
  *         is a plain ordered list with a border doing the work of the timeline;
  *         there is no scroll listener anywhere near it.
  *
- * The `NOW` stage has no year behind it, so it links to the archive unfiltered
- * rather than inventing a query string that would match nothing (R10.2 keeps
- * chips to values that exist — the same principle applies to these links).
+ * The `NOW` stage has no year behind it, so it points at the unfiltered archive
+ * rather than inventing a year that would match nothing (R10.2 keeps chips to
+ * values that exist — the same principle applies to these links).
+ *
+ * v3.0 — the year links are `/?year=YYYY#archive`, not `#archive`, and they are
+ * plain `<a>` rather than `next/link`. That is not an oversight:
+ *
+ *   R10.4 requires the deep link to be correct on *first paint*, which the
+ *   archive guarantees with a parser-blocking script (see `ArchivePrefilter`)
+ *   that runs once, on document load. A soft navigation would change the query
+ *   string without re-running it, so the URL would say `?year=2025` and the list
+ *   would still show everything — a filter that silently does nothing.
+ *
+ *   A real navigation re-runs the script. On a statically generated page that
+ *   costs one cached document, and it buys a URL that is genuinely shareable,
+ *   which is what R10.2 is for.
  */
 export function Trajectory() {
   return (
     <section
+      id="trajectory"
       aria-labelledby="trajectory-heading"
       className="flex flex-col gap-s-8"
     >
-      <SectionHeading id="trajectory-heading" index="02">
+      <SectionHeading id="trajectory-heading" index="03">
         Trajectory
       </SectionHeading>
 
@@ -33,8 +45,8 @@ export function Trajectory() {
 
           return (
             <li key={stage.year}>
-              <Link
-                href={isYear ? `/work?year=${stage.year}` : "/work"}
+              <a
+                href={isYear ? `/?year=${stage.year}#archive` : "#archive"}
                 className="group border-border hover:border-accent block border-t pt-s-4 no-underline transition-colors duration-200 ease-out"
               >
                 <span className="text-text-muted font-mono text-step-n1 tracking-wide">
@@ -43,7 +55,7 @@ export function Trajectory() {
                 <span className="text-text mt-s-1 block text-step-0 group-hover:underline group-hover:underline-offset-2">
                   {stage.label}
                 </span>
-              </Link>
+              </a>
             </li>
           );
         })}

@@ -25,14 +25,20 @@ import { Header } from "@/components/layout/Header";
  * would resolve against a new containing block. A fragment keeps body's
  * children as `Header`, `main`, `footer` — the same DOM as before this layout
  * existed.
+ *
+ * `modal` is the `@modal` slot (SRS §11, R11.9). It renders as a fourth sibling
+ * INSIDE the fragment, never as a wrapper around `children`. It is `fixed
+ * inset-0`, so it takes no space in the flex column whether it is open or null
+ * — but wrapping the page in it would break the two rules above just the same.
  * ---------------------------------------------------------------------------
  */
-export default function SiteLayout({ children }: LayoutProps<"/">) {
+export default function SiteLayout({ children, modal }: LayoutProps<"/">) {
   return (
     <>
       <Header />
       {children}
       <Footer />
+      {modal}
     </>
   );
 }

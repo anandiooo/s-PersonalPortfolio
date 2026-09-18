@@ -11,13 +11,14 @@ import { SectionHeading } from "@/components/ui/SectionHeading";
  * with the same heading, the same `gap-s-6` and `gap-s-3` internals and the same
  * hairline, differing only in the sentence above the buttons. Four copies of one
  * shape is four chances for the page's final section to stop being the same
- * thing on every page, which is what this prevents. /work took the component as
- * its fifth call site rather than becoming a fifth copy: it was the only content
- * route with no way to make contact from the page.
+ * thing on every page, which is what this prevents.
  *
- * `children` replaces the action row for `/about`, whose R13.4 block lists email,
- * LinkedIn and GitHub as text with the CV as a secondary button rather than
- * reusing `ContactActions`. Every other call site takes the default.
+ * v3.0 — one of those four call sites is gone with its route: `/about`'s block
+ * is now this component at the foot of `/` (section 06). Three remain — `/`,
+ * `/photography`, and the case study, which renders it inside `CaseStudyContent`
+ * so the modal and the full page both end the same way. That is the point of
+ * having extracted it: the site has one place to make contact, and it is this
+ * one.
  *
  * The heading text is interface copy, not an identity string, so it is inlined
  * here rather than in site.config.ts — R8.4 governs personal strings, and "Get in
@@ -29,7 +30,6 @@ export function ContactSection({
   id,
   index,
   note,
-  children,
 }: {
   /** Referenced by the section's `aria-labelledby`. */
   id: string;
@@ -42,8 +42,6 @@ export function ContactSection({
   index?: string;
   /** The line above the actions. Omitted on a page that has nothing to add. */
   note?: ReactNode;
-  /** The action row. Defaults to `ContactActions`. */
-  children?: ReactNode;
 }) {
   return (
     <section aria-labelledby={id} className="flex flex-col gap-s-6">
@@ -56,7 +54,7 @@ export function ContactSection({
         ) : null}
       </div>
 
-      {children ?? <ContactActions />}
+      <ContactActions />
     </section>
   );
 }

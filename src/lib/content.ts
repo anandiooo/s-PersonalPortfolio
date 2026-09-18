@@ -266,7 +266,7 @@ export function getFeaturedWork(): WorkEntry[] {
   return featured;
 }
 
-/** §9.4 / R9.10 — backs the /work?year=YYYY links from the Trajectory strip. */
+/** §9.4 / R9.10 — backs the `/?year=YYYY#archive` links from the Trajectory strip. */
 export function getWorkByYear(year: number): WorkEntry[] {
   return loadWork().filter((entry) => startYear(entry.startDate) === year);
 }
