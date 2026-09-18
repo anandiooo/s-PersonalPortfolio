@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 
 /**
  * Site navigation — SRS §8.1, R8.4, R8.5, R8.6, R8.7, R28.7, and R8.13 (v3.0).
@@ -57,7 +57,26 @@ export function Header() {
   const pathname = usePathname();
   const isHome = pathname === "/";
 
-  const [activeSection, setActiveSection] = useState<string | null>(null);
+  const [tracked, setTracked] = useState<{
+    path: string;
+    id: string | null;
+  } | null>(null);
+
+  /**
+   * R8.6 — the section under the bar, read only on the route it was measured on.
+   *
+   * The tag is not decoration. `Header` lives in `(site)/layout.tsx`, so it
+   * survives a route change and so does this state: off `/` the last home
+   * reading is stale, and on a return to `/` it would light the wrong item for
+   * the frame before the observer's first callback lands. Tagging the reading
+   * with its own route makes a stale value unrepresentable rather than merely
+   * corrected — which is also why there is no `setActiveSection(null)` on the
+   * not-home branch. Resetting state inside an effect to compensate for state
+   * that outlives its context is the shape `react-hooks/set-state-in-effect`
+   * exists to catch, and deriving the answer is the smaller fix.
+   */
+  const activeSection =
+    tracked && tracked.path === pathname ? tracked.id : null;
 
   /**
    * R8.6 — the scroll-spy. An IntersectionObserver rather than a scroll
@@ -72,10 +91,7 @@ export function Header() {
    * the band but did not move this frame.
    */
   useEffect(() => {
-    if (!isHome) {
-      setActiveSection(null);
-      return;
-    }
+    if (!isHome) return;
 
     const sections = NAV.map((item) => document.getElementById(item.id)).filter(
       (el): el is HTMLElement => el !== null,
@@ -102,14 +118,14 @@ export function Header() {
             (a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top,
           )[0];
 
-        setActiveSection(topmost?.id ?? null);
+        setTracked({ path: pathname, id: topmost?.id ?? null });
       },
       { rootMargin: `-${HEADER_PX}px 0px -70% 0px` },
     );
 
     for (const section of sections) observer.observe(section);
     return () => observer.disconnect();
-  }, [isHome]);
+  }, [isHome, pathname]);
 
   return (
     <nav
