@@ -159,7 +159,7 @@ content/     MDX entries, gallery.json, about.mdx, blur.json
 public/      deployed assets, cv.pdf, work/, photography/      (cv.pdf: see above)
 assets/raw/  source images — not deployed, not committed
 scripts/     validate-content, make-placeholders, analyze
-src/app/     routes — (site)/{/, work, work/[slug], photography, about},
+src/app/     routes — (site)/{/, work/[slug], photography, @modal},
              maintenance, not-found, sitemap, robots, icon, og/[...slug]
 src/components/{layout,home,work,photography,mdx,ui}
 src/lib/     content loaders, schema, dates, metadata, fonts
@@ -168,12 +168,26 @@ site.config.ts   every identity string (R8.4)
 ```
 
 `src/app/(site)/` is a route group — the parentheses keep it out of the URL, so
-those five files still serve `/`, `/work`, `/work/[slug]`, `/photography` and
-`/about`. It exists so the header and footer can live in one layout
-(`src/app/(site)/layout.tsx`) that `/maintenance` and the 404 sit outside of:
-**content routes carry chrome, status pages do not.** A nav bar on a paused site
-would be a loop, since every link in it redirects back to the pause. See D9 in
-`docs/status.md`.
+those files still serve `/`, `/work/[slug]` and `/photography`. It exists so the
+header and footer can live in one layout (`src/app/(site)/layout.tsx`) that
+`/maintenance` and the 404 sit outside of: **content routes carry chrome, status
+pages do not.** A nav bar on a paused site would be a loop, since every link in
+it redirects back to the pause. See D9 in `docs/status.md`.
+
+Since v3.0 `/` is the whole site and `/work` and `/about` are sections of it,
+301'd from the routes they used to be. Two route trees deliberately survive, and
+each is a thing one page cannot do: `/photography`, because the gallery is too
+large to inline and inlining it would make photography a peer of the work (§4),
+and `/work/[slug]`, because a case study needs a URL of its own to preview when
+it is pasted into LinkedIn (§6.2).
+
+`src/app/(site)/@modal/` is what makes a case study open as a dialog over `/`
+without giving up that URL. `@modal` is a **slot, not a route segment** — which
+is why the interceptor is `(.)work/[slug]` and not `(.)/(site)/work/[slug]` —
+and it is a parallel route, so `default.tsx` is mandatory: without it a hard load
+of `/` 404s on the unmatched slot. The slot's `default.tsx` is a server component
+returning null, which is also what keeps the dialog's client component out of
+`/`'s bundle and R25.1 intact (R11.13).
 
 `src/app/og/[...slug]` is a catch-all rather than the `[slug]` written in §23,
 because `src/lib/metadata.ts` points each page at an OG image that mirrors its
@@ -209,6 +223,24 @@ The gates below have been run. Node v24.16.0, pnpm 11.5.0.
 | `pnpm audit:html` | 6 routes, no violations; R10.4 prefilter verified; contrast passes         |
 | `pnpm layout`     | 6 routes at 375×667 — no overflow, hero above the fold, all targets ≥44×44 |
 | `pnpm budget`     | **fails on §30.1** — see below                                             |
+
+**v3.0 (2026-09-19): `pnpm typecheck` re-run and clean; the other rows above are
+the pre-v3.0 figures and their route counts are now stale.** The one-page
+restructure dropped two routes and added a slot, so `build`, `audit:html`,
+`layout` and `budget` all need re-running against the new route map — the counts
+move from 25/6/6 to whatever the new tree produces, and `audit:html` now asserts
+the R12.13 teaser carve-out instead of the blanket R12.1 check. Until that run
+happens, treat the four middle rows as describing the site before v3.0. The
+manual §37 items v3.0 added are listed in the SRS's own checklist.
+
+**v3.1 (2026-09-19): same position.** `pnpm typecheck` is clean after the card
+and modal restyle, and nothing above has been re-measured since v3.0, so the two
+versions share one outstanding verification pass rather than two. The v3.1 run
+has one item the others do not: `pnpm layout` at 320/375/768, because the 2-up
+and 3-up grids are new geometry and that is where an overflow would show. The
+manual checks v3.1 adds — the Code/GitHub links not opening the modal, the
+padding beside the panel closing it, the `×` surviving a full scroll — are in
+the SRS's §37.
 
 Measured, not asserted: at 375×667 the hero's Email/CV/GitHub sit at 508px of
 667 (R9.1, ~160px of headroom), no route overflows horizontally at 320, 375, 768
@@ -247,29 +279,39 @@ gap. §9.1 was amended with it — the "All work" link, previously a heading-les
 block between FEATURED WORK and TRAJECTORY, now closes section 01 from inside
 `FeaturedWork.tsx`.
 
-The same frame now runs on all four content routes, not just `/`. `/work`,
-`/photography`, `/about` and `/work/[slug]` each open with a lead block outside
-the wrapper — title, one sentence, and the break below it — followed by one
-wrapper at one gap holding the page's `<section>`s, with no page-level `mt-*`.
-The lead's break is `--s-48` everywhere, so the largest interval inside any
-page's own composition is the same one, and it is always the one that introduces
-the sections. The gap is `--s-40` on the three index-shaped routes and `--s-16`
-on the case study, whose blocks are steps in one argument rather than peers.
-Details, the two SRS points that needed amending for it, and the one interval
-still larger than the lead's are in `docs/status.md` §9.
+The same frame ran on all four content routes until v3.0, when two of them
+became sections of `/`. `/photography` and `/work/[slug]` still open with a lead
+block outside the wrapper — title, one sentence, and the break below it —
+followed by one wrapper at one gap holding the page's `<section>`s, with no
+page-level `mt-*`. The lead's break is `--s-48` on both, so the largest interval
+inside either page's own composition is the same one, and it is always the one
+that introduces the sections. The gap is `--s-40` on the index-shaped route and
+`--s-16` on the case study, whose blocks are steps in one argument rather than
+peers. `/` is where the frame does the most work now: six numbered sections at
+one gap, under a hero whose break is deliberately the largest thing on the page.
+Details, the SRS points that needed amending for it, and the one interval still
+larger than the lead's are in `docs/status.md` §9.
 
-§26.2 needed no amendment — removing the panels and decorative borders moved the
-implementation _toward_ R26.2, not away from it.
+§26.2 needed no amendment for that pass — removing the panels and decorative
+borders moved the implementation _toward_ R26.2, not away from it. **v3.1 is the
+first pass to need one**, because a work card is a card and the modal backdrop is
+a blur. Both are narrowed rather than repealed; see §26's `AMENDED v3.1` block
+and the _Work cards and the case-study modal_ section below.
 
 Decisions taken deliberately, each reversible:
 
-- **Depth by type and space only.** No shadows, no cards. This keeps the §5
-  non-goal ("matching Apple's visual style literally") intact while following the
-  HIG principles that matter here: Clarity, Deference, Purpose.
-- **The navigation bar is the only translucency on the site** (see the
-  navigation note below for why it moved to the bottom). Liquid Glass is not
-  adopted: §26.2 prohibits glassmorphism and `backdrop-filter` is expensive on a
-  route already over budget.
+- **Depth by type and space only — with one exception.** No shadows anywhere. No
+  cards anywhere except the work card, which R26.7 now records as the only
+  permitted filled surface. This keeps the §5 non-goal ("matching Apple's visual
+  style literally") intact while following the HIG principles that matter here:
+  Clarity, Deference, Purpose.
+- **The navigation bar is no longer the only translucency on the site.** v3.1's
+  modal adds a second `backdrop-blur`, and the Lightbox had one all along without
+  it ever being recorded. §26.2's "glassmorphism" is now narrowed to prohibit
+  *decorative* glassmorphism and to permit exactly three uses: the Header, the
+  Lightbox, and this modal — all of them blurring a page that sits behind an
+  overlay, none of them frosting a panel for looks. Liquid Glass is still not
+  adopted.
 - **Accent stays `#1D4ED8`.** systemBlue `#007AFF` measures ~3:1 on `#FAFAF9` and
   would fail R29.1 for body links. The accent now fills only CTAs; body links keep
   full-contrast text with an accent underline.
@@ -284,6 +326,46 @@ Decisions taken deliberately, each reversible:
   families) both still hold.
 - **Numbered section ordinals on the homepage only.** It is the contents page;
   interior pages use the same heading type without ordinals.
+- **Card radius stays `--radius` (8px), not the reference's ~20px.** A larger
+  card radius would mean either repurposing `--radius-pill` or adding a token to
+  §26.1 — a design-system change for a cosmetic gain. One-line revert if you want
+  the rounder look.
+
+### Work cards and the case-study modal — v3.1
+
+Two design references drove this: an Apple "Learn more" tile (eyebrow, headline,
+body, image, and a circular `+` in the bottom corner) and the panel that `+`
+opens — a centred rounded card over a heavily blurred page, `×` in its top-right.
+
+- **One tile, two callers.** `WorkCard` used to switch between a featured layout
+  and an archive row; both sections now want the same shape, so `variant`,
+  `hideHeader` and `headingLevel` are gone and the signature is
+  `WorkCard({ entry, sizes })`. The grid is the parent's business, so the parent
+  owns `sizes` — `next/image` cannot infer its own cell, and a 3-up tile told to
+  fetch a 2-up source renders soft.
+- **The stretched link, and why there is no wrapping `<Link>`.** The whole card
+  must be clickable *and* hold Code/GitHub links, and nested links are invalid
+  HTML. So the title link carries `after:absolute after:inset-0`, spreading its
+  hit area over the tile from a `relative` `<article>`; the external links get
+  `relative z-10` to stay above that overlay; the `+` is an `aria-hidden` span
+  with `pointer-events-none` so a click on it falls through. The cover link that
+  used to exist is gone with it — it was `aria-hidden` *and* focusable, which is
+  an a11y anti-pattern the stretched link makes unnecessary.
+- **The `+` is not a control.** The card already has exactly one link into the
+  case study, and a second would be a duplicate destination for a screen reader.
+  It is also not an R28.7 target: `measure.mjs` measures `a[href], button`, and
+  this is a span.
+- **`Reveal` left `/`.** A 3-up grid's first row is one visual unit, so revealing
+  two thirds of it reads as a glitch rather than an entrance — and R27.6 forbids
+  animating a row that can sit above the fold. `Reveal` still ships, from
+  `CaseStudyContent`, so R25.1 is back to **2 of 3** on `/` (`Header`,
+  `WorkArchive`) with one slot free.
+- **The modal's behaviour is unchanged; only its frame moved.** Same focus trap,
+  same Esc, same `router.back()`, same scroll lock. What changed: the overlay is
+  now the scroll container, the panel grows to its content, and the `×` is
+  `sticky` inside a zero-height row so it pins to the corner with no header bar.
+  `closeOnBackdrop` had to move onto the stage as well as the overlay — a click on
+  the padding beside the panel lands on the stage, and would otherwise do nothing.
 
 ### Navigation — a top bar without the name (deviates from §8, deliberately)
 
@@ -311,7 +393,9 @@ Reverting is a single-file change: restore the previous `Header.tsx` from git.
 
 ### Performance budget — an unresolved conflict with §30.1 (needs a decision)
 
-§30.1 sets `/` and `/work` at **< 120KB** of gzipped JS. The measured figures:
+§30.1 sets `/` at **< 120KB** of gzipped JS (and, before v3.0, `/work` at the
+same figure — the two rows are one row now, since the archive moved onto `/`).
+The measured figures, from before v3.0:
 
 ```
 /                141.3 KB / 120 KB     framework floor:  131.4 KB
@@ -326,6 +410,16 @@ That is what Next 16.3.5 + React 19.2 cost before any of this code exists — so
 **§30.1's 120KB is 11.4KB below the floor and cannot be met by any change to this
 repository.** This project's own contribution is 9.8–11.8KB per route, which is
 the number R25.1 is really about, and it is small.
+
+v3.0 raises the stakes on `/` rather than lowering them: the merged page absorbs
+the archive's `WorkArchive` (~11.8KB was `/work`'s own figure), so `/` should
+land near 143KB against the same 120KB target — still floor-bound, still not
+something a code change fixes. `pnpm budget` needs a re-run to confirm the merged
+figure; see _Verification status_ above.
+
+v3.1 moves it back the other way, slightly: `Reveal` (~1KB) leaves `/` with the
+featured grid, and nothing takes its place — the restyle added no client
+component and no dependency. The `/` row should come in just under v3.0's.
 
 Nothing has been leaked into the client bundles: no Zod, no `gray-matter`, no
 `next-mdx-remote`, no MDX bodies, no Framer Motion (which is not a dependency at

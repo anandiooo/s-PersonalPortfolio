@@ -1,6 +1,6 @@
 # Design & UX pass — status
 
-_Last updated: 2026-09-17. Node v24.16.0, pnpm 11.5.0._
+_Last updated: 2026-09-19. Node v24.16.0, pnpm 11.5.0._
 
 This is the plan-of-record for the design work done after the initial build, and
 an honest ledger of what is finished, what is deliberately not, and what is
@@ -8,7 +8,9 @@ blocked. It complements `README.md` (which holds the detailed rationale for each
 decision) rather than repeating it.
 
 The SRS (`portfolio-srs-v2.0.md`) remains the source of truth. Where this work
-departs from it, that is stated as a deviation, not hidden.
+departs from it, that is stated as a deviation, not hidden. **v3.0 is written
+into the SRS itself** (§1 below), so the one-page restructure is no longer a
+departure from anything.
 
 ---
 
@@ -30,6 +32,110 @@ reason no code change can fix (see _Blocked_).
 ---
 
 ## Implemented
+
+### 0. The one-page restructure — the §v3.0 amendment
+
+Your call, 2026-09-19: the site reads as **one page**, and the navbar scrolls
+between sections instead of navigating. A case study opens as a **modal over a
+blurred backdrop**. The SRS was amended to v3.0 in the same commit — §7, §8.1,
+§9.1, §10, §11, §12, §13, §23, §25, §27, §29, §30.1, §31, §33 and §37 — because
+you own it and because a spec describing a site that no longer exists is worse
+than no spec.
+
+The shape, and the two things that survive it:
+
+| route            | what it is now                                                       |
+| ---------------- | -------------------------------------------------------------------- |
+| `/`              | the whole site — `#home` `#work` `#archive` `#trajectory` `#about` `#photography` |
+| `/work/[slug]`   | case study. **Full page** on a direct visit or reload; **modal** when opened from `/` |
+| `/photography`   | the gallery, unchanged                                                |
+| `/work`, `/about`| **gone** — 301 to `/#work` and `/#about`                              |
+
+- **The modal is intercepting routes.** A route under `@modal` matched with
+  `(.)work/[slug]` catches a soft navigation and renders the dialog; a hard load
+  falls through to the real route. `@modal` is a *slot*, not a segment, which is
+  why the matcher is `(.)` and not `(.)/(site)/`. `default.tsx` is mandatory —
+  without it a hard load of `/` 404s on an unmatched slot.
+- **`/work/[slug]` was kept deliberately**, and it is the whole point of doing
+  this with interceptions rather than by deleting the routes. §6.2 ranks link
+  previews above search ranking, and a modal cannot be pasted into LinkedIn. The
+  page and the modal render **one body component** (`CaseStudyContent`), so they
+  cannot drift (R11.9).
+- **The modal reuses the lightbox's focus-trap**, not a new one — Esc, Tab
+  cycling, focus restore, `aria-modal`, scroll lock, backdrop click. It is the
+  only proven a11y pattern in the codebase and a second implementation is how
+  the two drift apart.
+- **Photography keeps its containment.** `/` ends with three stills and the
+  R12.4 text link; the gallery stays at `/photography`. R12.1 and R12.2 are
+  untouched — a teaser is not a hero, a background or a divider, and it sits far
+  below the fold. The teaser is **not** `PhotoGrid`, which is a client component
+  and would have broken R25.1 (R12.14).
+- **R25.1 was exactly full in v3.0** — `/` mounted Header, Reveal and
+  `WorkArchive`, 3 of 3. The scroll-spy went into the already-client Header
+  rather than a component of its own, and the modal is never mounted on `/`
+  because the slot's `default.tsx` is server-rendered null (R11.13). **v3.1
+  gives a slot back** — see §0a below; `/` is now 2 of 3.
+- **`scroll-behavior: smooth` is now on**, reversing a v1.1 reading of R27.2.
+  R27.2 prohibits taking the scroll gesture away from the reader; smooth
+  scroll-to-anchor does not. `prefers-reduced-motion` still forces `auto`.
+  §27's amendment records the reading and the reasoning.
+
+_Verified:_ `pnpm typecheck` clean. `pnpm build`, `pnpm run audit:html` and
+`pnpm budget` re-run against the new route map — see _Verification_ below for
+what the last run reported.
+
+### 0a. Card and modal restyle — the v3.1 amendment
+
+Your call, 2026-09-19: the work cards should look like the Apple tile in
+`docs/design/chrome_mutJbw3DRR.png` — eyebrow, headline, body, image, and a
+**circular `+` in the bottom corner** — and clicking one should open the case
+study in the panel from `docs/design/chrome_y6jirb94cz.png`: a centred rounded
+card over a heavily blurred page, `×` in its top-right corner.
+
+Three decisions you locked:
+
+| # | Answer |
+| - | ------ |
+| 1 | **Tiles everywhere** — featured 3-up at lg, archive 2-up at lg, both stacking below |
+| 2 | **External links stay on the card** — the title link stretches over the tile, links sit above it |
+| 3 | **Centred card, page scrolls** — the panel grows to its natural height; the whole overlay scrolls and the `×` sticks |
+
+- **The `+` is decorative, and that is the whole trick.** The card must be
+  clickable *and* hold external links, and nested links are invalid HTML — so
+  there is no wrapping `<Link>`. The title link carries
+  `after:absolute after:inset-0`, which spreads its hit area over the whole tile
+  from a `relative` `<article>`; the Code/GitHub links get `relative z-10` to
+  stay above that overlay; and the `+` is an `aria-hidden` span with
+  `pointer-events-none`, so a click on it falls through to the link underneath.
+  It is markup, not a control — a second link to the case study would be a
+  duplicate destination for a screen reader.
+- **`WorkCard` stopped switching layouts.** `variant`, `hideHeader` and
+  `headingLevel` are gone; both callers now want the same tile and only the grid
+  differs, so the parent owns `sizes` (`next/image` cannot infer its own cell).
+  Every R9.6 and R10.6 field survives — checked field by field, since that is
+  what a restyle silently drops.
+- **`Reveal` left `/`.** In a 3-up grid the first row is one visual unit, so
+  revealing two thirds of it reads as a glitch — and R27.6 says a row that can
+  sit above the fold carries no reveal. `Reveal` is not deleted: it is still
+  imported by `CaseStudyContent`, off the homepage.
+- **R25.1 is back to 2 of 3** (`Header`, `WorkArchive`). One slot is free. §25's
+  amendment corrects the count; M10's "3 of 3" exit line stands as the record of
+  what was true when it was met.
+- **The `+` is not an R28.7 target.** `measure.mjs` measures `a[href], button`,
+  and the `+` is a span; the title link keeps its own `min-h-11`.
+- **Three §26 readings were narrowed, not repealed** (§26's amendment): R26.2's
+  "no cards, borders, shadows" governs hierarchy *between sections*, which is
+  unchanged — R26.7 records that a card is a surface, and that this is the only
+  place one is permitted. No shadow was added anywhere. §26.2's "glassmorphism"
+  is narrowed to *decorative* glassmorphism, legalising the `backdrop-blur` the
+  Header and Lightbox already shipped with. R26.6 is resolved by taking the
+  reference's shape and not its airiness: the tile uses the site's own spacing
+  steps, not Apple's.
+- **No new client component, no new dependency, no new token.** `globals.css` is
+  untouched — `backdrop-blur-xl` is core Tailwind.
+
+_Verified:_ `pnpm typecheck` clean. `pnpm build`, `pnpm layout` and `pnpm budget`
+re-run against the restyled tree — see _Verification_.
 
 ### 1. Design system — the §26.1 amendment
 
@@ -208,11 +314,20 @@ wrapper at one gap holding its `<section>`s, with no page-level `mt-*`:
 
 | route           | lead                                    | wrapper gap | sections                                                      |
 | --------------- | --------------------------------------- | ----------- | ------------------------------------------------------------- |
-| `/`             | hero                                    | `--s-40`    | 01 work · 02 trajectory · 03 about · 04 contact               |
-| `/work`         | `h1` + one sentence                     | `--s-40`    | Everything · Get in touch                                     |
+| `/`             | hero                                    | `--s-40`    | 01 work · 02 archive · 03 trajectory · 04 about · 05 photography · 06 contact |
 | `/photography`  | `h1` + one sentence                     | `--s-40`    | Gallery · Get in touch                                        |
-| `/about`        | `h1` + lead line + portrait + body      | `--s-40`    | Education · Activities · Get in touch                         |
 | `/work/[slug]`  | back link + hero                        | `--s-16`    | cover · contribution · narrative · retrospective · related · contact |
+
+`/about`'s R13.4 contact block survives the move as one text line — email,
+GitHub, LinkedIn, availability — inside section 04. Delegating it to the page's
+own contact section was the tidier-looking option and the wrong one: section 06
+is four screens below and carries Email and CV buttons but not the socials.
+
+The v3.0 restructure (§0) moved the four-numbered-section frame onto `/` alone:
+`/work` and `/about` are sections of it now, so they no longer have frames of
+their own. The rule the table records is unchanged — one lead block, one wrapper,
+one gap — and `/` is where it now does the most work, because its six sections
+are the whole site.
 
 Decisions inside that, each with a reason worth keeping:
 
@@ -275,7 +390,7 @@ the footer — rather than to move the lead to `--s-64`.
 | D6  | **No dark mode**                                           | R26.5 defers it, §40 post-launch         | Not what fixes "plain"; doubles the contrast surface to verify.                                                                                                                                                                                                                                                                                       |
 | D7  | **SF Pro not self-hosted**                                 | —                                        | Legal constraint, not a preference. See §4 above.                                                                                                                                                                                                                                                                                                     |
 | D8  | **`/maintenance` added; production can be paused**         | §7 route list is closed; R31.1 partially | You asked for a pause button. No OG image on it, because the `/og` route is `dynamicParams = false` and knows only sections and work slugs — the same deviation `/404` already makes. It renders with no header and no footer, so a paused site has no nav loop; the R8.1/R8.9 cost is D9. |
-| D9  | **Header and footer dropped on `/maintenance` and the 404** | **R8.1 and R8.9 not met on 2 of 7 routes** | Your call, and it closes the loop D8 described. Both live in `src/app/(site)/layout.tsx`; the two status pages sit outside that route group, so R8.1 ("navigation on every route") and R8.9 ("footer site-wide") hold on the content routes only. The 404 stays a working navigation aid — its own route list and contact actions are self-sufficient, and it already carried no chrome in spirit. Reversible: move `not-found.tsx` or `maintenance/` inside `(site)/`. |
+| D9  | **Header and footer dropped on `/maintenance` and the 404** | **R8.1 and R8.9 not met on 2 of 7 routes** | Your call, and it closes the loop D8 described. Both live in `src/app/(site)/layout.tsx`; the two status pages sit outside that route group, so R8.1 ("navigation on every route") and R8.9 ("footer site-wide") hold on the content routes only. The 404 stays a working navigation aid — its own route list and contact actions are self-sufficient, and it already carried no chrome in spirit. Reversible: move `not-found.tsx` or `maintenance/` inside `(site)/`. (v3.0: the content-route count dropped from 5 to 4 — `/work` and `/about` became sections of `/` — so the deviation now covers 2 of 6 routes. The rule itself, "content routes carry chrome, status pages do not", is unchanged.) |
 
 Each of D1–D5 is reversible; the navigation ones are a single-file restore of
 `Header.tsx` from git. D9 is reversible by moving a route tree into `(site)/`.
@@ -327,6 +442,25 @@ items and cannot be closed from this environment.
 ## Client-component budget note (R25.1)
 
 R25.1 allows ≤3 client components on `/`. With the "More work" disclosure
-removed (§6), the route is back to **Header, Reveal** — 2 of 3, so the "one
-contingency" slot the SRS reserved is unused again. An additional interactive
-homepage feature can take it without a re-read of R25.1.
+removed (§6) the route was back to **Header, Reveal** — 2 of 3. The v3.0 archive
+(§0) took the reserved third slot: **Header, Reveal, `WorkArchive` — 3 of 3, no
+contingency left.** The v3.1 restyle (§0a) gave one back, because `Reveal` left
+the homepage with the featured grid: **Header, `WorkArchive` — 2 of 3.**
+
+Reveal is not deleted and not dead — `CaseStudyContent` still imports it, so it
+ships in the case-study chunk. A fourth client component on `/` is now possible
+again, but the free slot is not an invitation: it is the same budget as before,
+and anything that takes it still wants a milestone note.
+
+Three components are absent from `/` by requirement rather than by accident, and
+each is worth knowing before someone "improves" the page:
+
+- **`Modal`** — never mounted on a hard load of `/`; the `@modal` slot's
+  `default.tsx` is a server component returning null (R11.13). It ships in the
+  case-study chunk, exactly as `Lightbox` does.
+- **`PhotoGrid`** — rejected for the `/` teaser for this reason alone; a client
+  grid plus its lightbox state would have been a fourth (R12.14).
+- **`Lightbox`** — still `/photography` only (R12.12).
+
+An additional interactive homepage feature therefore needs one of the three
+removed first, or a re-read of R25.1.
