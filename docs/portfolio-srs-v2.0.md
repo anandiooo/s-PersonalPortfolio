@@ -1,6 +1,6 @@
 Portfolio Website — Software Requirements Specification
 Version: 2.0 (full build spec) Supersedes: v1.1, v1.2 Date: September 2026 Status: Approved for implementation
-Amendments: v2.1, v2.2 (2026-09-17), v3.0 (2026-09-19), v3.1 (2026-09-19), v3.2 (2026-09-19), v3.3 (2026-09-19), v3.4 (2026-09-20) — each marked in place where it applies.
+Amendments: v2.1, v2.2 (2026-09-17), v3.0 (2026-09-19), v3.1 (2026-09-19), v3.2 (2026-09-19), v3.3 (2026-09-19), v3.4 (2026-09-20), v3.5 (2026-09-20) — each marked in place where it applies.
 
 v3.0 is the one-page restructure. The site is now a single page whose navbar
 scrolls between sections, and a case study opens as a modal over that page
@@ -26,7 +26,7 @@ the narrower column is §26.1 alone.
 v3.3 narrows the card and the archive's controls. R9.6 and R10.6 each lose two
 fields — the role / team / duration line and the outcome line — because a tile
 carrying six blocks reads as a résumé rather than as a card, and §10's grid
-multiplies that by sixteen. The two chip rows above the archive become two
+multiplies that by fifteen. The two chip rows above the archive become two
 native `<select>`s on one row with the count line, which rewrites R10.2's
 "chips" and restates R29.6 as an outcome rather than an ARIA attribute. §9.3,
 §10, §23, §25 and §29 carry the changes; everything else stands. This is the
@@ -71,6 +71,25 @@ makes `SITE_MODE` an environment change rather than a deploy. docs/status.md's D
 is superseded by it: the deviation's reasoning was sound for the switch it
 described, and this pass establishes that the switch it described had a defect
 the proxy does not.
+
+v3.5 is a single structural change: **the page has one work section, not two.**
+`01 LATEST WORK` and `02 ALL OF MY WORK` were the same body of work drawn twice —
+the first showed three pinned entries, the second showed all fifteen including
+those three, and the second section's heading and its exit link were the only
+things distinguishing them. §9.3 and §10 merge into §9.3, TRAJECTORY, ABOUT and
+CONTACT each move down one ordinal, and the archive becomes a disclosure at the
+foot of the merged section rather than a peer of it.
+
+The one requirement this touches is R9.5, and it is amended rather than repealed:
+the preview is six entries instead of three, and five of the six are *derived*
+from the archive rather than pinned, so the section can no longer be a second
+hand-maintained list to keep in step with the first. This is the same principle
+R21.1 already applies to publishing — an entry becomes eligible without anyone
+editing a component — extended to the composition of the homepage itself.
+R9.6, R9.7 and R9.8 are untouched, and every R10.# requirement keeps its meaning:
+the filter still narrows a client-side list, the deep link is still correct on
+first paint, and the archive is still not a route. §9.1, §9.3, §10, §17, §23,
+§24.1, §25 and §33 carry the changes.
 
 Table of Contents
 Part I — Product
@@ -415,12 +434,11 @@ All identity strings (name, email, socials, hero copy) MUST live in site.config.
 9. Home
    9.1 Structure
    HERO (full screen; portrait + contact + CV — anchor #home, unnumbered)
-   01 LATEST WORK (exactly 3)
-     └ ARCHIVE LINK (closes the work section)
-   02 ALL OF MY WORK (the archive — anchor #archive)
-   03 TRAJECTORY (one screen)
-   04 ABOUT (body + education + activities + photography — anchor #about)
-   05 CONTACT
+   01 WORK (six-entry preview — anchor #work)
+     └ #archive (the complete, filterable archive — a disclosure, not a section)
+   02 TRAJECTORY (one screen)
+   03 ABOUT (body + education + activities + photography — anchor #about)
+   04 CONTACT
    AMENDED v2.2 (Sept 2026). The archive link was a block of its own between
    TRAJECTORY and SHORT ABOUT, which read as a heading-less sixth section: the
    reader met "All work" after a section it has nothing to do with. It is now
@@ -467,8 +485,35 @@ All identity strings (name, email, socials, hero copy) MUST live in site.config.
    that opened it read "All work", so the same section was named two ways on the
    same page; one name is used for both now.
 
-   The order is otherwise unchanged and is still a reading order, not a
+   **The order is otherwise unchanged** and is still a reading order, not a
    preference.
+
+   AMENDED v3.5 (2026-09-20). `01` and `02` are **one section**, and the four
+   that follow it move down one ordinal. The v3.4 paragraph above that renames
+   the two sections is superseded by this one: there is one section and its
+   heading is "Work".
+
+   **What was wrong was not the naming, it was the count.** A reader met the
+   featured three, then met the same three again at the head of an archive of
+   fifteen, under a second heading carrying a rule and an ordinal of its own.
+   §4's "adjacent, not equal" already says photography must not read as a second
+   thing competing with the work; two work sections competed with each other in
+   exactly that way, and the second one's heading was doing the job of a "more"
+   control.
+
+   **The archive is a disclosure inside the section, not a section.** `#archive`
+   survives on the `<details>` itself, so every published link to it still
+   resolves and now lands on the control that opens it. It has no ordinal and no
+   rule of its own: it is the rest of section 01, not a peer of it. The ordinals
+   stay a complete contents list — 01–04 with no gap — for the reason v3.4 gives
+   about CONTACT.
+
+   **The order is otherwise unchanged.** Work still comes first, which is what
+   metric M2 ("time to first concrete work item < 1 scroll on desktop") and
+   §2.1's contact-first principle both require; the merge moves the archive
+   *toward* the top of the page rather than away from it, because it is now one
+   disclosure below the preview instead of a second section further down.
+
    9.2 Hero
    ID Requirement
    R9.1 Hero MUST contain, above the fold at 375×667: name; role + institution + technical focus; current build with link; email button; CV button; GitHub link.
@@ -522,12 +567,19 @@ through to say the same thing; and a bouncing arrow is precisely what R9.4 and
 R27.6 forbid on first paint. Its one literal string, "Scroll", is interface copy
 rather than an identity string, so R8.4 does not reach it.
 
-9.3 Featured Work
+9.3 Work (section 01 of /, anchor #work; archive at #archive)
 ID Requirement
-R9.5 Exactly 3 entries, selected by priority: 1..3. Build MUST fail if the count ≠ 3.
+R9.5 (v3.5) The section MUST open on a 6-entry preview, then the complete archive behind one control. At most 3 entries MAY set a `priority` (1..3), distinct; the remaining places MUST be derived, never hand-listed. Build MUST fail if more than 3 entries set one, or if two claim the same.
 R9.6 Each card MUST show: title, one-line description, technologies, cover, and at least one of live/repo link.
 R9.7 Technologies MUST render as secondary metadata, never as the card headline.
 R9.8 Cards MUST be stacked vertically on mobile, not a horizontal scroller.
+R9.12 (v3.5) The archive MUST be reachable with JavaScript disabled, and the preview MUST NOT be drawn a second time while it is open.
+R9.13 (v3.5) The control that opens the archive MUST have an accessible name that says what it does, and MUST NOT be a duplicate of the section heading.
+    R9.12 and R9.13 are numbered after §9.4's R9.11 rather than after R9.8 on
+    purpose: R9.9–R9.11 are cited by §9.4 and by `scripts/`, and renumbering a
+    requirement that is already referenced is how a spec starts lying to its own
+    code. The ids are append-only for the same reason the SUPERSEDED lines are
+    written in place rather than by deletion.
 
 AMENDED v3.1 (2026-09-19). The cards are tiles: eyebrow (type, year), title,
 one-liner, role · team · duration, outcome, technologies, cover, then the corner
@@ -583,6 +635,69 @@ AMENDED v3.4 (2026-09-20). Two changes, both of them naming rather than
     the dense variant changes and what it deliberately leaves alone. Nothing in
     R9.5–R9.8 moves: R9.8 still holds with three tiles in a grid, and R9.6's
     field list is untouched by either variant.
+
+AMENDED v3.5 (2026-09-20). The section absorbs §10 — there is one work section
+    now — and R9.5 is rewritten. Everything the v3.1, v3.3 and v3.4 paragraphs
+    above say about the *card* still stands: the tile is unchanged, the `dense`
+    variant is unchanged, and R9.6's field list is what it was after v3.3.
+
+    **The preview is six entries, and only the top of it is pinned.** R9.5 said
+    "exactly 3 entries, selected by `priority: 1..3`", and `getFeaturedWork()`
+    threw otherwise. That worked while the homepage showed three and the archive
+    was a separate section; at six it would have meant six hand-maintained pins,
+    which is a second list to keep in step with the archive — precisely what
+    R21.1 exists to prevent for content, applied here to the composition of the
+    page. Three may still be pinned, and they still occupy the first three
+    places; the other three are derived:
+
+      `priority` (1..3, asc) → `in-progress` → newest `startDate` → newest
+      `endDate` → slug
+
+    The last two steps only ever separate entries that began in the same month,
+    and the slug tiebreak exists so the result never depends on directory read
+    order. Where that leaves an arbitrary choice — the current archive has five
+    entries tied on both dates — **`priority` is the lever**: pinning a different
+    entry moves it to the top and pushes one out. A diversity rule ("no more than
+    N of one type") was considered and deliberately not written: the natural
+    order already yields three types and both in-progress entries, and a rule
+    that reshuffles a six-item list to defend a property it already has is a rule
+    that will misfire later.
+
+    `getFeaturedWork()` is deleted; `getPreviewWork(n = PREVIEW_SIZE)` replaces
+    it and does not throw. What the build still fails on is the thing that is
+    actually an authoring error: **more than three entries setting a `priority`,
+    or two claiming the same slot.** That check stays exactly where it was.
+
+    **The preview is not drawn twice.** Opening the disclosure replaces the six
+    tiles with the archive rather than appending ten more below them. Appending
+    would have shown a project twice on the way to an archive that is meant to be
+    the whole body of work, and it would have broken R10.3: `WorkArchive` filters
+    the list it renders, so a filter would have left the previewed entries on
+    screen while the count line disagreed with both lists. Swapping means the
+    filter always narrows everything.
+
+    The swap is one CSS rule (`[data-work]:has(details[open]) [data-work-preview]
+    { display: none }`) rather than state lifted into React, which is what keeps
+    the section a server component — R25.1 stays at 2 of 3 on `/`. A flex `order`
+    swap would have been the other way to do it without JavaScript, and it is
+    rejected: it would put the control ahead of the preview in tab order, which
+    R28.4 forbids.
+
+    **The control is a native `<details>`/`<summary>`.** It brings the toggle,
+    the expanded state it announces, and keyboard operation with it, so there is
+    no `aria-expanded` to maintain and no focus management to write. R9.12's
+    no-JavaScript clause is satisfied by the element rather than by a fallback:
+    with scripting off the summary still opens and the archive is still there
+    (R29.8). R9.13 is the one requirement the old exit link failed — it read "All
+    of My Work", the heading of the section it pointed at, so the same thing was
+    named twice on one page. The control now reads "View all work" / "Show
+    fewer".
+
+    **No entrance animation**, for the reason v3.1 removed `Reveal`: R27.6
+    forbids animating what can sit above the fold, and the preview can. The only
+    motion is the label swap and a 200ms chevron rotation, both of which
+    §27.4's `prefers-reduced-motion` override already collapses.
+
 9.4 Trajectory
 ID Requirement
 R9.9 Trajectory MUST occupy one screen or less and MUST NOT be a separate route.
@@ -612,7 +727,7 @@ AMENDED v3.0 (Sept 2026). Short About and §13's About were two descriptions of
     The photography line R9.5 describes is R12.4's link, and it now points at
     §12's own teaser section on the same page rather than at another route.
 
-10. Work Archive (section 02 of /, anchor #archive)
+10. Work Archive (the disclosure inside section 01 of /, anchor #archive)
     ID Requirement
     R10.1 Single page listing all entries, newest first.
     R10.2 Filter controls for year and type. State MUST be reflected in the URL query string.
@@ -669,7 +784,7 @@ AMENDED v3.3 (2026-09-19). The archive's controls are **two native `<select>`s
 
     R10.6 loses `role` and `outcome` in the same pass — see §9.3 for what each
     one costs. The archive is where that matters most: it renders every entry, so
-    those two lines were sixteen times the noise the featured row carried three
+    those two lines were fifteen times the noise the featured row carried three
     times. R10.6 gains `technologies`, because the tiles show it and the
     requirement had never named it.
 
@@ -709,6 +824,35 @@ AMENDED v3.4 (2026-09-20). The archive is a **3-up grid from `lg`**
     pass — as it was by v3.1 and v3.3. The link at the foot of §9.3 that opens
     this section is relabelled "All of My Work", matching the heading it points
     at; see §9.3.
+
+AMENDED v3.5 (2026-09-20). **Every R10.# requirement is unchanged.** The archive
+    is still a section of `/` (R10.8), still filtered client-side over
+    pre-rendered items (R10.3), still unpaginated (R10.7), and its deep links are
+    still correct on first paint (R10.4). What changed is where it sits: it is a
+    disclosure inside §9.3 rather than a numbered section of §9.1 — the v3.4
+    paragraph above that calls it "the archive" of a section 02 is superseded.
+
+    **R10.4 needed a second job.** The prefilter's guarantee was "no paint can
+    contain an unfiltered row"; with the archive behind a closed `<details>`, the
+    stronger failure is that a correctly filtered list sits behind a summary
+    nobody has opened. So the same parser-blocking script now opens the
+    disclosure when a filter is present *or* when the hash is `#archive`, and it
+    still runs and still precedes the list — the ordering guarantee is unchanged.
+    The `#archive` clause is not only for filtered links: the Trajectory strip's
+    `NOW` stage, the 404's Work link and every case study's back link carry no
+    filter, and all of them would otherwise land on a closed control.
+
+    Nothing about the prefilter's *filtering* changed, so R10.1–R10.7 keep their
+    meaning without qualification. The one thing v3.5 adds is the case where
+    `#archive` is a plain `<div>` — when the archive is no larger than the
+    preview, §9.3 renders it alone and the script checks the tag name before
+    touching `.open` rather than assuming a `<details>`.
+
+    `scripts/check-prefilter.mjs` grows the same clause: its sandbox gains
+    `getElementById` and `location.hash`, and each case now asserts whether the
+    disclosure was opened. Without the stubs the script would have thrown on its
+    first line and been swallowed by its own `try/catch`, which would have read
+    as a pass.
 11. Case Study (/work/[slug])
     11.1 Page frame
     HERO title · one-liner · role · team size · dates · context badge · links
@@ -817,6 +961,13 @@ fold, and it is inert — the images are not links and there is no lightbox, so
 R12.12's code-split guarantee is unaffected. The containment rules were written
 against a full gallery on the homepage; three stills and a text link is the
 thing they were protecting the engineering read *from*.
+
+AMENDED v3.5 (2026-09-20). "Section 05 of six" in the paragraph above is stale
+    twice over, and the second one is this pass's: v3.4 stopped this being a
+    numbered section at all (it is an `h3` subsection of About — §13), and v3.5
+    takes the page to four numbered sections. Neither changes a requirement here.
+    R12.1, R12.2 and R12.12 are unaffected, and so is the containment rule: the
+    subsection still sits far below the fold with no photograph above it.
 
 AMENDED v3.4 (2026-09-20). `/photography` is retired — 308 to `/#about` — and
     with it §12 as a *route*. What survives is the part that was doing the work:
@@ -1041,7 +1192,7 @@ from the executor now."
 
 # presentation
 
-priority: 1 # 1-3 = homepage featured; null = archive only
+priority: 1 # 1-3 = pins a slot in §9.3's six; null = derived from status + date
 cover: "/work/chiro/cover.webp"
 coverAlt: "Chiro terminal interface running a task"
 technologies: [Python, LLM, MCP]
@@ -1197,7 +1348,7 @@ No backend. No database. No auth. No CMS.
     │ │
     │ ├── components/
     │ │ ├── layout/ Header, Footer, ContactActions, ContactSection
-    │ │ ├── home/ Hero, FeaturedWork, Trajectory, AboutSection,
+    │ │ ├── home/ Hero, WorkSection, Trajectory, AboutSection,
     │ │ │ AboutPhotography
     │ │ ├── work/ WorkCard, WorkArchive, ArchivePrefilter,
     │ │ │ CaseStudyContent, CaseStudyHero,
@@ -1271,7 +1422,7 @@ AMENDED v3.4 (2026-09-20). Four entries moved, and each one is a place someone
     // src/lib/content.ts
     getAllWork(): WorkEntry[] // sorted desc by startDate, validated
     getWorkBySlug(slug: string): WorkEntry | null
-    getFeaturedWork(): WorkEntry[] // priority 1..3, asc; throws if length !== 3
+    getPreviewWork(n = PREVIEW_SIZE): WorkEntry[] // §9.3's order, at most n; never throws
     getWorkByYear(year: number): WorkEntry[]
     getRelatedWork(slug: string, n = 2): WorkEntry[]
     getAllSlugs(): string[]
@@ -1291,12 +1442,12 @@ AMENDED v3.4 (2026-09-20). Four entries moved, and each one is a place someone
     ContactSection Layout No Wraps ContactActions; used by / and the case study
     Footer Layout No
     Hero Home No LCP element; no animation
-    FeaturedWork Home No
+    WorkSection Home No §9.3 merged preview + archive; `<details>`, no state
     Trajectory Home No CSS only
     AboutSection Home No MDX body + education + activities + photography
     AboutPhotography Home No Inert images; NOT PhotoGrid (R12.14)
     WorkArchive Work Yes Filtering + URL sync, ~2KB
-    ArchivePrefilter Work No Inline script, no React (§10 R10.4)
+    ArchivePrefilter Work No Inline script, no React (§10 R10.4; opens §9.3's disclosure)
     WorkCard Work No Shared by home + archive; `dense` variant (§10)
     CaseStudyContent Work No One body, two frames (R11.9)
     CaseStudyHero Work No
@@ -1381,6 +1532,33 @@ AMENDED v3.4 (2026-09-20). Three rows changed and one new row arrived, and the
     line permits), and the list is left alone rather than edited down to two,
     because editing it would be re-arguing a settled reading on the strength of a
     file that is about to be deleted.
+
+AMENDED v3.5 (2026-09-20). **The budget is untouched: still two of three on `/`.**
+    `FeaturedWork` leaves the table and `WorkSection` replaces it, and the
+    replacement is a server component for a reason worth recording, because the
+    obvious implementation would not have been.
+
+    The merged section has a state — which of the two lists is showing — and the
+    first version of it would have paid for that state with the third slot:
+    `useState`, a toggle handler, and a client `WorkSection`. It does not, because
+    the state is the browser's: `<details open>` is the whole of it, `:has()`
+    reacts to it in CSS, and the only thing JavaScript is needed for is opening it
+    on a deep link — which the prefilter script already does, having already been
+    the one piece of imperative code on this page (R10.4).
+
+    That is the trade this table exists to make visible. A `<details>` cannot be
+    animated the way a controlled disclosure can, and it does not carry a
+    `data-state` for styling hooks; what it does carry is the toggle, the
+    announcement, the keyboard behaviour and the no-JavaScript fallback for free,
+    none of which a hand-rolled version gets without more client code than the
+    slot has. R9.12 is the requirement that came out of the trade rather than a
+    lucky by-product.
+
+    `ArchivePrefilter` gains a sentence in its row because it gained a job: it
+    opens the disclosure as well as filtering the list (§9.3, §10). It is still
+    not a component and still ships no React, so it is still outside this budget —
+    the exemption R25.1 always gave it is unchanged, and it is now load-bearing
+    for a second requirement.
 
 26. Design System
     26.1 Tokens
@@ -1678,6 +1856,19 @@ AMENDED v3.4 (2026-09-20). The heading outline changed shape and two requirement
     that JavaScript is required for. Neither requirement depends on whether
     `Lightbox.tsx` exists (§25).
 
+AMENDED v3.5 (2026-09-20). **`/` has four numbered sections, not five**, and the
+    outline shape is otherwise unchanged: one h1 (the hero's name), four h2s
+    (01 WORK through 04 CONTACT), cards inside them h3. The count moved because
+    `01 LATEST WORK` and `02 ALL OF MY WORK` merged (§9.1, §9.3) — not because a
+    section was deleted.
+
+    **The archive's `<details>` adds no heading**, which is the point of using one.
+    Its `<summary>` is a control with an accessible name, not an `h3`, so the
+    outline still goes h2 → h3 (the preview tiles' titles) and the archive does
+    not become a level-3 section of Work on the strength of being collapsible.
+    R29.2 is met for the same reason it was before: levels never skip. The v3.4
+    note above that says five h2s is the record of what was true then.
+
 30. Performance Budgets
 30.1 Budgets
 Route JS (gzip) LCP (4G mobile) CLS Lighthouse Perf
@@ -1805,23 +1996,25 @@ M2 — Case study route (2 days)
 M3 — Archive (1 day)
 /work, WorkCard, FilterChips with URL sync, empty state. Exit: deep link /work?year=2025&type=ai renders correctly on first paint.
 SUPERSEDED v3.0 — the route is now section 02 of /. The milestone's content stands (the list, the chips, the URL sync, the empty state); only "on /work" became "on `/#archive`". The R10.4 exit criterion is unchanged and is still the hard part.
+AMENDED v3.5 — "section 02 of /" is now "the disclosure inside section 01 of /". The milestone's content still stands unchanged; only the frame moved. R10.4's exit criterion is still the hard part, and it now has a second clause: on a filtered load the archive must be *open*, not merely filtered.
 
 M4 — Home (2 days)
 Header, Hero, FeaturedWork, Trajectory, ShortAbout, Contact, Footer. Exit: R9.1 verified at 375×667 on a real device; JS on / under budget.
 SUPERSEDED v3.0 — "Home" is the whole site. ShortAbout folded into About (§13) and the archive, the about body and the photography teaser joined the page. Exit criterion unchanged.
+AMENDED v3.5 — `FeaturedWork` is `WorkSection` (§9.3) and ShortAbout had already gone in v3.0. Neither half of the exit criterion is affected: R9.1 is about the hero, and the merged section adds no client component.
 
 M5 — Remaining content (4–6 days, the real work)
 Write the other 4–6 case studies. Optimize covers. Apply the §19 editorial rules and the §20 entry-selection rule ruthlessly. Exit: 6–8 entries live, all passing Definition of Done (§34).
 
 M6 — Photography (1.5 days)
 Image pipeline, gallery.json, PhotoGrid, lazy Lightbox, containment rules verified. Exit: 15–25 images; lightbox keyboard + focus-trap tested; /photography under budget; zero photographs on / above the fold.
-AMENDED v3.0 — the teaser (R12.13/R12.14) joins this milestone. Exit criterion stands, and gains one clause: at most three photographs on /, all of them in section 05.
+AMENDED v3.0 — the teaser (R12.13/R12.14) joins this milestone. Exit criterion stands, and gains one clause: at most three photographs on /, all of them in section 05. (v3.5: "section 05" is "the About subsection" — the ordinal went with the section list.)
 SUPERSEDED v3.4 — the gallery route is retired (§12), so "15–25 images", "lightbox keyboard + focus-trap tested" and "/photography under budget" describe a page that does not exist. The pipeline half of this milestone is untouched and still the reason the subsection is cheap: images were pre-optimized (R20.6) and `gallery.json` was already the source. The containment half is now R12.1/R12.13 checked against `/` rather than against the route, and the zero-photographs clause survives intact — it is the one line of this exit criterion that v3.4 did not have to reinterpret.
 
 M7 — About & CV (0.5 day)
 About copy, portrait, activities line, contact block, cv.pdf. Exit: CV downloads with the correct filename; availability string matches config in both places.
-SUPERSEDED v3.0 — About is section 04 of /; the contact block is the page's own section 06 (§13's amendment). Exit criterion unchanged.
-AMENDED v3.4 — the contact block is section 05, not 06 (§9.1), and the second half of the exit criterion is retired with the availability string (§8.3, §13). What remains is the half that was always the harder half: the CV downloads with the correct filename (R14.2), which `audit-html.mjs` now asserts on every route that carries the action group.
+SUPERSEDED v3.0 — About is section 04 of /; the contact block is the page's own section 06 (§13's amendment). Exit criterion unchanged. (v3.5: About is section 03, and the contact block is section 04 — §9.1.)
+AMENDED v3.4 — the contact block is section 05, not 06 (§9.1), and the second half of the exit criterion is retired with the availability string (§8.3, §13). What remains is the half that was always the harder half: the CV downloads with the correct filename (R14.2), which `audit-html.mjs` now asserts on every route that carries the action group. (v3.5: section 04, not 05 — §9.1.)
 
 M8 — Polish (2 days)
 Motion pass, OG images, sitemap, robots, JSON-LD, 404, a11y audit, Lighthouse on all routes, cross-browser, real-device check. Exit: launch checklist (§37) fully green.
@@ -1879,6 +2072,36 @@ directions with no rebuild.
     unreferenced dead code whose deletion was blocked, and it is an open item in
     docs/status.md rather than a task here. A milestone exit criterion that
     cannot be met is a milestone that never closes.
+
+M13 — One work section (v3.5, 1 day — delivered 2026-09-20, listed after its
+predecessors because it revises them rather than following them)
+Merge `01 LATEST WORK` and `02 ALL OF MY WORK` into one section: derive a
+six-entry preview from the archive instead of pinning three, put the complete
+archive behind a native `<details>` at the foot of that section, swap the preview
+out while it is open, renumber Trajectory/About/Contact down one, and teach the
+prefilter to open the disclosure. Exit: six entries render closed and fifteen
+open; the preview is not drawn twice in the open state; `/?year=2025#archive`
+and `/#archive` both paint filtered and open, with JavaScript disabled included;
+`pnpm build`, `pnpm validate`, `pnpm typecheck`, `audit:html` and
+`check-prefilter` are green; R25.1 holds at 2 of 3 on `/`; no second work
+heading exists anywhere on `/`.
+
+    M13 revises M12 and, through it, M10 and M11. Where two disagree the later
+    one wins: M12's "rename the two work sections" is superseded by M13's single
+    section, and M12's "the archive is 3-up at `lg` with six entries in two rows"
+    describes the archive as a section when it is now a disclosure inside §9.3 —
+    the grid itself is unchanged, only its frame. M4's exit criterion ("Hero +
+    contact fit above the fold at 375×667") is unaffected and still met: the
+    preview is six tiles where it was three, which is one extra row below the
+    fold on a small screen and no change above it.
+
+    **`pnpm budget` is not in the exit criteria, and that is a decision rather
+    than an omission.** The gate is red for a pre-existing reason — the framework
+    floor alone exceeds the 120KB target — and it was red before this pass and is
+    unchanged by it, because the pass adds no client component and no dependency.
+    A milestone that names a gate its predecessor already failed is a milestone
+    that cannot close; the state is recorded in docs/status.md instead, where the
+    owner's decision about the budget belongs.
 
 Total: ~16–18 working days. M5 is where this project either ships or stalls; protect that time.
 
@@ -1987,6 +2210,28 @@ Chrome, Safari, Firefox (desktop); Safari iOS, Chrome Android; one real low-end 
     Keyboard: the three contact actions are one tab stop group, the CV link still
     downloads, and GitHub still opens in a new tab with rel="noopener noreferrer"
     (§8.3).
+
+    v3.5 additions, all of them manual:
+    / opens on six work tiles and the archive is not on screen — one row of
+    "View all work" under them, and nothing below it but Trajectory (§9.1).
+    The summary is reachable by Tab and toggles on Enter and Space; the chevron
+    rotates and the label changes to "Show fewer" (§9.3, R9.13).
+    Open: fifteen tiles, the count line reads "15 entries", and the six previews
+    are gone. Close: back to six, and nothing has moved on the page above.
+    /?year=2025#archive paints filtered AND open on first load, with no flash of
+    the unfiltered list and no flash of the preview (§10, R10.4). Repeat at
+    /?type=ai#archive and with both parameters at once.
+    /#archive with no query paints open and unfiltered. This is the link the
+    Trajectory strip's NOW stage, the 404 and every case study's back link use.
+    Trajectory → 2026, then 404 → Work, then a case study → back: each lands on
+    the archive already open, never on a collapsed control.
+    With JavaScript disabled: the summary still opens the archive, all fifteen
+    entries are readable, and /#archive still jumps to it (R9.12, R29.8).
+    A deep link, once hydrated, does not fight the selects: changing year after
+    arriving at /?year=2025#archive narrows further and the count agrees (§10).
+    Only one entry has a second `priority` in the archive: pinning a different
+    slug moves it to the top of the preview and pushes one out, with no other
+    edit anywhere (§9.3). This is the check that the preview is derived.
 
     One line left the list rather than being annotated: "Availability string
     correct in hero, About, and CV". There is no availability string (§8.3), and

@@ -232,11 +232,16 @@ route.
 ## Content rules that are enforced by the build
 
 The build fails — it does not warn — on: missing required frontmatter, unknown
-frontmatter keys, duplicate slugs, more or fewer than three `priority` entries,
-`cover` without `coverAlt`, `context.event` without `context.eventNote`, a
-`teamSize > 1` entry without `contribution`, a cover path missing on disk, an
-About page outside 200–350 words (R13.1), more than six body sections in an entry
-(R11.5), and an HTML comment anywhere in MDX.
+frontmatter keys, duplicate slugs, more than three `priority` entries or two
+claiming the same slot, `cover` without `coverAlt`, `context.event` without
+`context.eventNote`, a `teamSize > 1` entry without `contribution`, a cover path
+missing on disk, an About page outside 200–350 words (R13.1), more than six body
+sections in an entry (R11.5), and an HTML comment anywhere in MDX.
+
+`priority` no longer has to be used three times. v3.5's work section shows six
+entries — the pinned ones first, then `in-progress`, then newest — so the build
+only fails on a `priority` the section cannot honour, not on a count. `pnpm
+validate` prints which entries the preview selected, in order.
 
 That last one is not a style rule. MDX 3 has no `<!-- -->` syntax — it fails to
 compile on the `!` — and the failure otherwise surfaces one route at a time
@@ -247,17 +252,19 @@ See §17.2 and `scripts/validate-content.ts`.
 
 ## Verification status
 
-The gates below have been run. Node v24.16.0, pnpm 11.5.0.
+The gates below have been run. Node v24.16.0, pnpm 11.5.0. The table is the
+latest run — v3.5 (2026-09-20); the dated paragraphs under it are the history of
+when each row was last true.
 
-| Gate              | Result                                                                     |
-| ----------------- | -------------------------------------------------------------------------- |
-| `pnpm lint`       | clean                                                                      |
-| `pnpm typecheck`  | clean                                                                      |
-| `pnpm validate`   | passes, 7 warnings — all of them "this content is still mock"              |
-| `pnpm build`      | succeeds; 25 routes, all prerendered (R7.1)                                |
-| `pnpm audit:html` | 6 routes, no violations; R10.4 prefilter verified; contrast passes         |
-| `pnpm layout`     | 6 routes at 375×667 — no overflow, hero above the fold, all targets ≥44×44 |
-| `pnpm budget`     | **fails on §30.1** — see below                                             |
+| Gate              | Result                                                                              |
+| ----------------- | ----------------------------------------------------------------------------------- |
+| `pnpm lint`       | clean                                                                               |
+| `pnpm typecheck`  | clean                                                                               |
+| `pnpm validate`   | passes, 5 warnings — all of them "this content is still mock"                       |
+| `pnpm build`      | succeeds; 53 prerendered pages (R7.1)                                               |
+| `pnpm audit:html` | 4 routes, no violations; R10.4 prefilter verified (9 cases); contrast passes        |
+| `pnpm layout`     | 3 routes at 375×667 and 1440×900 — no overflow, hero above the fold, targets ≥44×44 |
+| `pnpm budget`     | **fails on §30.1** — see below                                                      |
 
 **v3.0 (2026-09-19): `pnpm typecheck` re-run and clean; the other rows above are
 the pre-v3.0 figures and their route counts are now stale.** The one-page
@@ -287,6 +294,29 @@ directions. `pnpm budget` still fails on §30.1, exactly as before — see
 pass. The route counts in the table moved because v3.0 through v3.4 between them
 retired three routes; the figures in the middle rows are the pre-v3.0 ones and
 the v3.4 run is what the numbers in this paragraph describe.
+
+**v3.5 (2026-09-20): every row above was re-run, and the table is now that run.**
+`pnpm typecheck` and `pnpm lint` clean. `pnpm validate` passes with 5 warnings —
+`12 of 15 entries set no priority` (new in this pass: the rule it replaces
+required three pinned entries, and §9.3's preview no longer does), `chiro: no
+external link`, and three "this content is still mock" lines. It also prints the
+selection this pass made derived, which is the only place that is visible
+without reading the page: `chiro → mooks → weruh → tetani → beesports →
+implikasi`. `pnpm build` succeeds, **53 prerendered pages**, unchanged from
+v3.4 — v3.5 moved a section rather than adding or retiring a route.
+`pnpm run audit:html` reports **4 routes, no violations**, including the
+assertions it gained for §9.3 and §9.4 (six preview entries; the archive holds
+every project linked from `/`; every previewed project is in that archive), and
+`check-prefilter` passes all nine cases, the last two of them new.
+`pnpm run layout` and `pnpm run layout:desktop` are clean at 375×667 and
+1440×900, as is `node scripts/measure.mjs 375 667 home#archive` — the geometry
+this pass introduces, the archive grid opened, at the narrowest viewport the
+site is checked at. `pnpm budget` still fails on §30.1 at **143.3 KB** on `/`
+against a 120 KB budget, of which **12.1 KB** is this project's own JS — a tenth
+of a kilobyte above v3.4, which is the point rather than a regression: the merged
+section discloses with a native `<details>`, so R25.1 is still two of three
+client components and no bundle grew. The v3.0 and v3.1 notes above describe runs
+the table no longer reflects.
 
 Measured, not asserted: at 375×667 the hero's Email/CV/GitHub sit at 567px of
 667 (R9.1, with the portrait deliberately below the fold), no route overflows
@@ -322,10 +352,13 @@ What changed, and nothing else:
 §26.1 was amended a second time in v2.2, for the opposite reason: the grouped
 movements v2.1 introduced were repeating what the `01`–`04` ordinals in the
 section headings already say, and they made TRAJECTORY read as a subdivision of
-the work. The four home sections are now four siblings under one wrapper at one
+the work. The numbered home sections are now siblings under one wrapper at one
 gap. §9.1 was amended with it — the "All work" link, previously a heading-less
-block between FEATURED WORK and TRAJECTORY, now closes section 01 from inside
-`FeaturedWork.tsx`.
+block between FEATURED WORK and TRAJECTORY, moved inside `FeaturedWork.tsx`.
+
+**v3.5 takes it to four.** That link is gone rather than moved again: it now
+opens the archive in place, so there is no second section to point at. The
+ordinals are 01–04 with no gap, and `WorkSection.tsx` owns the whole of 01.
 
 The same frame ran on all four content routes until v3.0, when two of them
 became sections of `/`. **v3.4 retired a third**, so `/work/[slug]` is the only
@@ -333,7 +366,7 @@ page left that opens with a lead block outside the wrapper — title, one senten
 and the break below it — followed by one wrapper at one gap holding its
 `<section>`s, with no page-level `mt-*`. Its lead break is `--s-48` and its gap is
 `--s-16`, because its blocks are steps in one argument rather than peers. `/` is
-where the frame does the most work: **five** numbered sections at one gap, under a
+where the frame does the most work: **four** numbered sections at one gap, under a
 hero whose break is deliberately the largest thing on the page. Details, the SRS
 points that needed amending for it, and the one interval still larger than the
 lead's are in `docs/status.md` §9.
@@ -387,11 +420,14 @@ body, image, and a circular `+` in the bottom corner) and the panel that `+`
 opens — a centred rounded card over a heavily blurred page, `×` in its top-right.
 
 - **One tile, two callers.** `WorkCard` used to switch between a featured layout
-  and an archive row; both sections now want the same shape, so `variant`,
-  `hideHeader` and `headingLevel` are gone and the signature is
-  `WorkCard({ entry, sizes })`. The grid is the parent's business, so the parent
-  owns `sizes` — `next/image` cannot infer its own cell, and a 3-up tile told to
-  fetch a 2-up source renders soft.
+  and an archive row; the preview and the archive now want the same shape, so
+  `variant`, `hideHeader` and `headingLevel` are gone and the signature is
+  `WorkCard({ entry, sizes, dense? })`. The grid is the parent's business, so the
+  parent owns `sizes` — `next/image` cannot infer its own cell, and a 3-up tile
+  told to fetch a 2-up source renders soft. v3.4 added `dense` for the archive:
+  the preview is a pitch and takes the larger tile, the archive is an index and
+  takes the smaller one. No new callers since — v3.5 merged the two sections but
+  kept the two densities.
 - **The stretched link, and why there is no wrapping `<Link>`.** The whole card
   must be clickable *and* hold Code/GitHub links, and nested links are invalid
   HTML. So the title link carries `after:absolute after:inset-0`, spreading its
@@ -480,6 +516,12 @@ JS, a few hundred bytes above v3.3's figure and still floor-bound. The
 only row that passed. **The conclusion and the three options below are
 unchanged**, which is why the note is written once rather than once per pass:
 `pnpm budget` measures correctly, and the target is the thing in question.
+
+v3.5 changes none of it either, and that is the point of how the merged section
+was built. A disclosure with state could have taken `/`'s third client slot and
+pushed this project's own JS up by a component's worth; a native `<details>` costs
+nothing, because the browser owns the state and `:has()` reads it in CSS. The
+only JavaScript in the section is the prefilter that was already there.
 
 Nothing has been leaked into the client bundles: no Zod, no `gray-matter`, no
 `next-mdx-remote`, no MDX bodies, no Framer Motion (which is not a dependency at

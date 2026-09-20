@@ -158,7 +158,7 @@ right**.
   the substance, but no template renders the field itself any more. If that
   turns out to be the wrong trade it is one conditional in `WorkCard` to undo.
 - **The archive is where it shows.** §9.3 renders three tiles; §10 renders all
-  sixteen, so the two lines were sixteen times the noise there. Nothing about
+  fifteen, so the two lines were fifteen times the noise there. Nothing about
   the grid, the `+`, the stretched link or the external links changed.
 - **Two selects, not one.** R10.4's deep link carries a type *and* a year
   (`/?year=2025&type=ai#archive`). One `<select>` with both sets as option
@@ -313,6 +313,108 @@ present). `pnpm run audit:html` clean on 4 routes. `pnpm run layout` and
 directions. **`pnpm budget` is red and was red before this pass** — see
 _Blocked_; it is pre-existing and is an owner decision, not a v3.4 regression.
 
+### 0d. One work section — the v3.5 amendment
+
+2026-09-20, one structural change: **`01 LATEST WORK` and `02 ALL OF MY WORK`
+are one section.** The SRS was amended to v3.5 in the same commit — §9.1, §9.3,
+§10, §12, §17, §23, §24.1, §25, §29 and §33.
+
+The page now reads HERO → **01 WORK** → 02 TRAJECTORY → 03 ABOUT → 04 CONTACT.
+Two ordinals moved down by one; no section was deleted.
+
+| what changed | from | to |
+| ------------ | ---- | -- |
+| section 01's heading | Latest Work | **Work** |
+| section 02 | All of My Work (a section) | **`#archive`, a disclosure inside 01** |
+| TRAJECTORY / ABOUT / CONTACT ordinals | 03 / 04 / 05 | **02 / 03 / 04** |
+| the preview's size and source | 3, pinned by `priority: 1..3` | **6, three pinned then derived** |
+
+- **The complaint was a count, not a name.** A reader met the three featured
+  entries, then met the same three again at the head of an archive of fifteen,
+  under a second heading with its own ordinal and its own rule. §4 already says
+  photography must not read as a second thing competing with the work; two work
+  sections competed with each other in exactly that way.
+- **`getFeaturedWork()` is deleted.** It returned the three `priority` entries
+  and threw unless there were exactly three. `getPreviewWork(n = PREVIEW_SIZE)`
+  replaces it and sorts: `priority` (1..3, asc) → `in-progress` → newest
+  `startDate` → newest `endDate` → slug. The build still fails on more than three
+  priorities or two claiming the same slot — that is an authoring error, and the
+  count never was.
+- **What it selects today:** chiro, MOOKS, Weruh, Tetani, BeeSports, Implikasi.
+  Five entries tie on both dates, so the slug tiebreak picks two of them — the
+  one arbitrary step. `priority` is the lever: pinning a different entry moves it
+  to the top and pushes one out. `pnpm validate` prints this list, in order,
+  every run.
+- **The archive replaces the preview rather than joining it.** Appending ten more
+  below the six would have shown a project twice on the way to an archive that is
+  supposed to be the whole body of work, and it would have broken the filter:
+  `WorkArchive` narrows the list it renders, so a filter would have left the
+  previewed entries on screen and the count line would have agreed with neither
+  list. One CSS rule does the swap —
+  `[data-work]:has(details[open]) [data-work-preview] { display: none }`.
+- **`:has()` was chosen over a flex `order` swap**, which was the other way to do
+  it without JavaScript. An `order` swap would put the summary ahead of the
+  preview in **tab order**, which R28.4 forbids; `:has()` leaves the DOM in
+  reading order and only moves the paint.
+- **The control is a native `<details>`/`<summary>`.** It is also the reason the
+  pass costs no client component: `useState` plus a toggle handler would have
+  spent `/`'s third slot, and R25.1 stays at **2 of 3**. What the trade gives up
+  is a controllable animation and a `data-state` hook; what it buys is the
+  toggle, the announcement, the keyboard behaviour and the no-JavaScript fallback,
+  none of which a hand-rolled disclosure gets for less client code than the slot
+  has. R9.12 (readable with JS off) came out of the trade rather than being a
+  lucky by-product.
+- **The prefilter gained a second job.** R10.4's guarantee was "no paint contains
+  an unfiltered row"; behind a closed `<details>` the worse failure is a correctly
+  filtered list nobody can see. The same parser-blocking script (still ordered
+  before the list it hides) now sets `.open` when a filter is present **or** when
+  `location.hash === "#archive"`. That second clause is for the unfiltered links
+  the site actually publishes: the Trajectory strip's `NOW` stage, the 404's Work
+  link, and every case study's back link. It checks `tagName === "DETAILS"`
+  first, because §9.3's small-archive branch renders a plain `<div id="archive">`
+  there and a silent no-op reads as a bug later.
+- **`id="archive"` moved onto the `<details>`** and `id="work"` stayed on the
+  `<section>`, so R8.5's nav target and R7.4's 301 landing point are both
+  unchanged. Every published `#archive` link still resolves and now lands on the
+  control that opens it.
+- **No entrance animation**, for the reason v3.1 removed `Reveal`: R27.6 forbids
+  animating what can sit above the fold, and the preview can. The only motion is
+  the label swap ("View all work" ⇄ "Show fewer") and a 200ms chevron rotation,
+  both collapsed by §27.4's `prefers-reduced-motion` override.
+- **Two scripts moved with the requirement.** `audit-html.mjs` sliced the section
+  by `aria-labelledby="featured-heading"` and asserted exactly 3 distinct work
+  links; it now slices the preview by `data-work-preview` and asserts 6, plus
+  that every work link on `/` is one the archive also lists — the check that fails
+  if the two lists are ever built from different sources. `check-prefilter.mjs`
+  grew `getElementById` and `location.hash` in its sandbox and now asserts, per
+  case, whether the disclosure was opened; without those stubs the script would
+  have thrown on its first line and been swallowed by its own `try/catch`, which
+  would have read as a pass.
+- **Both new counts read the markup with its scripts removed, and the slice ends
+  at `<details`.** Both were the audit catching this document rather than the
+  site: R10.4's prefilter is inline JavaScript whose source names
+  `data-archive-item` twice and `data-archive-count` once, so a raw scan of `/`
+  reads seventeen archive items where there are fifteen; and every card nests its
+  own `<ul>` of evidence links, so a slice to the next `</ul>` closes card two,
+  not the list, and the check reported 2 preview entries against the 6 the page
+  actually renders. The disclosure is the honest end of the preview — it is the
+  preview's next sibling and the id the prefilter already depends on.
+- **`measure.mjs` opens the anchor before scrolling it.** The harness scrolls by
+  id rather than by setting `location.hash`, so the prefilter's `#archive` clause
+  never fires there and `pnpm layout home#archive` would have captured a collapsed
+  summary row.
+
+_Verified:_ the full table re-run on 2026-09-20 and recorded in the README's
+_Verification status_. `pnpm typecheck` and `pnpm lint` clean; `pnpm validate`
+passes with 5 warnings and prints the derived preview
+(`chiro → mooks → weruh → tetani → beesports → implikasi`); `pnpm build` clean at
+53 prerendered pages, unchanged, because this pass moved a section rather than a
+route; `pnpm audit:html` clean over 4 routes with the three new §9.3/§9.4
+assertions, and all nine `check-prefilter` cases pass; `pnpm layout`,
+`layout:desktop` and `measure.mjs 375 667 home#archive` clean. `pnpm budget` is
+red at 143.3 KB on `/` — a tenth of a kilobyte above v3.4, and unrelated to this
+pass: it adds no client component and no dependency.
+
 ### 1. Design system — the §26.1 amendment
 
 The site read as "plain" because R26.2 ("hierarchy MUST be carried by type scale
@@ -340,7 +442,10 @@ _Verified:_ `pnpm run audit:html` colour-contrast gate passes every token pair;
   contrast. _Verified: Email/CV/GitHub above the fold at 375×667 with headroom._
 - **`SectionHeading`** — one component (mono ordinal + real-size heading +
   hairline) replaced the twelve duplicated grey labels. Ordinals `01…04` on the
-  homepage only, because it is the contents page.
+  homepage only, because it is the contents page. (v3.5: still four, renumbered
+  — §0d.)
+- **One work section** (v3.5) — a six-entry preview with the complete archive
+  behind a `<details>` at its foot. See §0d.
 - **Whitespace rhythm** — grouped movements (tight within a group, large
   between), reverted to one uniform `--s-40` on 2026-09-17: the 01–04 ordinals
   already carry the grouping, and the tighter pair made TRAJECTORY read as a
@@ -390,18 +495,28 @@ one of the four still reachable, as a page and as a modal._
 - The name was removed from the bar at your request; **`Home` is the first tab**
   because the name had been the only link back to `/`.
 
-### 6. Homepage collapsible archive ("More work") — removed
+### 6. Homepage collapsible archive — removed in v3.0, returned in v3.5
 
-- Was a `<details>`-based accordion below the featured three: year · title · type
-  rows, expanding in place to the full card, one open at a time, CSS-only
-  animation, fully readable with JavaScript off.
-- **Removed on 2026-09-16 at your request.** The homepage is back to the SRS
-  §9.1 structure — HERO → FEATURED WORK (ending in the ARCHIVE LINK, §9.1
-  amended v2.2) → TRAJECTORY → SHORT ABOUT → CONTACT — and `/work` is once
-  again the only route carrying the full list, reached through the "All work"
-  link.
+- **The v3.0-era version** was a `<details>`-based accordion below the featured
+  three: year · title · type rows, expanding in place to the full card, one open
+  at a time, CSS-only animation, fully readable with JavaScript off.
+- **Removed on 2026-09-16 at your request.** The homepage went back to the SRS
+  §9.1 structure — HERO → FEATURED WORK (ending in the ARCHIVE LINK) → TRAJECTORY
+  → SHORT ABOUT → CONTACT — and `/work` was once again the only route carrying
+  the full list.
 - `ArchiveDisclosure.tsx` and the `.disclosure-panel` rules in `globals.css`
-  went with it; the client-budget effect is noted below.
+  went with it.
+- **v3.5 brings the disclosure back, and the difference is what it wraps.** The
+  old one was a third presentation of the work — three entries, then a list of
+  the same entries as rows, then a card expanding out of a row. The v3.5 one is
+  the archive itself behind a summary, so there are two presentations and never
+  three, and it opens all fifteen at once rather than one row at a time. Nothing
+  about the 2026-09-16 removal is reversed: what was removed was a *third*
+  rendering of the same three entries, and the work section is still one section.
+- The v3.0 removal predates the archive moving onto `/`; when it did (v3.0), the
+  archive became a numbered section of its own and the accordion's job was gone.
+  v3.5 removes the *section* and gives the job back to a disclosure. Details in
+  §0d.
 
 ### 7. Verification tooling built during this work
 
@@ -685,6 +800,16 @@ into the hero, three photographs into About, a restyled action group, a restyled
 contact section — and none of it hydrates. That is R12.14 and §8.4's
 server-components-by-default rule both paying off at once, and it is the reason
 the pass could be this wide without touching the budget.
+
+**v3.5 (§0d) is still 2 of 3, and it is the pass that could most easily have
+spent the slot.** The merged section has a state — which of the two lists is
+showing — and a controlled disclosure (`useState` + a toggle handler) is the
+obvious way to build one. It is a native `<details>` instead: the browser owns
+the state, `:has()` reads it in CSS, and the only JavaScript involved is the
+prefilter script, which is not a component and ships no React. The price is real
+and is recorded in §9.3 of the SRS — no controllable animation, no `data-state`
+styling hook — and it is paid knowingly, because the alternative spends a slot
+the page has one of.
 
 Reveal is not deleted and not dead — `CaseStudyContent` still imports it, so it
 ships in the case-study chunk. A fourth client component on `/` is now possible

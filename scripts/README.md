@@ -8,10 +8,13 @@ listening port and a second process.
 ## Gates
 
 - `validate-content.ts` — content checks that Zod cannot express (§17.2): unique
-  slugs, exactly three `priority` entries, covers present on disk, About word
-  count (R13.1), body sections ≤ 6 (R11.5), and no HTML comment in MDX. Runs
-  before `next build` via `pnpm validate`, so a broken entry never reaches the
-  compiler.
+  slugs, at most three `priority` entries and no two claiming the same slot,
+  covers present on disk, About word count (R13.1), body sections ≤ 6 (R11.5),
+  and no HTML comment in MDX. Runs before `next build` via `pnpm validate`, so a
+  broken entry never reaches the compiler. It also prints the six entries §9.3's
+  preview selected, in order — the only place the selection algorithm's output is
+  visible without building the site. (v3.5: the `priority` rule is a cap, not an
+  exact count; the preview is derived, so there is no longer a count to satisfy.)
 - `audit-html.mjs` — asserts the mechanical half of the §37 launch checklist
   against the prerendered HTML: header/footer on the content routes and their
   absence on `/maintenance` and the 404 (R8.1, R8.9, as qualified in
@@ -21,11 +24,15 @@ listening port and a second process.
   photography containment (R12.1–R12.3), `noopener noreferrer` (R32.3), no
   third-party script (R32.1), per-route metadata (R31.1), JSON-LD `Person`
   (R31.4), no lightbox dialog in the first paint (R12.12), the photographs not
-  runtime-optimized and lazy (R20.6, R20.8), and sitemap/robots contents (R31.3).
-  Needs a build.
+  runtime-optimized and lazy (R20.6, R20.8), one work section whose six-entry
+  preview every archive entry also carries (§9.1, §9.3, §9.4), and
+  sitemap/robots contents (R31.3). Needs a build.
 - `check-prefilter.mjs` — executes the inline R10.4 prefilter from the _built_
   `/` HTML against stubs, including a hostile `?type=` value, and checks it is
-  ordered before the list it hides. See `src/components/work/ArchivePrefilter.tsx`.
+  ordered before the list it hides. v3.5 added the script's second job to the
+  cases: it also opens §9.3's archive disclosure on a filter or on `#archive`, so
+  the sandbox carries `getElementById` and `location.hash` and every case asserts
+  whether the disclosure was opened. See `src/components/work/ArchivePrefilter.tsx`.
 - `check-contrast.mjs` — computes WCAG ratios for every permitted §26.1 colour
   pair straight out of `globals.css` (R29.1). §37 lists contrast as a manual
   check, but it is a pure function of six hex values, so it is checked exactly and
@@ -48,7 +55,11 @@ listening port and a second process.
   its stylesheet; `measure` drives headless Chrome over the DevTools Protocol and
   reports exact pixels, naming the element that overflows. Run via `pnpm layout`.
   `measure` also accepts a `home#archive`-style fragment, so a section further
-  down the page can be measured without a second route to land on.
+  down the page can be measured without a second route to land on. Since v3.5
+  `#archive` is a `<details>`, and the harness opens it before scrolling — it
+  scrolls by id rather than by setting `location.hash`, so the prefilter's own
+  `#archive` clause never fires here and the fragment would otherwise capture a
+  collapsed summary row instead of the grid.
 
   Two environment findings are baked in. Chrome here cannot reach the loopback
   interface, so a running server is not usable — hence the `file://` rebase. And
