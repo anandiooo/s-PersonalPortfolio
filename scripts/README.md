@@ -1,7 +1,9 @@
 # Build scripts
 
-Every script here is dependency-free and runs on Node's built-ins, so none of
-them widens the dependency surface the SRS §22 stack defines.
+Every script here is dependency-free, so none of them widens the dependency
+surface the SRS §22 stack defines. All but one run on Node's built-ins;
+`check-maintenance.sh` is a shell script because it is the only gate that needs a
+listening port and a second process.
 
 ## Gates
 
@@ -11,17 +13,18 @@ them widens the dependency surface the SRS §22 stack defines.
   before `next build` via `pnpm validate`, so a broken entry never reaches the
   compiler.
 - `audit-html.mjs` — asserts the mechanical half of the §37 launch checklist
-  against the prerendered HTML: header/footer on the five content routes, and
-  their absence on `/maintenance` and the 404 (R8.1, R8.9, as qualified in
+  against the prerendered HTML: header/footer on the content routes and their
+  absence on `/maintenance` and the 404 (R8.1, R8.9, as qualified in
   `docs/status.md` D9), skip
   link is the _first_ focusable element (R29.7), one `h1` and no skipped heading
   levels (R29.2), alt text and explicit dimensions on every image (R29.5, R11.6),
   photography containment (R12.1–R12.3), `noopener noreferrer` (R32.3), no
   third-party script (R32.1), per-route metadata (R31.1), JSON-LD `Person`
-  (R31.4), lightbox absent from first paint (R12.12), gallery not
-  runtime-optimized (R20.6), and sitemap/robots contents (R31.3). Needs a build.
+  (R31.4), no lightbox dialog in the first paint (R12.12), the photographs not
+  runtime-optimized and lazy (R20.6, R20.8), and sitemap/robots contents (R31.3).
+  Needs a build.
 - `check-prefilter.mjs` — executes the inline R10.4 prefilter from the _built_
-  `/work` HTML against stubs, including a hostile `?type=` value, and checks it is
+  `/` HTML against stubs, including a hostile `?type=` value, and checks it is
   ordered before the list it hides. See `src/components/work/ArchivePrefilter.tsx`.
 - `check-contrast.mjs` — computes WCAG ratios for every permitted §26.1 colour
   pair straight out of `globals.css` (R29.1). §37 lists contrast as a manual
@@ -33,11 +36,19 @@ them widens the dependency surface the SRS §22 stack defines.
   legacy bundle (§30.2 scopes the budget to evergreen browsers), and reports the
   framework floor measured from `_global-error` so the figure separates "Next
   costs this" from "we cost this". `--verbose` lists chunks. Needs a build.
+- `check-maintenance.sh` — the `SITE_MODE` pause (v3.4), in both directions. Not
+  a Node script like the rest: it starts `next start` twice on port 3111, waits
+  for the port, and prints the status and `Location` for every route in the
+  matrix plus the exclusions that must keep serving while paused. It is the only
+  gate that needs a listening socket, which is why it is a shell script and why
+  it is not wired into `pnpm verify`. Needs a build.
 - `shoot.mjs` + `measure.mjs` — geometry that no HTML check can see: R28.8
   (horizontal overflow), R9.1/R28.1 (the hero above the fold at 375×667) and
   R28.7 (44×44 targets). `shoot` rebases a built page onto `file://` and inlines
   its stylesheet; `measure` drives headless Chrome over the DevTools Protocol and
   reports exact pixels, naming the element that overflows. Run via `pnpm layout`.
+  `measure` also accepts a `home#archive`-style fragment, so a section further
+  down the page can be measured without a second route to land on.
 
   Two environment findings are baked in. Chrome here cannot reach the loopback
   interface, so a running server is not usable — hence the `file://` rebase. And
@@ -47,11 +58,16 @@ them widens the dependency surface the SRS §22 stack defines.
   `Emulation.setDeviceMetricsOverride` sets a real viewport, which is why this
   uses CDP — over Node 24's built-in `WebSocket`, so it adds no dependency.
 
-`pnpm audit:html` runs the last two of those; `pnpm verify` runs everything in
-order. The name is `audit:html`, not `audit`, because `pnpm audit` is a built-in
-pnpm command (the dependency vulnerability scan) and silently shadows a script of
-that name — it ran instead, reported "no known vulnerabilities", and the HTML
-audit never executed.
+`pnpm audit:html` runs `audit-html.mjs`, `check-prefilter.mjs` and
+`check-contrast.mjs` in that order; `pnpm verify` runs everything ahead of it and
+`pnpm budget`. The name is `audit:html`, not `audit`, because `pnpm audit` is a
+built-in pnpm command (the dependency vulnerability scan) and silently shadows a
+script of that name — it ran instead, reported "no known vulnerabilities", and
+the HTML audit never executed.
+
+`bash scripts/check-maintenance.sh` is deliberately outside both, and outside
+`package.json` entirely: it is the one gate that starts a server, and a gate that
+has to bind a port should not be something a routine `pnpm verify` does.
 
 ## Generators
 

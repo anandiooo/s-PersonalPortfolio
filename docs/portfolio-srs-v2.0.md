@@ -1,6 +1,6 @@
 Portfolio Website — Software Requirements Specification
 Version: 2.0 (full build spec) Supersedes: v1.1, v1.2 Date: September 2026 Status: Approved for implementation
-Amendments: v2.1, v2.2 (2026-09-17), v3.0 (2026-09-19), v3.1 (2026-09-19), v3.2 (2026-09-19), v3.3 (2026-09-19) — each marked in place where it applies.
+Amendments: v2.1, v2.2 (2026-09-17), v3.0 (2026-09-19), v3.1 (2026-09-19), v3.2 (2026-09-19), v3.3 (2026-09-19), v3.4 (2026-09-20) — each marked in place where it applies.
 
 v3.0 is the one-page restructure. The site is now a single page whose navbar
 scrolls between sections, and a case study opens as a modal over that page
@@ -34,6 +34,44 @@ first amendment that **takes a field off the rendered site rather than
 rearranging it**, and §9.3 records which of the two has a second home and which
 does not.
 
+v3.4 is a refinement pass, and it is the first amendment to touch the page at
+every level at once. Availability leaves the site rather than moving
+(`site.availability` and its four consumers), the three contact actions become
+one group, the hero becomes the first full screen and takes the About portrait
+with it, the archive's cards gain a dense variant in a 3-up grid, photography is
+folded into About as an inert subsection and `/photography` is retired, and the
+closing section becomes a statement rather than a label. §1.2, §4, §5, §7, §8.1,
+§8.3, §9.1, §9.2, §9.3, §10, §12, §13, §14, §20.2, §23, §25, §27, §28, §29,
+§30.1, §30.2, §31, §33, §37, §38, §39, §40 and Appendix B carry the changes.
+
+Two of those are retirements rather than rearrangements, and both are recorded
+because a requirement that quietly stops being met is worse than one that is
+withdrawn: **R8.12 and R38.1 go with `site.availability`** — they existed to keep
+one status string from disagreeing with itself, and with the field gone there is
+nothing left to disagree — and **R12.5 goes with the nav item it described**.
+R9.3, R12.3 and R13.2 are amended, not repealed: there is still exactly one
+portrait on `/`, it has simply moved from About into the hero. §12's page
+requirements (R12.6–R12.11) retire with the route they described, and R14.3 is
+the third requirement left annotated and ungoverned: it names a coupling between
+the CV and the availability string, and one half of that pair no longer exists.
+
+Two sections that are not requirement tables changed with the rest, and both
+changed because a mechanism they named was removed rather than because they
+were wrong: §4's "photography has its own room and stays in it" now reads as the
+principle alone, with §12's containment as the replacement mechanism, and §39's
+Risk 5 loses the separate room from its mitigation column so that the containment
+rules are visibly the whole answer.
+
+The last change is the one with a mechanism in it. **The paused-site switch moved
+out of `next.config.ts` and into a new `src/proxy.ts`.** `next.config.ts` is
+evaluated once at build time and baked into the build's routes manifest, so a
+pause installed there needed a whole rebuild to switch off and could not express
+its own inverse at all. A proxy reads the variable per request, which is what
+makes `SITE_MODE` an environment change rather than a deploy. docs/status.md's D8
+is superseded by it: the deviation's reasoning was sound for the switch it
+described, and this pass establishes that the switch it described had a defect
+the proxy does not.
+
 Table of Contents
 Part I — Product
 
@@ -62,7 +100,19 @@ Part I — Product
 Who I am → what I build → how I've grown → how to reach me.
 
 1.2 In scope
-A statically generated marketing-quality website with six route types, a file-based content system, a curated photography section, and no backend.
+A statically generated marketing-quality website with five route types, a file-based content system, and no backend.
+
+AMENDED v3.4 (2026-09-20). Five route types, not six, and the curated photography
+    section is no longer one of the things the site is — it is three photographs
+    and a sentence inside About (§12). The route count moved for the third time:
+    v3.0 retired `/work` and `/about`, and this pass retires `/photography`. What
+    is left is `/`, `/work/[slug]`, `/cv.pdf`, the two status pages and the two
+    generated files, which is §7's list and not a coincidence — the two sections
+    are read together.
+
+    The photography is still curated, still in the content layer, and still
+    subject to §12's containment rules. What changed is that it is no longer a
+    destination a visitor can navigate to.
 
 1.3 Out of scope
 CMS, authentication, database, comments, search, blog, i18n, e-commerce, any server-side runtime beyond static rendering.
@@ -105,7 +155,22 @@ Number of projects, number of technologies listed, number of animations, lines o
    Maintainability. New entry = one MDX file + one asset folder.
    Scannable. Information is never gated behind scroll animation.
    Restraint. Motion and styling support hierarchy; they do not perform.
-   Photography is adjacent, not equal. It has its own room and stays in it.
+   Photography is adjacent, not equal. It is mentioned in passing and never
+   argues for itself.
+
+AMENDED v3.4 (2026-09-20). The principle above loses its mechanism and keeps its
+    claim. "It has its own room and stays in it" was written when photography had
+    a route: the room was what kept it from competing with the work. v3.4 removes
+    the room, so the sentence would be describing something that no longer exists
+    while still reading as if it were the safeguard.
+
+    The claim is that photography is adjacent rather than equal, and that is
+    unchanged — arguably more true now, since a visitor can no longer reach it
+    without scrolling past the archive, the trajectory and the about body. What
+    replaces the room is §12's containment: R12.1 keeps it below the fold, R12.2
+    keeps it out of every hero, background and divider, and R12.13 caps it at
+    three inert images inside About. A smaller container is a stricter one.
+
 5. Non-Goals
    Being visually impressive at the expense of being scannable
    Documenting everything I have ever done
@@ -113,6 +178,34 @@ Number of projects, number of technologies listed, number of animations, lines o
    Making the visitor scroll to learn what I do
    Matching Apple's visual style literally
    Shipping a blog with no posts
+
+AMENDED v3.4 (2026-09-20). The hero is now a full screen — `min-h-[calc(100dvh
+    - 3.5rem)]`, the viewport minus the sticky bar — which walks up to two
+    non-goals above and has to answer for both.
+
+    "Making the visitor scroll to learn what I do" is the one that could actually
+    be broken, and the hero is arranged so that it is not: **the portrait comes
+    after the text in source order**, so the fold at 375×667 contains the name,
+    the role line, the current build, the email button, the CV button and the
+    GitHub link, and it is the portrait that falls below. Measured: the GitHub
+    action's bottom edge is 567px at 375×667, and at 1440×900 all three actions
+    sit at 627px. R9.1 is met on the device it names, which is also R28.1 and
+    M1 — a full-screen hero that pushed the contact actions under the fold would
+    fail three requirements at once, so `dvh` is a styling choice and the source
+    order is the thing doing the work.
+
+    M2 ("Time to first concrete work item | < 1 scroll on desktop") is the metric
+    that pays for it. A hero that fills the screen a visitor lands on is exactly
+    one scroll before the work begins, so M2's desktop target is met with nothing
+    left over — this is the ceiling on the hero, and a second full-screen section
+    would break it. §9.1's amendment records the same constraint from the page's
+    side.
+
+    "Matching Apple's visual style literally" is not at risk: the hero borrows
+    the shape of a large opening block and none of the material — no gradient, no
+    glass, no shadow, one accent colour, and the only motion on it is none at all
+    (§27).
+
 6. Constraints & Assumptions
    6.1 Hard constraints
    ID Constraint
@@ -130,9 +223,8 @@ Number of projects, number of technologies listed, number of animations, lines o
 
 7. Site Map & Routes
    / Home — every section, in page order
-   #home #work #archive #trajectory #about #photography (addressable sections of /)
+   #home #work #archive #trajectory #about (addressable sections of /)
    /work/[slug] Case study — full page on a direct visit or reload; a modal over / when opened from /
-   /photography Gallery
    /cv.pdf Static file
    /404 Not found
    /maintenance Paused site (see docs/status.md D8)
@@ -141,6 +233,7 @@ Number of projects, number of technologies listed, number of animations, lines o
    /og/[slug] Generated OG image (build time)
    Removed relative to earlier drafts: /projects, /experiences, /activities, /timeline, /writing.
    Removed in v3.0: /work, /about — both 301 to /#work and /#about.
+   Removed in v3.4: /photography — 308 to /#about.
 
 AMENDED v3.0 (2026-09-19). The site is one page. `/` carries every section the
     seven route types used to spread across four of them, and the navbar scrolls
@@ -161,20 +254,80 @@ AMENDED v3.0 (2026-09-19). The site is one page. `/` carries every section the
     are real files served under those prefixes, and a wildcard source would
     swallow every cover image on the site.
 
+AMENDED v3.4 (2026-09-20). Two changes to this section, and the second is the
+    only place in the document where the *mechanism* of a requirement moved
+    rather than its wording.
+
+    **`/photography` is the third retired route.** The gallery is now a
+    subsection of About (§12.1), so the route 308s to `/#about` — the section
+    the photographs actually live in, not the top of the page. It is a third
+    `permanent: true` entry in `next.config.ts`'s `redirects()`, beside `/work`
+    and `/about`, and exact-match for the same reason those are: the sources are
+    strings, and a wildcard would swallow the real files served under those
+    prefixes. `scripts/audit-html.mjs` no longer audits the route, `sitemap.ts`
+    no longer lists it, and `metadata.ts`'s `SITE_SECTIONS` — a table of fixed
+    routes kept so a page's `<head>` and its OG card could not disagree — is
+    deleted outright, because `/photography` was its last member and an empty
+    mechanism waiting for a caller is exactly what R21.1 says should not need to
+    exist.
+
+    **The paused-site switch is no longer in `next.config.ts`.** It lives in
+    `src/proxy.ts`, which is `middleware.ts` under its Next 16 name: the
+    framework renamed it in v16, and a proxy defaults to the Node.js runtime
+    since v16.0.0. The reason is the one thing `next.config.ts` cannot do — it is
+    evaluated *once*, at build time, and the result is baked into the routes
+    manifest. Two consequences followed from that and both were bugs:
+
+      switching the pause off needed a whole rebuild. On a deployment where the
+      variable is edited in place, the site stayed paused, because the redirect
+      was already compiled in.
+
+      the inverse could not be expressed at all. `redirects()` is a static
+      table, so "when NOT paused, send `/maintenance` home" had no entry to live
+      in — which is why `/maintenance` stayed directly reachable with the site
+      live, as a second stale copy of the site that nothing linked to.
+
+    `SITE_MODE` is not `NEXT_PUBLIC_`, so it is never inlined into a bundle; a
+    proxy reads it from the real environment on every request, and a change
+    takes effect on the next request rather than the next deploy. Three
+    properties of the implementation are load-bearing rather than incidental:
+
+      the status is 307, never 308. A permanent redirect is cached indefinitely
+      by browsers and search engines, which would let the pause outlive being
+      switched off. The three retired-route redirects above are the opposite
+      case and stay 308: those routes are gone for good and the result is
+      allowed to be cached.
+
+      the matcher excludes `/_next/`, `/og/` and anything carrying a dot, so a
+      paused site still serves its own CSS and JS, its social cards still
+      resolve, and `/cv.pdf` above all still downloads — a recruiter holding
+      that link should not be blocked by a pause. Next tests the matcher before
+      the filesystem, so those exclusions have to be stated.
+
+      config `redirects()` run BEFORE the proxy. While the site is paused,
+      `/work` and `/photography` therefore land on `/#work` and `/#about` and
+      the proxy then forwards them to `/maintenance` like any other page route —
+      two hops, terminating, not a loop.
+
+    `next.config.ts` keeps a pointer comment to `src/proxy.ts` and nothing else
+    of the switch. `scripts/check-maintenance.sh` is the smoke test: it runs
+    `next start` once per mode and prints the status and `Location` for every
+    route above.
+
 ID Requirement
 R7.1 All routes MUST be statically generated (generateStaticParams, no ISR, no runtime fetch).
 R7.2 /work/[slug] MUST 404 for unknown slugs at build time, not runtime.
 R7.3 Slugs MUST be stable once published; renames MUST add a redirect in next.config.
-R7.4 (v3.0) A retired route MUST 301 to the section that replaced it, and MUST use an exact-match source.
+R7.4 (v3.0) A retired route MUST 301 to the section that replaced it, and MUST use an exact-match source. (v3.4: "301" here means a permanent redirect, which `next.config.ts` spells `permanent: true` — 308 in HTTP terms. All three retired routes ship that way, and the distinction that matters is against the pause's 307, not against 301.)
  8. Global Elements
 8.1 Header
-[Name] Work Photography About [Email] [CV]
+[Name] Home Work About [Email] [CV]
 ID Requirement
 R8.1 Header MUST be present on every route.
 R8.2 Email and CV MUST be rendered as visually distinct actions (button treatment), not plain links.
 R8.3 Email and CV MUST remain visible at 375px width (icon-only form permitted).
 R8.4 Header MUST be sticky with a translucent/solid background after 64px of scroll.
-R8.5 Nav order MUST place Photography after Work.
+R8.5 Nav order MUST place Photography after Work. (v3.4: retired — the item is gone.)
 R8.6 Active route MUST be indicated (weight or underline, not colour alone).
 R8.7 Header MUST NOT contain a hamburger menu on mobile for 3 links — render them inline.
 R8.13 (v3.0) Nav items MUST be scroll anchors on /, and the same anchors reached through / elsewhere.
@@ -192,6 +345,17 @@ AMENDED v3.0 (2026-09-19). The nav is now four anchors — Home · Work ·
 
     The spy MUST use an IntersectionObserver, not a scroll listener — R27.2
     forbids the kind of scroll handling that would justify the cost of one.
+
+AMENDED v3.4 (2026-09-20). The nav is three anchors — Home · Work · About.
+    Photography is gone with its section (§12). **R8.5 and R12.5 are retired
+    with it**: both existed to give the gallery a place in this bar, and with
+    photography a paragraph inside About there is no section left for an item to
+    point at. A link to `#about` labelled "Photography" would name a destination
+    something it is not, which is worse than not offering it.
+
+    Nothing else here moves. R8.13 and R8.14 read the same with three items as
+    with four, and `NAV` in `Header.tsx` is still the only place the order is
+    expressed — which is what made this a one-line change rather than a sweep.
 8.2 Footer
 ID Requirement
 R8.8 Footer MUST contain: email (mailto:), GitHub, LinkedIn, CV, and copyright year.
@@ -200,27 +364,63 @@ R8.9 Footer MUST render on every route including 404.
 Surface Required elements
 Hero Email, CV, GitHub
 Header Email, CV
-Case study footer One-line CTA + email
-Photography footer Email
-About Email, LinkedIn, GitHub, availability
+Case study footer One-line CTA + Email, CV, GitHub
+About Email, LinkedIn, GitHub
 Site footer Email, socials, CV
 ID Requirement
 R8.10 Email MUST be a real mailto: link.
 R8.11 A contact form MUST NOT be implemented (third-party dependency, failure mode, spam surface).
-R8.12 Availability status MUST come from a single source in site.config.ts.
+R8.12 Availability status MUST come from a single source in site.config.ts. (v3.4: retired with the field.)
+
+AMENDED v3.4 (2026-09-20). Two changes, one of them a deletion.
+
+    **The availability line is gone from the site.** `site.availability` was
+    removed from `site.config.ts` entirely rather than reworded, and its four
+    consumers with it: the hero (§9.2), About's contact block (§13), the page's
+    metadata description, and `personJsonLd().description`. **R8.12 is retired**
+    — it existed to keep that one string from disagreeing with itself across
+    four render sites, and with the field gone there is nothing left to disagree.
+    The replacement description everywhere is `${site.role}, ${site.focus}.`,
+    which leads with what the site is rather than with a status that could go
+    stale inside a search result.
+
+    It is deliberately not replaced by a softer status line. §9.2's prohibition
+    is on sentences that would still be true written by someone else, and "open
+    to opportunities" is exactly that.
+
+    **The three actions are one group.** `Email`, `CV` and `GitHub` are rendered
+    by `ContactActions` as a single row, and every surface in the table above
+    that names them gets the same component. Until now the hero hand-rolled a
+    plain GitHub link beside two buttons while the contact section rendered
+    three buttons, so the same three destinations were two different objects
+    that happened to sit near each other. R8.2's hierarchy is kept rather than
+    flattened: the email is the only filled control, because §2.1 says the page
+    exists to produce one action. R8.10 (real `mailto:`), R8.11 (no form), R14.2
+    (`download` on the CV) and R32.3 (`noopener noreferrer` on the external one)
+    are all unchanged and all now enforced in one place.
+
+    **The table above changed with it, in one row.** The case study footer is
+    `ContactActions` like the hero and the page's own contact section, so it
+    carries all three actions and not just the email — the requirement named a
+    one-line CTA and an email because that is all there was; the row now says
+    what the surface actually renders. `Header` keeps Email and CV alone, and the
+    site footer keeps its own list: both are their own components, not
+    `ContactActions` call sites, which is why the grouping did not reach them.
+
+    `Photography footer` leaves the table with the route. §12 records where its
+    one remaining photo line went.
 8.4 Configuration
-All identity strings (name, email, socials, availability, hero copy) MUST live in site.config.ts. No hardcoded personal strings in components.
+All identity strings (name, email, socials, hero copy) MUST live in site.config.ts. No hardcoded personal strings in components.
 
 9. Home
    9.1 Structure
-   HERO (contact + CV visible here) — anchor #home, unnumbered
-   01 FEATURED WORK (exactly 3)
+   HERO (full screen; portrait + contact + CV — anchor #home, unnumbered)
+   01 LATEST WORK (exactly 3)
      └ ARCHIVE LINK (closes the work section)
-   02 EVERYTHING (the archive — anchor #archive)
+   02 ALL OF MY WORK (the archive — anchor #archive)
    03 TRAJECTORY (one screen)
-   04 ABOUT (portrait + body + education + activities — anchor #about)
-   05 PHOTOGRAPHY (three photographs + a text link — anchor #photography)
-   06 CONTACT
+   04 ABOUT (body + education + activities + photography — anchor #about)
+   05 CONTACT
    AMENDED v2.2 (Sept 2026). The archive link was a block of its own between
    TRAJECTORY and SHORT ABOUT, which read as a heading-less sixth section: the
    reader met "All work" after a section it has nothing to do with. It is now
@@ -240,11 +440,40 @@ All identity strings (name, email, socials, availability, hero copy) MUST live i
    things I would show first → everything else → how I got here → who is behind
    it → the adjacent thing → how to reach me. CONTACT stays last for the reason
    §2.1 gives.
+
+   AMENDED v3.4 (2026-09-20). Four changes to the shape above, and the diagram
+   is the requirement rather than a description of one.
+
+   **Photography is not a section any more.** It is an `h3` subsection of About
+   (§12.1, §13) — three photographs, one sentence, inert. §4's "adjacent, not
+   equal" was being enforced by a route boundary; a heading two levels down
+   under About enforces it structurally, because it cannot claim the rank a
+   numbered section with a rule and an ordinal could.
+
+   **CONTACT moves 06 → 05 rather than leaving a gap.** The ordinals are this
+   page's contents list, and a gap in it is the one way a reader could tell a
+   section had been deleted rather than moved.
+
+   **The hero is a full screen.** `min-h-[calc(100dvh-3.5rem)]` — `dvh` rather
+   than `vh`, because on a mobile browser whose toolbar hides on scroll `vh` is
+   the *larger* viewport and a `100vh` hero is taller than the screen it is on;
+   the subtraction is the sticky bar's own height (R8.4), so the hero fills the
+   space under the bar rather than the whole window. It takes the portrait with
+   it, which is why `04 ABOUT` is no longer the section described as
+   "portrait + …". The hero stays unnumbered and outside the wrapper.
+
+   **The two work sections are renamed.** `01`'s heading is "Latest Work" and
+   `02`'s is "All of My Work". `02`'s heading read "Everything" while the link
+   that opened it read "All work", so the same section was named two ways on the
+   same page; one name is used for both now.
+
+   The order is otherwise unchanged and is still a reading order, not a
+   preference.
    9.2 Hero
    ID Requirement
-   R9.1 Hero MUST contain, above the fold at 375×667: name; role + institution + technical focus; current build with link; availability; email button; CV button; GitHub link.
+   R9.1 Hero MUST contain, above the fold at 375×667: name; role + institution + technical focus; current build with link; email button; CV button; GitHub link.
    R9.2 Hero copy MUST come from site.config.ts.
-   R9.3 Hero MUST NOT contain a photograph, video, canvas, or animated background.
+   R9.3 (v3.4) Hero MUST NOT contain video, canvas, or an animated background. The portrait — one image, moved here from About (§13) — is the only photograph it MAY carry.
    R9.4 Hero text MUST NOT animate in on first paint (it is the LCP element).
    Reference copy — density is the requirement, wording is mine to finalise:
 
@@ -256,10 +485,42 @@ building AI systems and agents.
 Currently building Chiro — a personal AI agent that turns
 ideas into actions. →
 
-Open to SWE / ML internships, 2027.
-
 [ Email ] [ CV ] [ GitHub ]
 Prohibited copy: "and things I find interesting", "passionate about", "aspiring", "turning coffee into code", and any sentence that would still be true if written by someone else.
+
+AMENDED v3.4 (2026-09-20). Three things, and the first is a deletion rather than
+an edit.
+
+**R9.1 loses "availability."** The reference block above loses its line with it —
+"Open to SWE / ML internships, 2027." is gone, and `site.availability` with it
+(§8.3). The hero states who I am and what I am building and makes no claim about
+being available. It is deliberately not replaced by a softer status line: §9.2's
+own prohibition is on sentences that would still be true written by someone
+else, and "open to opportunities" is exactly that.
+
+**R9.3 is amended, not repealed.** The hero now carries the portrait, which R9.3
+as written forbids outright. A *portrait* is not what §12 was written against.
+§12 exists so photography does not become a second professional identity
+competing with the work (§4), and R12.3 has always carved the portrait out of
+the containment rule by name. v3.4 moves that one portrait from About into the
+hero rather than adding a second, so the site still has exactly one photograph
+of its subject — and the video, canvas and animated background the requirement
+also forbids are all still forbidden.
+
+The portrait is deliberately **after** the text in source order, and that is
+load-bearing rather than cosmetic. At 375×667 the two stack, and R9.1's list
+stays above the fold only because the portrait is what falls below it; putting
+the image first would have pushed the CV button off a small screen to buy a
+picture. It is `priority` (eager) because it is the LCP element on a wide screen,
+which is not a conflict with R20.8 — that rule is about images below the fold,
+and this one is not.
+
+The decorative "Scroll" cue at the foot of the hero is static and
+`aria-hidden`. The navigation directly above already offers every destination it
+hints at, so a second link would be a duplicate for a screen reader to step
+through to say the same thing; and a bouncing arrow is precisely what R9.4 and
+R27.6 forbid on first paint. Its one literal string, "Scroll", is interface copy
+rather than an identity string, so R8.4 does not reach it.
 
 9.3 Featured Work
 ID Requirement
@@ -307,6 +568,21 @@ the field list is unchanged is superseded by this paragraph.
 
     R9.7 is untouched and now does more work: with the outcome gone, the
     technologies line is the only secondary metadata left on the tile.
+
+AMENDED v3.4 (2026-09-20). Two changes, both of them naming rather than
+    shaping.
+
+    **The heading is "Latest Work".** It read "Selected Work". `audit-html.mjs`
+    slices this section by `aria-labelledby="featured-heading"` rather than by
+    that text, so the identifier the R9.5 check depends on did not move; only
+    the check's own message names the new heading.
+
+    **`WorkCard` gains a `dense?: boolean` prop, and this section does not pass
+    it.** §10's archive does. The featured row is a pitch and keeps the larger
+    tile; the archive is an index and takes the smaller one — see §10 for what
+    the dense variant changes and what it deliberately leaves alone. Nothing in
+    R9.5–R9.8 moves: R9.8 still holds with three tiles in a grid, and R9.6's
+    field list is untouched by either variant.
 9.4 Trajectory
 ID Requirement
 R9.9 Trajectory MUST occupy one screen or less and MUST NOT be a separate route.
@@ -404,6 +680,35 @@ AMENDED v3.3 (2026-09-19). The archive's controls are **two native `<select>`s
     `ArchiveItem` (`src/lib/content.ts`) narrows with the requirement: it is the
     RSC boundary for the client-side list, so a field the card no longer draws is
     payload the serializer still sent for every entry (R25.1).
+
+AMENDED v3.4 (2026-09-20). The archive is a **3-up grid from `lg`**
+    (`sm:grid-cols-2 lg:grid-cols-3`) of the **dense** tile — the variant
+    `WorkCard`'s `dense` prop exists for (§9.3). Six entries now fit in two rows
+    where they took three, which is §10 doing its job: the reader scans an index
+    rather than paging through one.
+
+    `CARD_SIZES` moves with the grid, and it is the section rather than the card
+    that owns it. The third column is the main lever on card size, and
+    `next/image` cannot infer its own cell, so a tile that guessed would fetch a
+    source too small for its slot and render soft.
+
+    What `dense` changes is frame, not content: smaller padding, tighter inner
+    gaps, the one-liner stepping down to the metadata size, and the cover
+    16/10 → 16/9. **The title keeps its step.** Shrinking it with everything else
+    would scale the card without changing what it says, and the title is the one
+    thing on the tile a reader is actually looking for — the hierarchy comes
+    from everything else stepping down. The `gap-s-6` between columns is
+    unchanged even though the columns are narrower: the tiles shrank, the
+    breathing room between them did not.
+
+    R10.1–R10.8 are otherwise untouched. Everything the dense variant must still
+    carry is unchanged — R9.6/R10.6's field list, R9.7's technologies, the badge,
+    the hover, the stretched link and the `z-10` on the evidence links. And the
+    data attributes the R10.2 controls and the R10.4 prefilter select on are
+    still on the `<li>`, not on the card, so the prefilter is untouched by this
+    pass — as it was by v3.1 and v3.3. The link at the foot of §9.3 that opens
+    this section is relabelled "All of My Work", matching the heading it points
+    at; see §9.3.
 11. Case Study (/work/[slug])
     11.1 Page frame
     HERO title · one-liner · role · team size · dates · context badge · links
@@ -474,19 +779,19 @@ AMENDED v3.3 (2026-09-19). The archive's controls are **two native `<select>`s
     a dead margin around the panel. And because the panel scrolls away with the
     content, the close control is `sticky` inside a zero-height row rather than
     sitting in a header bar.
-12. Photography (/photography)
-    Photography is a separate, self-contained section.
+12. Photography (subsection of About, §13)
+    Photography is a personal detail inside About, not a destination.
 
 12.1 Containment rules
 ID Requirement
 R12.1 Photography MUST NOT appear above the fold on Home.
 R12.2 No photographic hero, background, or section divider on /, /work, or /work/[slug].
-R12.3 The About portrait is the only photograph permitted outside /photography. (v3.0: and the teaser of R12.13.)
-R12.4 Home MUST link to photography with text only.
-R12.5 Nav label MUST be the plain word "Photography".
-R12.13 (v3.0) A teaser of at most three photographs MAY appear on /, far below the fold, inert — no click target, no lightbox. It MUST NOT be the gallery.
+R12.3 The About portrait is the only photograph permitted outside /photography. (v3.0: and the teaser of R12.13. v3.4: it renders in the hero — §9.2 — and `/photography` is gone, so the other permitted photograph is the subsection of R12.13/§13.)
+R12.4 Home MUST link to photography with text only. (v3.4: it no longer links at all — the subsection's sentence is the whole statement.)
+R12.5 Nav label MUST be the plain word "Photography". (v3.4: retired with the item — §8.1.)
+R12.13 (v3.0) A teaser of at most three photographs MAY appear on /, far below the fold, inert — no click target, no lightbox. It MUST NOT be the gallery. (v3.4: it is the subsection of §13, and the only photography on the site.)
 R12.14 (v3.0) The teaser MUST NOT introduce a client component on /. It is not PhotoGrid.
-12.2 Page
+12.2 Page — SUPERSEDED v3.4
 ID Requirement
 R12.6 15–25 images. Build MUST warn above 25 and fail above 40.
 R12.7 Responsive justified or masonry grid. No carousel, no infinite scroll.
@@ -512,17 +817,83 @@ fold, and it is inert — the images are not links and there is no lightbox, so
 R12.12's code-split guarantee is unaffected. The containment rules were written
 against a full gallery on the homepage; three stills and a text link is the
 thing they were protecting the engineering read *from*.
+
+AMENDED v3.4 (2026-09-20). `/photography` is retired — 308 to `/#about` — and
+    with it §12 as a *route*. What survives is the part that was doing the work:
+    three photographs, one sentence, rendered as an `h3` subsection inside About
+    (§13) and inert. `src/components/home/AboutPhotography.tsx` is that
+    subsection; `content/photography/gallery.json` and `blur.json` are unchanged
+    and still its source (§12.3).
+
+    **The heading is not the word "Photography".** It is `site.photography.heading`
+    — "A little more about me" — because the subject is the person and the
+    photographs are the evidence rather than the other way round. The note under
+    it is the old `/photography` lead line, kept almost intact: it already said
+    what the gallery was and already refused captions (R12.9), which is the
+    register this needs. It is one sentence shorter, because there is no longer a
+    gallery to introduce.
+
+    **R12.5 is retired with the nav item** (§8.1), and **R12.6–R12.11 have no
+    renderer** — the gallery page they described is gone, and they are kept above
+    as the record of what it was rather than as live requirements. Each one names
+    something that only existed on that page and now has nothing to govern:
+    R12.6's 15–25 image count with its warn-above-25 and fail-above-40
+    thresholds, R12.7's grid rules, R12.8's lightbox keyboard and swipe contract,
+    R12.9's per-image metadata, R12.10's no-albums rule, R12.11's footer context
+    line and email link. They are retired rather than deferred: reviving the
+    route is a §40 trigger, and the requirements would be rewritten against that
+    design anyway. Two of the eleven survive in substance:
+
+      R12.9   met more strongly than before. The subsection renders no per-image
+              metadata at all — no location, no year — so there is nothing for
+              EXIF, gear or a caption to creep into.
+      R12.12  met trivially. `Lightbox.tsx` still exists but nothing imports it
+              (§25), so there is no lightbox chunk to load. `audit-html.mjs`
+              asserts the outcome directly now, against `/`: no dialog markup in
+              the initial HTML.
+
+    **R12.1–R12.4 are not amended and are not retired.** They were always about
+    where photography may appear, and that question is unchanged by photography
+    having less of it to appear. R12.1 still holds above the fold: the
+    photographs sit under About, which is four sections down. R12.2 still holds —
+    the subsection is neither a hero, nor a background, nor a divider. R12.3's
+    portrait exception now names the hero rather than About, because that is
+    where the one portrait renders (§9.2), and the site still has exactly one.
+    R12.4's "text only" link has nothing left to point at, so it is a sentence
+    rather than a link — inventing a destination for it would be the second
+    route this pass removed.
+
+    **R12.14 is the requirement that made this cheap.** The teaser was never
+    allowed to bring a client component onto `/`, which is why the subsection
+    hydrates nothing and why retiring the route cost R25.1 nothing at all.
+
+    **Nothing in the pipeline moved out of scope.** `content/photography/` and
+    `public/photography/` are untouched, `src/lib/content.ts` still reads
+    `gallery.json` through the same schema (§24), and R20.6/R20.8 — pre-optimized
+    images, never through `/_next/image`, lazy below the fold — followed the
+    photographs onto `/` rather than lapsing with the route. §24 and §20.2 are
+    the requirements that still govern them.
+
+    `scripts/audit-html.mjs` was rewritten for the new containment reality rather
+    than relaxed: `/photography` leaves the audited route list, the containment
+    check scopes the gallery images to the About subsection (by its
+    `id="photography-heading"`) and caps them at three, and the R20.6/R20.8
+    checks move from the retired route to `/` scoped to those images only —
+    because work covers legitimately still go through `/_next/image` under R20.3
+    and asserting "nothing on `/` is runtime-optimized" would fail on them.
+
 12.3 Data source
-content/photography/gallery.json — one object per image (see §17.3). Adding a photo = drop file + add object.
+content/photography/gallery.json — one object per image (see §17.3). Adding a photo = drop file + add object. (v3.4: no longer a route's data source; `AboutPhotography` reads the first three through `getPhotos()`.)
 
 13. About (section 04 of /, anchor #about)
     ID Requirement
     R13.1 200–350 words, first person, specific. Not a résumé restatement.
-    R13.2 Portrait photo.
+    R13.2 Portrait photo. (v3.4: it renders in the hero — §9.2 — not here.)
     R13.3 Activities render as one compact inline list, no cards, no links, no detail pages.
-    R13.4 Contact block: email, LinkedIn, GitHub, availability.
+    R13.4 Contact block: email, LinkedIn, GitHub, availability. (v3.4: three items — availability has no source since §8.3's retirement.)
     R13.5 Education (BINUS, CS, expected graduation) MUST appear as plain text.
 R13.6 (v3.0) About MUST be a section of /, not a route of its own.
+R13.7 (v3.4) A photography subsection (§12.1) MUST render inside About, between Activities and the contact block.
 
 AMENDED v2.2 (Sept 2026). Same page frame as every content route (see §26.1).
 The page gains a lead line under the h1, from site.config.ts — /work and
@@ -549,11 +920,57 @@ AMENDED v3.0 (Sept 2026). About is section 04 of `/`; `/about` 301s here
     four screens below and carries Email and CV buttons but not the socials, so
     delegating would have dropped two of the four things the requirement names.
     The availability string is R8.12's single source, not a second copy of it.
+
+AMENDED v3.4 (2026-09-20). Three changes to this section, and the first is a
+    move rather than a loss.
+
+    **The portrait moved to the hero** (§9.2). R13.2 is amended rather than
+    dropped: the page still carries a portrait, it is simply the hero's.
+    Rendering it here as well would have put the same photograph of the same
+    person on the same page twice, a screen apart.
+
+    **R13.4 names three things, not four.** The v3.0 paragraph above lists four
+    and gives the reason the block stays here rather than being delegated to the
+    page's contact section; that reason is untouched by this pass and still
+    holds, because the action group still does not carry LinkedIn. What is gone
+    is availability, which had no source left once `site.availability` was
+    removed (§8.3). The block is email · GitHub · LinkedIn.
+
+    **Photography folds in** as the subsection below (R13.7, §12.1), between
+    Activities and "Reach me". It was section 05 of six on `/`; §4's "adjacent,
+    not equal" reads better as a paragraph inside About than as a peer of the
+    work. It is inert, capped at three images, and introduces no client
+    component — the images are not links and there is no lightbox (R12.14,
+    §25). `site.photography.heading` and `site.photography.note` are its two
+    strings, both in `site.config.ts` (§8.4).
+
+    Education, Activities, Photography and "Reach me" are all `h3` under this
+    section's `h2` — they are parts of About, not peers of it. See §29 for why
+    the new subsection's heading level is what the section needs rather than one
+    more level to check.
 14. CV & Static Files
     ID Requirement
     R14.1 CV MUST be a static PDF at /cv.pdf, stable URL.
     R14.2 CV filename on download SHOULD be [Name]-CV.pdf via download attribute.
-    R14.3 CV MUST be updated in the same commit as any availability change.
+    R14.3 CV MUST be updated in the same commit as any availability change. (v3.4: the availability half has nothing left to bite on — §8.3 removed the field — while the CV half keeps its force. The clause names a coupling rather than a chore, which is why it is annotated rather than deleted.)
+
+    AMENDED v3.4 (2026-09-20). R14.3 is the third requirement this pass leaves
+    standing with nothing left to govern — R8.12 and R38.1 are the other two.
+    Its subject was `site.availability`, which §8.3 retired, so "the same commit
+    as any availability change" now describes a commit that cannot happen. It is
+    annotated above rather than deleted for the same reason R8.12 and R38.1 are:
+    the requirement is not wrong, it is describing a coupling the site no longer
+    has, and the sentence recording that is worth more than an absence. If a
+    status line ever returns, this requirement returns with it unchanged.
+
+    R14.1 and R14.2 are untouched. The CV is still `/cv.pdf` at a stable URL, and
+    it still downloads as `[Name]-CV.pdf` — the `download` attribute now lives on
+    `ContactActions`' second button, which is where `audit-html.mjs` finds it
+    (§25). `audit-html.mjs` was corrected in the same pass for an unrelated
+    reason: its R14.2 check required `download` to appear *after* `href` in the
+    tag, which was never part of the requirement and which the rewritten button
+    no longer happened to satisfy. It now asserts the pair with lookaheads, in
+    either order, because attribute order is not meaningful in HTML.
 15. Error States
     ID Requirement
     R15.1 /404 MUST link to Home and Work and MUST include the email.
@@ -693,6 +1110,24 @@ Max 6 rendered sections (R11.5). If a story needs more, the story is not tight e
     R20.6 Served unoptimized with explicit dimensions, OR hosted on Cloudflare R2 / Cloudinary free tier. Runtime optimization MUST NOT be used for the gallery (quota, §30.3).
     R20.7 Blur or dominant-colour placeholder generated at build.
     R20.8 Lazy-loaded below the first row.
+
+    AMENDED v3.4 (2026-09-20). All four requirements are unchanged and all four
+    now apply to `/`. Nothing about the pipeline moved: the same exported files,
+    the same generated dimensions and blur placeholders, the same `unoptimized`
+    flag and the same `loading="lazy"`. What moved is the route they render on
+    (§12), and the reason it costs nothing is that R20.6's `unoptimized` was
+    already the rule — the photographs never entered Vercel's metered optimizer
+    on the gallery route, so they do not enter it on `/` either.
+
+    R20.8's "below the first row" is the one clause worth re-reading against the
+    new page. The row is now three thumbnails in the About subsection, four
+    sections down; every one of them is below the fold at every breakpoint, and
+    all three lazy-load. `scripts/audit-html.mjs` asserts both halves — that no
+    photograph reached `/_next/image`, and that every photograph on `/` carries
+    `loading="lazy"` — scoped to the gallery images by `src`, so the work covers
+    (which legitimately go through `next/image` under R20.3) do not confuse the
+    check.
+
     20.3 Optimization script
     scripts/optimize-images.ts — reads assets/raw/, writes optimized output to public/, regenerates gallery.json dimensions and placeholders. Run manually, output committed.
 
@@ -748,13 +1183,12 @@ No backend. No database. No auth. No CMS.
     │ │ ├── (site)/ every content route, inside one group carrying the chrome
     │ │ │ ├── layout.tsx Header + {children} + Footer + {modal}
     │ │ │ ├── page.tsx the whole site: #home #work #archive
-    │ │ │ │ #trajectory #about #photography
+    │ │ │ │ #trajectory #about
     │ │ │ ├── @modal/ the case-study dialog
     │ │ │ │ ├── default.tsx returns null
     │ │ │ │ ├── (.)work/[slug]/page.tsx intercepts a soft nav from /
     │ │ │ │ └── [...catchAll]/page.tsx returns null
-    │ │ │ ├── work/[slug]/page.tsx case study, full page
-    │ │ │ └── photography/page.tsx gallery
+    │ │ │ └── work/[slug]/page.tsx case study, full page
     │ │ ├── not-found.tsx
     │ │ ├── maintenance/page.tsx
     │ │ ├── sitemap.ts
@@ -764,12 +1198,12 @@ No backend. No database. No auth. No CMS.
     │ ├── components/
     │ │ ├── layout/ Header, Footer, ContactActions, ContactSection
     │ │ ├── home/ Hero, FeaturedWork, Trajectory, AboutSection,
-    │ │ │ PhotoTeaser
+    │ │ │ AboutPhotography
     │ │ ├── work/ WorkCard, WorkArchive, ArchivePrefilter,
     │ │ │ CaseStudyContent, CaseStudyHero,
     │ │ │ ContributionBlock, Retrospective,
     │ │ │ MetricGrid, RelatedWork
-    │ │ ├── photo/ PhotoGrid, Lightbox
+    │ │ ├── photography/ Lightbox (unreferenced — §25)
     │ │ ├── mdx/ MDXComponents, Figure, Callout, Prose
     │ │ └── ui/ Button, Badge, Reveal, SectionHeading, Modal
     │ │
@@ -779,6 +1213,7 @@ No backend. No database. No auth. No CMS.
     │ │ ├── dates.ts
     │ │ └── metadata.ts
     │ │
+    │ ├── proxy.ts the pause switch (§7)
     │ ├── styles/globals.css
     │ └── types/
     │
@@ -800,6 +1235,35 @@ AMENDED v3.0 (Sept 2026). Two things in this tree are load-bearing and would
 
     `@modal` is a slot, not a route segment, which is why the interceptor is
     `(.)work/[slug]` and not `(.)/(site)/work/[slug]`.
+
+AMENDED v3.4 (2026-09-20). Four entries moved, and each one is a place someone
+    tidying this tree would guess wrong.
+
+      `src/proxy.ts` is new and sits at the `src/` root beside `app/`, not in
+      `lib/`. It is not a route and not a component: it is where the framework
+      looks for the pause switch, under the name Next 16 gave it (`middleware.ts`
+      renamed to `proxy.ts`). §7 records why it is not in `next.config.ts`.
+
+      `components/photography/` holds `Lightbox.tsx` and nothing else, and
+      **nothing imports it**. `PhotoGrid` was its only caller and went with the
+      route. Removing the file is an open item rather than a decision — the
+      deletion was blocked — so it is recorded here and in docs/status.md
+      instead of being quietly left. It ships in no chunk either way: an
+      unreferenced module is not reachable from any entry point.
+
+      `components/home/AboutPhotography` replaces `PhotoTeaser`. The directory
+      is the right one because the component is a subsection of About rather
+      than a section of `/`, so it belongs with `AboutSection` and not in a
+      folder of its own.
+
+      `(site)/photography/` is gone, and so is the `#photography` anchor in
+      `page.tsx`'s comment above. R12.1's containment rule survives the move —
+      the photographs are still on `/`, four sections down, inert.
+
+    The two surviving annexes of the retired route are `content/photography/`
+    and `public/photography/`. Both stay exactly as they were: `gallery.json` is
+    still the subsection's data source (§12.3), and the exported images are still
+    what it serves.
 
 
 24. Content Layer
@@ -823,25 +1287,24 @@ AMENDED v3.0 (Sept 2026). Two things in this tree are load-bearing and would
 25. Component Inventory
     Component Type Client JS Notes
     Header Layout Yes (scroll-spy) Minimal; no menu library
-    ContactActions Layout No Email + CV buttons
-    ContactSection Layout No Wraps ContactActions; used by /, /photography and the case study
+    ContactActions Layout No Email + CV + GitHub, one group (§8.3)
+    ContactSection Layout No Wraps ContactActions; used by / and the case study
     Footer Layout No
     Hero Home No LCP element; no animation
     FeaturedWork Home No
     Trajectory Home No CSS only
-    AboutSection Home No Portrait + MDX body + education + activities
-    PhotoTeaser Home No Inert images; NOT PhotoGrid (R12.14)
+    AboutSection Home No MDX body + education + activities + photography
+    AboutPhotography Home No Inert images; NOT PhotoGrid (R12.14)
     WorkArchive Work Yes Filtering + URL sync, ~2KB
     ArchivePrefilter Work No Inline script, no React (§10 R10.4)
-    WorkCard Work No Shared by home + archive
+    WorkCard Work No Shared by home + archive; `dense` variant (§10)
     CaseStudyContent Work No One body, two frames (R11.9)
     CaseStudyHero Work No
     ContributionBlock Work No Visually distinct
     MetricGrid Work No
     Retrospective Work No Distinct treatment
     RelatedWork Work No
-    PhotoGrid Photo No
-    Lightbox Photo Yes, lazy Dynamic import on first click
+    Lightbox Photo Yes, lazy Unreferenced — nothing imports it (v3.4)
     Modal UI Yes, case-study chunk Dialog shell; focus trap; R11.10–R11.12
     Reveal UI Yes IntersectionObserver, ~1KB
     Button / Badge UI No
@@ -873,6 +1336,51 @@ AMENDED v3.0 (Sept 2026). The budget is unchanged and now exactly spent:
     `/` — so the component is not deleted, only its one call site on the
     homepage. One slot is free again; the v3.0 note above is kept as the record
     of what spent it and why, not as the current state.
+
+AMENDED v3.4 (2026-09-20). Three rows changed and one new row arrived, and the
+    budget itself did not move.
+
+    **R25.1 is still two of three.** `AboutPhotography` is a server component:
+    it renders three `next/image`s and a heading and holds no state, so the
+    subsection that replaced a route hydrates nothing. That is R12.14 paying off
+    a second time — the teaser was forbidden from bringing a client component to
+    `/` in v3.0, and the same rule covers what it grew into. The two mounted
+    components on `/` are still `Header` (scroll-spy) and `WorkArchive`
+    (filtering), and one slot remains free.
+
+    **`PhotoGrid` is gone from the table** because nothing renders it: its only
+    call site was the retired route. **`Lightbox` stays in the table and is
+    marked unreferenced** — the file still exists (§23), so a row that omitted it
+    would be a tree that disagrees with the inventory. It ships in no chunk: an
+    unreferenced module is unreachable from every entry point, so both the
+    client-JS budget and R12.12 are unaffected by its presence and would be
+    unaffected by its removal.
+
+      The removal is an **open item**, not a decision. The deletion was blocked,
+      and docs/status.md records it under the same heading. Until it is resolved
+      the honest description is "dead code that costs nothing", not "deleted".
+
+    **`ContactActions`' row now reads Email + CV + GitHub.** It was the component
+    that changed most in this pass — three buttons, one `<ul>`, inline SVG icons
+    and an external-link affordance on hover (§8.3) — and it is still a server
+    component: `Button` renders an anchor, the icons are static markup, and the
+    hover state is CSS, so none of the restyle bought a client boundary. Its old
+    `size` and `compact` props were dropped rather than migrated, because the
+    three call sites now want the same thing.
+
+    **`AboutSection`'s row lost "Portrait" and gained "photography".** Both are
+    the same move in opposite directions: the one portrait renders in the hero
+    (§9.2, §13), and the three photographs render inside About (§12).
+
+    One cross-reference to §26.2, recorded here rather than as a §26 amendment
+    because it changes no requirement: that section's v3.1 block narrows the
+    glassmorphism ban by naming **three** permitted `backdrop-blur` uses — the
+    Header, the Lightbox and the modal. The Lightbox is now unreferenced, so one
+    of the three names something a visitor can never see. The permission still
+    stands exactly as written (the component exists and still does the thing the
+    line permits), and the list is left alone rather than edited down to two,
+    because editing it would be re-arguing a settled reading on the strength of a
+    file that is about to be deleted.
 
 26. Design System
     26.1 Tokens
@@ -934,7 +1442,15 @@ AMENDED v3.0 (Sept 2026). The budget is unchanged and now exactly spent:
    --s-40 on /, /work, /photography and /about, whose sections are peers a
    reader may take in any order; the case study keeps --s-16, because its
    blocks are read as steps in one argument and the hierarchy there is the
-   opening's 192px against their 64px. */
+   opening's 192px against their 64px.
+
+   AMENDED v3.4 (2026-09-20) — the sentence above names four routes and v3.0 and
+   v3.4 between them left one. `/` is the only page with sections to separate:
+   `/work` and `/about` are 301s to its anchors, `/photography` is a 308, and
+   the case study keeps --s-16 as stated. The token is unchanged at 10rem and so
+   is everything the paragraph says about how the gap resolves; only the count
+   of pages it applies to moved. globals.css carries the same amendment, so the
+   spec and the stylesheet read the same way. */
 --s-40: 10rem; --s-48: 12rem;
 
 --radius: 8px;
@@ -1034,6 +1550,27 @@ AMENDED v3.0 (Sept 2026). R27.2 was read in v1.1 as prohibiting
     The "Page transition" row above does not apply to the modal. The dialog is
     a dialog, not a route transition, and it deliberately has no entrance
     animation — R27.6's spirit, and one less thing to disable under R27.4.
+
+AMENDED v3.4 (2026-09-20). Two things about the hero, and both of them are
+    deliberate absences rather than additions.
+
+    **The "Scroll" cue is static.** It is a `<p aria-hidden="true">` and an inline
+    arrow, always at full opacity, with no bounce, no fade-in and no pulse. It is
+    a signpost, not an invitation to interact, and R27.6 is the reason it does not
+    animate: it sits above the fold. The cue is also `aria-hidden` because it
+    describes a gesture rather than carrying meaning — a screen reader that
+    announced "Scroll" would be telling its user to do something they are already
+    doing.
+
+    **The portrait does not animate in.** It is the page's LCP element and it is
+    `priority`, and R27.4/R27.6 between them leave no room for a fade: content
+    above the fold does not animate in, and an LCP element that arrives late is an
+    LCP regression whether or not the motion is essential. `prefers-reduced-motion`
+    therefore has nothing to disable here — which is the shape the whole hero
+    aims at, since a section with no motion cannot fail the reduced-motion pass.
+
+    §5 records what the full-screen hero costs against two non-goals. Nothing in
+    the table above changes: no new motion was introduced anywhere in this pass.
 28. Responsive Behaviour
     Breakpoints: sm 640 · md 768 · lg 1024 · xl 1280.
 
@@ -1045,18 +1582,45 @@ R28.4 Trajectory becomes vertical below md.
 R28.5 Photo grid: 1 col < 640, 2 col < 1024, 3 col ≥ 1024.
 R28.6 Body copy max 68ch at all widths.
 R28.7 Touch targets ≥ 44×44px.
-R28.8 No horizontal overflow at any width ≥ 320px. 29. Accessibility
-Target: WCAG 2.1 AA.
+R28.8 No horizontal overflow at any width ≥ 320px.
+
+AMENDED v3.4 (2026-09-20). Two of these moved with the pass, and one of them is
+    the requirement the hero was designed against.
+
+    **R28.1 is the check the full-screen hero had to pass, and it does.** The
+    hero is `min-h-[calc(100dvh-3.5rem)]` and stacks below `lg`
+    (`sm:grid-cols-2` is the featured grid; the hero itself is a single column
+    until `lg`, where it becomes `[minmax(0,1fr)_auto]`). Because the portrait is
+    second in source order it is the text column that the fold contains at
+    every width below `lg` — including the narrowest. Measured at 375×667: the
+    GitHub action's bottom edge is 567px, a hundred pixels inside the fold.
+    R28.1's "including email and CV buttons" is therefore met by all three
+    actions, not just the two it names.
+
+    **R28.5 no longer describes a page.** "Photo grid: 1 col < 640, 2 col < 1024,
+    3 col ≥ 1024" was the gallery route's responsive contract. The photographs
+    are a fixed three-column row inside About (§12), and they are three of them,
+    so there is nothing for a breakpoint to decide — a 3-col row at 375px is
+    three thumbnails, which is what R12.13's "inert stills" means. The requirement
+    is kept as the record of what the gallery did; the subsection is governed by
+    R28.6 (its own `max-w-[26rem]` keeps the row short of the measure) and R28.7.
+
+    Nothing else here changes. §10's archive grid is 2-up from `sm` and 3-up from
+    `lg` since this pass, which R28.3 does not name — R28.3 is about the featured
+    section, and that one has been 2-up from `sm` since v3.1.
+
+29. Accessibility
+    Target: WCAG 2.1 AA.
 
 ID Requirement
 R29.1 Body text contrast ≥ 4.5:1; large text ≥ 3:1.
 R29.2 Single h1 per page; heading levels never skip.
 R29.3 All interactive elements keyboard reachable with a visible focus ring.
-R29.4 Lightbox: focus trap, Esc closes, focus restored on close, aria-modal. (v3.0: the case-study modal meets the same bar — R11.10.)
+R29.4 Lightbox: focus trap, Esc closes, focus restored on close, aria-modal. (v3.0: the case-study modal meets the same bar — R11.10. v3.4: the lightbox no longer renders; the modal is the only thing this governs.)
 R29.5 Every image has meaningful alt; decorative images use alt="".
 R29.6 Filter controls expose their active state.
 R29.7 Skip-to-content link as first focusable element.
-R29.8 Full content available with JavaScript disabled, except the lightbox.
+R29.8 Full content available with JavaScript disabled, except the lightbox. (v3.4: the exception is the case-study modal — the lightbox is unreferenced, so `/` has no code-split interactive content left.)
 R29.9 Colour is never the sole carrier of meaning.
 R29.10 (v3.0) The nav's active item exposes aria-current: "location" for a section of the current page, "page" for a different route.
 R29.11 (v3.0) Anchor targets MUST clear the sticky bar; no section heading may land underneath it.
@@ -1087,12 +1651,38 @@ AMENDED v3.3 (2026-09-19). R29.6 named `aria-pressed`, which is the mechanism a
     because they have no visible label — the placeholder option is a value, not
     a name.
 
+AMENDED v3.4 (2026-09-20). The heading outline changed shape and two requirements
+    lost the thing they were written around.
+
+    **`/` has five numbered sections, not six.** The v3.0 note above is the
+    record of what was true then; the count moved when CONTACT went from 06 to 05
+    (§9.1) and when the photography teaser stopped being a numbered peer of the
+    work. The outline is unchanged in kind: one h1 (the hero's name), five h2s
+    (01 LATEST WORK through 05 CONTACT), cards inside them h3. `audit-html.mjs`
+    checks this generically — exactly one h1, and levels that never skip — so the
+    check needed no edit and the count is not asserted anywhere.
+
+    **The photography subsection is an h3 under About's h2, and that is what the
+    section needs rather than one more level to check.** About already renders
+    Education, Activities and "Reach me" as h3s (§13); photography joining them
+    makes it the fourth, which is the same relationship the other three have —
+    a part of About, not a peer. R29.2 is met because the sequence going in is
+    h1 → h2 → h3, and going out is h3 → h2 → h3.
+
+    **R29.4 and R29.8 still name the lightbox, and it no longer renders.** Both
+    are annotated rather than edited, for the reason §8.3 gives about R8.12: the
+    requirement is not wrong, it is attached to a component nothing mounts.
+    R29.4's bar was already met by the case-study modal in v3.0 — focus trap, Esc,
+    focus restoration, `aria-modal` — and R29.8's "except the lightbox" exception
+    is likewise satisfied by the modal, which is also the only thing on the site
+    that JavaScript is required for. Neither requirement depends on whether
+    `Lightbox.tsx` exists (§25).
+
 30. Performance Budgets
 30.1 Budgets
 Route JS (gzip) LCP (4G mobile) CLS Lighthouse Perf
 / < 120KB < 2.0s < 0.05 ≥ 95
 /work/[slug] < 140KB < 2.5s < 0.05 ≥ 95
-/photography < 160KB < 2.5s < 0.05 ≥ 90
 
 AMENDED v3.0 (Sept 2026). Two changes, both consequences of §7.
 
@@ -1108,11 +1698,43 @@ AMENDED v3.0 (Sept 2026). Two changes, both consequences of §7.
 
     R27.5's scope follows the same edit — the ban is on `/`, where the old
     archive now lives.
+
+AMENDED v3.4 (2026-09-20). The `/photography < 160KB` row is gone: the route is
+    gone (§7, §12), and the photographs now cost `/` nothing it was not already
+    paying, because `/` was already loading three of them as a teaser.
+
+    **`/`'s budget is not increased to absorb it**, which is the same decision
+    v3.0 made about `/work` and for the same reason. A per-route budget measures
+    the route a visitor loads; folding a retired route's allowance into `/`
+    would make the number describe a page that no longer exists, and the row
+    would then be measuring nothing. If the subsection ever pushes `/` over, the
+    fix is the subsection — §12 records that it is three inert `next/image`s and
+    nothing else.
+
+    The 160KB row was also the largest allowance in the table, and it was that
+    large because the gallery route was the only place a lightbox chunk could
+    ship (R12.12). Deleting it removes the site's last code-split route budget:
+    `/` and `/work/[slug]` are now the whole table, and `scripts/budget.mjs`
+    matches. See the Blocked section of docs/status.md for the standing note
+    about `/`'s own row, which is unaffected by this pass.
+
 30.2 Techniques
-Static generation everywhere; server components by default; next/font self-hosted; explicit image dimensions; lazy-load below fold; dynamic import for the lightbox; no polyfills for evergreen browsers; no analytics script in V1.
+Static generation everywhere; server components by default; next/font self-hosted; explicit image dimensions; lazy-load below fold; dynamic import for the case-study modal; no polyfills for evergreen browsers; no analytics script in V1.
+
+AMENDED v3.4 (2026-09-20). "dynamic import for the lightbox" becomes "dynamic
+    import for the case-study modal". The technique is unchanged and so is its
+    only subject: the modal is the one thing on the site that is code-split and
+    fetched on interaction, and it was already the reason the clause was in the
+    list. Naming the lightbox was accurate when there was a gallery route to
+    open it from; leaving it would now name a component nothing imports (§25).
+
+    The maintenance switch is not a third code-split case and is not in this
+    list on purpose: `src/proxy.ts` runs in the Node runtime on every matched
+    request (§7), which is a server-side concern rather than a technique for
+    keeping bytes off the client.
 
 30.3 Free-tier notes
-Vercel Hobby image optimization is metered. The gallery will exhaust it — see R20.6.
+Vercel Hobby image optimization is metered. The gallery will exhaust it — see R20.6. (v3.4: the gallery is three photographs inside About, and R20.6 pre-optimizes them out of the metered path entirely — the note stands as the reason that rule exists.)
 Hosting: Vercel Hobby, free. Domain: *.vercel.app free; custom domain ~$10/yr, recommended.
 OG images: next/og at build time, free.
 Analytics: Cloudflare Web Analytics or Umami, free, optional. 31. SEO & Metadata
@@ -1138,6 +1760,25 @@ AMENDED v3.0 (Sept 2026). R31.6 is the reason `/work/[slug]` survived §7's
     The `/og` route's section cards are generated from `SITE_SECTIONS`, which
     now contains `photography` alone: the other two would have been cards
     nothing references.
+
+AMENDED v3.4 (2026-09-20). **`SITE_SECTIONS` is deleted**, and the `/og` route
+    with it as a section-card generator. The v3.0 note above records the constant
+    narrowing to `photography`; this pass removes the last member, and a constant
+    whose only remaining entry is the thing that was just retired is a branch
+    that can only produce a card for a URL that no longer exists.
+
+    `generateStaticParams` for `/og/[slug]` is now the home card plus one card
+    per work entry, which is exactly the set of OG images anything links to:
+    `/` (§31.1) and `/work/[slug]` (R11.6). The route still resolves both, and
+    the card footer had to change with the availability line — it renders the
+    site's hostname where it used to render `site.availability` (§8.3), because
+    an OG image is the one surface where a status string has no way to go stale
+    gracefully and every way to outlive its truth.
+
+    The sitemap drops `/photography` for the same reason it already dropped
+    `/work` and `/about`: it 308s to an anchor on a URL that is already listed
+    (§7). `not-found.tsx`'s recovery list loses it too. Nothing else in §31
+    changes — R31.1–R31.5 are per-route, and there are fewer routes.
 
 32. Privacy & Security
     ID Requirement
@@ -1175,10 +1816,12 @@ Write the other 4–6 case studies. Optimize covers. Apply the §19 editorial ru
 M6 — Photography (1.5 days)
 Image pipeline, gallery.json, PhotoGrid, lazy Lightbox, containment rules verified. Exit: 15–25 images; lightbox keyboard + focus-trap tested; /photography under budget; zero photographs on / above the fold.
 AMENDED v3.0 — the teaser (R12.13/R12.14) joins this milestone. Exit criterion stands, and gains one clause: at most three photographs on /, all of them in section 05.
+SUPERSEDED v3.4 — the gallery route is retired (§12), so "15–25 images", "lightbox keyboard + focus-trap tested" and "/photography under budget" describe a page that does not exist. The pipeline half of this milestone is untouched and still the reason the subsection is cheap: images were pre-optimized (R20.6) and `gallery.json` was already the source. The containment half is now R12.1/R12.13 checked against `/` rather than against the route, and the zero-photographs clause survives intact — it is the one line of this exit criterion that v3.4 did not have to reinterpret.
 
 M7 — About & CV (0.5 day)
 About copy, portrait, activities line, contact block, cv.pdf. Exit: CV downloads with the correct filename; availability string matches config in both places.
 SUPERSEDED v3.0 — About is section 04 of /; the contact block is the page's own section 06 (§13's amendment). Exit criterion unchanged.
+AMENDED v3.4 — the contact block is section 05, not 06 (§9.1), and the second half of the exit criterion is retired with the availability string (§8.3, §13). What remains is the half that was always the harder half: the CV downloads with the correct filename (R14.2), which `audit-html.mjs` now asserts on every route that carries the action group.
 
 M8 — Polish (2 days)
 Motion pass, OG images, sitemap, robots, JSON-LD, 404, a11y audit, Lighthouse on all routes, cross-browser, real-device check. Exit: launch checklist (§37) fully green.
@@ -1206,6 +1849,36 @@ still reachable after scrolling a full case study; R25.1 holds at 2 of 3 on /.
     disagree — M10's "R25.1 at 3 of 3" is superseded by M11's 2 of 3, because
     M11 is what removed `Reveal` from `/`. Both are left standing as the record of
     what was true when each was met.
+
+M12 — Refinement pass (v3.4, 1 day — delivered 2026-09-20, listed after its
+predecessors because it revises them rather than following them)
+Delete the availability line, rebuild the three contact actions as one group,
+make the hero a full screen with the portrait moved into it, rename the two work
+sections, densify the archive cards and take the archive to 3-up, fold
+photography into About and retire `/photography`, restyle the contact section
+around `site.contact.headline`, and move the maintenance switch out of
+`next.config.ts` into `src/proxy.ts`. Exit: R9.1 still met at 375×667 with the
+portrait on the page; `/photography` 308s to `/#about` and is absent from the
+sitemap, the OG params and the nav; the archive is 3-up at `lg` with six entries
+in two rows; R25.1 holds at 2 of 3 on /; `SITE_MODE` toggles the pause in both
+directions with no rebuild.
+
+    M12 revises M10 and M11 as well as the milestones before them, so the same
+    rule applies: where two disagree, the later one wins. The two that actually
+    conflict are M10's and M11's exit criteria naming routes and grids that this
+    pass changed — M10's "R25.1 at 3 of 3" is already superseded by M11, and both
+    are unaffected by M12, which changed neither the count nor the components on
+    `/`. M6's and M7's exits are the ones M12 supersedes in part, and both are
+    annotated above with which clause survives. All of them are left standing as
+    the record of what was true when each was met, which is this file's convention
+    and the reason the SUPERSEDED lines are written in place rather than by
+    deletion.
+
+    The milestone also records the one thing that is not an exit criterion
+    because it cannot be one: `src/components/photography/Lightbox.tsx` is
+    unreferenced dead code whose deletion was blocked, and it is an open item in
+    docs/status.md rather than a task here. A milestone exit criterion that
+    cannot be met is a milestone that never closes.
 
 Total: ~16–18 working days. M5 is where this project either ships or stalls; protect that time.
 
@@ -1250,13 +1923,13 @@ Chrome, Safari, Firefox (desktop); Safari iOS, Chrome Android; one real low-end 
     R9.1 verified on a real phone: email + CV visible without scrolling
     mailto: opens a mail client on desktop and mobile
     /cv.pdf downloads with the correct filename
-    Availability string correct in hero, About, and CV
     All external links resolve (no dead demos)
     OG preview tested by pasting the link into LinkedIn, Slack, and WhatsApp
-    Lighthouse ≥ 95 on /, /work/[slug]; ≥ 90 on /photography
-    Keyboard-only pass through every route including the lightbox
+    Lighthouse ≥ 95 on / and /work/[slug]
+    Keyboard-only pass through every route including the case-study modal
     prefers-reduced-motion verified
-    No photograph above the fold on /
+    No photograph above the fold on /, except the one portrait the hero carries
+    (R12.3)
     Zero console errors
     Sitemap, robots, canonical URLs correct
     404 page reachable and useful
@@ -1288,14 +1961,64 @@ Chrome, Safari, Firefox (desktop); Safari iOS, Chrome Android; one real low-end 
     card, and the `+` is never a tab stop
     Drag-selecting a paragraph inside a card is awkward. Known cost of the
     stretched link; it is not a defect to file.
+
+    v3.4 additions, all of them manual:
+    At 375×667, the hero's three actions are visible without scrolling and the
+    portrait is not. This is R9.1 and R28.1 at once and it is the check the
+    full-screen hero was built around (§5, §9.2).
+    Below lg the hero stacks and the portrait sits under the text; at lg it is
+    beside it. The photograph is the only thing that may fall below the fold.
+    The portrait is the only photograph above the fold on /, and the three
+    photographs are the only photographs below it (R12.1, R12.3, R12.13).
+    /photography → 308 to /#about (curl -sI), and the anchor actually lands on
+    About (R29.11 still applies to it).
+    /photography is absent from sitemap.xml, from /og's generateStaticParams and
+    from the nav (§7, §31).
+    The archive is 3-up at lg and 2-up from sm, six entries in two rows, with the
+    denser tile — and the card titles are still the card titles, not the
+    one-liner's type size (§10).
+    SITE_MODE=maintenance: every page route 307s to /maintenance, /maintenance
+    answers 200, /_next/ and /og/ still resolve, and /cv.pdf and /robots.txt pass
+    through untouched. SITE_MODE unset or normal: /maintenance 307s to / and
+    nothing else changes. No rebuild between the two (bash
+    scripts/check-maintenance.sh).
+    The contact section reads as one large heading and one supporting line,
+    not as a section label (§13).
+    Keyboard: the three contact actions are one tab stop group, the CV link still
+    downloads, and GitHub still opens in a new tab with rel="noopener noreferrer"
+    (§8.3).
+
+    One line left the list rather than being annotated: "Availability string
+    correct in hero, About, and CV". There is no availability string (§8.3), and
+    a launch checklist is a list of things to do — a struck-through line is a
+    thing to read, which is not what this section is for. The retirement is
+    recorded in §8.3, §13, §33 M7 and §38 instead.
 38. Maintenance
     Cadence Task
     Per project finished Add entry same week, while details are fresh
     Monthly Verify external links still resolve
-    Quarterly Re-check featured 3; update availability; refresh CV
+    Quarterly Re-check featured 3; refresh CV
     Yearly Add retrospective annotations to the previous year's entries
     As needed pnpm update, Dependabot PRs
-    R38.1 Stale availability is worse than none. If the status is no longer true, change it that week.
+    R38.1 Stale availability is worse than none. If the status is no longer true, change it that week. (v3.4: retired — there is no availability status. §8.3.)
+
+AMENDED v3.4 (2026-09-20). "update availability" leaves the quarterly row, and
+    R38.1 is retired with it. The requirement was a rule about staleness, and it
+    had exactly one subject: the availability line §8.3 removed. A cadence task
+    with nothing to do is worse than no task — it is a reminder that trains its
+    reader to skip one row.
+
+    The quarterly row is now "Re-check featured 3; refresh CV", both of which
+    are unchanged and both of which are real: the featured trio is a
+    `site.config.ts` list that has to keep naming three live entries (§9.3), and
+    the CV is a static file that goes stale on its own. R14.3's coupling between
+    the two is orphaned for the same reason (§14).
+
+    The cadence itself is untouched. Nothing in this pass added a recurring task,
+    and nothing about the maintenance switch is on this list: `SITE_MODE` is
+    read per request (§7), so pausing the site is not a deploy and not a
+    quarterly job.
+
 
 39. Risks
 
@@ -1305,11 +2028,28 @@ Chrome, Safari, Firefox (desktop); Safari iOS, Chrome Android; one real low-end 
 2 Framer Motion inflates the home bundle Medium R27.5 + bundle analysis gate
 3 Gallery exhausts Vercel image quota Medium R20.6 pre-optimization
 4 Whitespace exposes weak screenshots Medium R26.6
-5 Photography dilutes the engineering read Medium §12.1 containment rules
+5 Photography dilutes the engineering read Medium §12.1 containment rules alone (v3.4: the separate room is gone — containment is now the whole mitigation)
 6 Hackathon monoculture reads as "unproven at sustained work" High Chiro documented over months with dated build notes in the case study
 7 Indonesian credentials invisible to foreign recruiters Medium R16.1 eventNote
 8 Perfectionism on design delays launch High Milestone exit criteria; ship at M9 and iterate
-9 Dead demo links after free-tier services expire Medium Monthly link check; prefer video/GIF fallback over a broken demo 40. V2 Roadmap
+9 Dead demo links after free-tier services expire Medium Monthly link check; prefer video/GIF fallback over a broken demo
+
+AMENDED v3.4 (2026-09-20). Risk 5's mitigation named one thing and now names the
+    other. "Photography dilutes the engineering read" was answered by the separate
+    room — a route a visitor had to choose to visit — and by §12.1's containment
+    rules. v3.4 removes the room, so the mitigation is the containment rules
+    alone, and the risk is scored the same because the rules are the half that
+    was doing the load-bearing work: R12.1 keeps the photographs below the fold,
+    R12.2 keeps them out of heroes and dividers, R12.13 caps them at three, and
+    the subsection has no link, no lightbox and no per-image metadata.
+
+    The honest reading is that the risk is now *smaller*, not larger. What used
+    to be a route a recruiter could land on directly, with a gallery as its whole
+    content, is three stills four sections into a page whose first screen is the
+    work. The mitigation column is edited to say what is actually true rather
+    than to leave a mechanism named that no longer exists.
+
+40. V2 Roadmap
 Do not build these in V1. Design the data structure so they remain possible.
 
 Feature Trigger
@@ -1321,6 +2061,21 @@ RSS Alongside writing
 Analytics If I start making decisions based on traffic
 Resume generation from content Only if the CV goes stale repeatedly
 Photography series/albums > 40 photographs
+
+AMENDED v3.4 (2026-09-20). The last row assumes something this pass removed. A
+    photography series or album needs a gallery route to grow into — albums are
+    R12.10's explicit non-goal in V1, and a series needs somewhere to be a
+    series — so the trigger line is annotated rather than left to imply that the
+    data structure is already there and waiting.
+
+    It mostly is, and that is worth recording precisely: `gallery.json` is
+    unchanged and still read through the same schema (§12.3), so the content
+    side needs nothing. What has to come back is the route, the grid and the
+    lightbox — the components in §25 that are now unreferenced or deleted, and
+    §12's R12.6–R12.11 as rewritten requirements. The trigger stays at "> 40
+    photographs" because that is still the honest number at which three stills
+    stop being enough; what changes is that the estimate now includes
+    re-establishing a surface rather than only adding entries to a list.
 Appendices
 Appendix A — Example MDX entry
 ---
@@ -1390,7 +2145,6 @@ currentBuild: {
 text: "Currently building Chiro — a personal AI agent that turns ideas into actions.",
 href: "/work/chiro",
 },
-availability: "Open to SWE / ML internships, 2027.",
 email: "hello@example.com",
 cv: "/cv.pdf",
 socials: {
@@ -1410,7 +2164,34 @@ activities: [
 "Color of Kindness (volunteer, 2024)",
 "Studi Bandung (2024)",
 ],
+photography: {
+heading: "A little more about me",
+note: "I shoot photographs when I am not building — mostly while walking somewhere else. Location and year only, no gear lists.",
+},
+contact: {
+headline: "Let's build something that ships.",
+body: "Whether it is an AI system, a product idea, or a problem that needs measuring — tell me what you are working on.",
+},
 } as const;
+
+AMENDED v3.4 (2026-09-20). Three keys moved in this appendix.
+
+    `availability` is gone (§8.3) and is not listed, because listing it would be
+    an appendix describing a file that does not have the key.
+
+    `photography` is new and holds two strings — the heading and the note — for
+    the About subsection (§12). It is in this appendix rather than "outside" it,
+    unlike `title` and `shortAbout`, because R12.9's refusal of captions makes
+    these two strings the bookends of a fixed piece of interface copy rather than
+    a paragraph the author edits.
+
+    `contact` is new and holds §13's contact-section copy: `headline`, which the
+    section renders as a display heading, and `body`, which supports it. It is
+    the only thing v3.4 added that changes how a section reads, so it is the only
+    new key a content edit would reach for.
+
+    Both are `as const` members of the same object, so §8.4's rule is unchanged:
+    the two new strings live here and nowhere in `src/components/`.
 Appendix C — Zod schema
 import { z } from "zod";
 

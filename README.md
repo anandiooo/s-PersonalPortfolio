@@ -25,6 +25,7 @@ brief lives in [`agent/brief1.md`](./agent/brief1.md).
 | `pnpm run layout:desktop`           | The same checks at 1440×900                                           |
 | `pnpm budget`                       | Per-route JS budget (§30.1) and the R27.5 dependency ban              |
 | `pnpm verify`                       | lint → typecheck → build → audit:html → budget, in order              |
+| `bash scripts/check-maintenance.sh` | The `SITE_MODE` pause in both directions (starts `next start` twice)   |
 | `pnpm images`                       | **Not implemented** — see the note below                              |
 
 ### `pnpm images` is missing (§20.3)
@@ -54,13 +55,39 @@ that does not have them cannot build.
 
 ### Pausing the site (maintenance mode)
 
-Set `SITE_MODE=maintenance` in Vercel's **Production** environment and redeploy.
-Every page route then 307s to `/maintenance`. Preview deployments and local
-`pnpm dev` are unaffected on purpose: R36.2 reviews content on the preview, so a
-flag committed to the repo would have paused previews too. Toggling is a
-redeploy, which is the same path as R36.5's rollback.
+Set `SITE_MODE=maintenance` in Vercel's **Production** environment. **No rebuild
+is needed** — `SITE_MODE` is read on every request by `src/proxy.ts`, so the
+pause takes effect on the next request after the environment variable changes
+(Vercel still restarts the deployment when you change one, which is a few
+seconds, not a build). Unset it and the site is live again. Preview deployments
+and local `pnpm dev` are unaffected on purpose: R36.2 reviews content on the
+preview, so a flag committed to the repo would have paused previews too.
+
+While paused, every page route 307s to `/maintenance`; `/maintenance` itself is
+allowed through, `/_next/` and `/og/` still resolve so the paused site is styled
+and a shared link still previews, and anything with a file extension passes
+through, `/cv.pdf` and `/robots.txt` above all. With `SITE_MODE` unset or set to
+anything else, `/maintenance` 307s to `/`.
+
+Two properties are deliberate and are the reason the switch is a request-time
+proxy rather than an entry in `next.config.ts`'s `redirects()`:
+
+- **307, never 308.** A cached pause would outlive being switched off. The three
+  retired-route redirects (`/work`, `/about`, `/photography`) are `permanent:
+  true` — 308 — because those are not meant to expire. The contrast is the point.
+- **Both directions are expressible.** A config redirect is evaluated once at
+  build time and baked into the routes manifest, so a pause installed there could
+  not switch itself off without a rebuild, and `/maintenance` → `/` while live
+  could not be written at all.
 
 To try it locally:
+
+```bash
+bash scripts/check-maintenance.sh          # both modes, port 3111, prints statuses
+```
+
+That script starts `next start` twice and prints the status and `Location` for
+every route in the matrix plus the exclusions. To do it by hand:
 
 ```powershell
 $env:SITE_MODE="maintenance"; pnpm build; pnpm start
@@ -72,8 +99,8 @@ SITE_MODE=maintenance pnpm build && pnpm start
 ```
 
 The wording on the page comes from `maintenance` in `site.config.ts` (R23.1), so
-pausing never means editing a component. `docs/status.md` §8 records what stays
-reachable while paused, and why the switch is a redirect rather than a 503.
+pausing never means editing a component. `docs/status.md` §8 records the matcher,
+what stays reachable while paused, and what the old config-based switch got wrong.
 
 The images are **SVG**, not raster. SVG is the only image format that is plain
 UTF-8 text, so a placeholder can be read, diffed and reviewed like any other
@@ -158,28 +185,36 @@ Target layout per SRS §23.
 content/     MDX entries, gallery.json, about.mdx, blur.json
 public/      deployed assets, cv.pdf, work/, photography/      (cv.pdf: see above)
 assets/raw/  source images — not deployed, not committed
-scripts/     validate-content, make-placeholders, analyze
-src/app/     routes — (site)/{/, work/[slug], photography, @modal},
+scripts/     validate-content, make-placeholders, analyze, check-maintenance.sh
+src/app/     routes — (site)/{/, work/[slug], @modal},
              maintenance, not-found, sitemap, robots, icon, og/[...slug]
 src/components/{layout,home,work,photography,mdx,ui}
 src/lib/     content loaders, schema, dates, metadata, fonts
+src/proxy.ts the SITE_MODE pause switch — not a route, see below
 src/styles/  globals.css — the §26.1 design tokens
 site.config.ts   every identity string (R8.4)
 ```
 
 `src/app/(site)/` is a route group — the parentheses keep it out of the URL, so
-those files still serve `/`, `/work/[slug]` and `/photography`. It exists so the
-header and footer can live in one layout (`src/app/(site)/layout.tsx`) that
-`/maintenance` and the 404 sit outside of: **content routes carry chrome, status
-pages do not.** A nav bar on a paused site would be a loop, since every link in
-it redirects back to the pause. See D9 in `docs/status.md`.
+those files still serve `/` and `/work/[slug]`. It exists so the header and footer
+can live in one layout (`src/app/(site)/layout.tsx`) that `/maintenance` and the
+404 sit outside of: **content routes carry chrome, status pages do not.** A nav
+bar on a paused site would be a loop, since every link in it redirects back to the
+pause. See D9 in `docs/status.md`.
 
 Since v3.0 `/` is the whole site and `/work` and `/about` are sections of it,
-301'd from the routes they used to be. Two route trees deliberately survive, and
-each is a thing one page cannot do: `/photography`, because the gallery is too
-large to inline and inlining it would make photography a peer of the work (§4),
-and `/work/[slug]`, because a case study needs a URL of its own to preview when
-it is pasted into LinkedIn (§6.2).
+301'd from the routes they used to be. **Since v3.4 `/photography` is a third
+retired route** (308 to `/#about`) — the gallery is three photographs inside About
+now, not a destination. One route tree deliberately survives, and it is the thing
+one page cannot do: `/work/[slug]`, because a case study needs a URL of its own to
+preview when it is pasted into LinkedIn (§6.2).
+
+`src/proxy.ts` is at the `src/` root rather than in `src/app/` or `src/lib/`
+because that is where Next 16 looks for it — `middleware.ts` under its new name,
+exporting `proxy` and defaulting to the Node.js runtime. It holds the `SITE_MODE`
+pause (`docs/status.md` §8) and nothing else; `next.config.ts` keeps a pointer
+comment to it. `src/components/photography/Lightbox.tsx` is now unreferenced
+dead code whose deletion was blocked — see the note in `docs/status.md`.
 
 `src/app/(site)/@modal/` is what makes a case study open as a dialog over `/`
 without giving up that URL. `@modal` is a **slot, not a route segment** — which
@@ -242,14 +277,27 @@ manual checks v3.1 adds — the Code/GitHub links not opening the modal, the
 padding beside the panel closing it, the `×` surviving a full scroll — are in
 the SRS's §37.
 
-Measured, not asserted: at 375×667 the hero's Email/CV/GitHub sit at 508px of
-667 (R9.1, ~160px of headroom), no route overflows horizontally at 320, 375, 768
-or 1440, and every control is at least 44×44 (R28.7). All six routes were also
-checked at 200% text zoom with no horizontal overflow.
+**v3.4 (2026-09-20): this run happened, and the table above is now current
+except for the four rows the note below supersedes.** `pnpm typecheck` and
+`pnpm lint` clean; `pnpm build` succeeds with **53 prerendered pages**;
+`pnpm run audit:html` reports **4 routes, no violations**; `pnpm run layout` and
+`pnpm run layout:desktop` clean; `bash scripts/check-maintenance.sh` prints both
+directions. `pnpm budget` still fails on §30.1, exactly as before — see
+"Performance budget", it is an owner decision and not a regression from this
+pass. The route counts in the table moved because v3.0 through v3.4 between them
+retired three routes; the figures in the middle rows are the pre-v3.0 ones and
+the v3.4 run is what the numbers in this paragraph describe.
+
+Measured, not asserted: at 375×667 the hero's Email/CV/GitHub sit at 567px of
+667 (R9.1, with the portrait deliberately below the fold), no route overflows
+horizontally at 320, 375, 768 or 1440, and every control is at least 44×44
+(R28.7). All audited routes were also checked at 200% text zoom with no
+horizontal overflow.
 
 What that does _not_ cover, because it needs a real device or a deploy: focus
-order by hand, the keyboard pass through the lightbox, LCP on 4G, Lighthouse, and
-the OG previews in Slack/LinkedIn/WhatsApp. Those remain manual §37 items.
+order by hand, the keyboard pass through the case-study modal, LCP on 4G,
+Lighthouse, and the OG previews in Slack/LinkedIn/WhatsApp. Those remain manual
+§37 items.
 
 ### Design system — the §26.1 amendments
 
@@ -280,17 +328,15 @@ block between FEATURED WORK and TRAJECTORY, now closes section 01 from inside
 `FeaturedWork.tsx`.
 
 The same frame ran on all four content routes until v3.0, when two of them
-became sections of `/`. `/photography` and `/work/[slug]` still open with a lead
-block outside the wrapper — title, one sentence, and the break below it —
-followed by one wrapper at one gap holding the page's `<section>`s, with no
-page-level `mt-*`. The lead's break is `--s-48` on both, so the largest interval
-inside either page's own composition is the same one, and it is always the one
-that introduces the sections. The gap is `--s-40` on the index-shaped route and
-`--s-16` on the case study, whose blocks are steps in one argument rather than
-peers. `/` is where the frame does the most work now: six numbered sections at
-one gap, under a hero whose break is deliberately the largest thing on the page.
-Details, the SRS points that needed amending for it, and the one interval still
-larger than the lead's are in `docs/status.md` §9.
+became sections of `/`. **v3.4 retired a third**, so `/work/[slug]` is the only
+page left that opens with a lead block outside the wrapper — title, one sentence,
+and the break below it — followed by one wrapper at one gap holding its
+`<section>`s, with no page-level `mt-*`. Its lead break is `--s-48` and its gap is
+`--s-16`, because its blocks are steps in one argument rather than peers. `/` is
+where the frame does the most work: **five** numbered sections at one gap, under a
+hero whose break is deliberately the largest thing on the page. Details, the SRS
+points that needed amending for it, and the one interval still larger than the
+lead's are in `docs/status.md` §9.
 
 §26.2 needed no amendment for that pass — removing the panels and decorative
 borders moved the implementation _toward_ R26.2, not away from it. **v3.1 is the
@@ -311,7 +357,10 @@ Decisions taken deliberately, each reversible:
   *decorative* glassmorphism and to permit exactly three uses: the Header, the
   Lightbox, and this modal — all of them blurring a page that sits behind an
   overlay, none of them frosting a panel for looks. Liquid Glass is still not
-  adopted.
+  adopted. (v3.4: the Lightbox is unreferenced now, so of the three only the
+  Header and the modal are still on screen. The permission is left as written —
+  the component exists and still does the thing the line permits — rather than
+  edited down to two on the strength of a file that is an open item to delete.)
 - **Accent stays `#1D4ED8`.** systemBlue `#007AFF` measures ~3:1 on `#FAFAF9` and
   would fail R29.1 for body links. The accent now fills only CTAs; body links keep
   full-contrast text with an accent underline.
@@ -369,9 +418,9 @@ opens — a centred rounded card over a heavily blurred page, `×` in its top-ri
 
 ### Navigation — a top bar without the name (deviates from §8, deliberately)
 
-Navigation is a sticky **top bar** — Home · Work · Photography · About — carrying
-the site's single translucency. It deviates from §8 in two author-requested ways,
-recorded here rather than hidden:
+Navigation is a sticky **top bar** — Home · Work · About (v3.4: the Photography
+item retired with its section) — carrying the site's single translucency. It
+deviates from §8 in two author-requested ways, recorded here rather than hidden:
 
 - **R8.2 / R8.3 are not met.** Email and CV are not in the navigation. They
   remain in the hero and the site footer, so contact exists on every route, but
@@ -387,7 +436,9 @@ recorded here rather than hidden:
 Everything still verified: `pnpm run audit:html` checks for the persistent
 `<nav aria-label="Main">` rather than a `<header>`; `pnpm layout` confirms no
 route overflows and the hero actions stay above the fold at 375×667 with the top
-bar in place; R8.5 order and R8.6 active-marking hold.
+bar in place; R8.5 order and R8.6 active-marking hold. (v3.4: R8.5 itself is
+retired — it named the Photography item's position, and there is no such item —
+so the order it required is now simply the order `NAV` in `Header.tsx` declares.)
 
 Reverting is a single-file change: restore the previous `Header.tsx` from git.
 
@@ -420,6 +471,15 @@ figure; see _Verification status_ above.
 v3.1 moves it back the other way, slightly: `Reveal` (~1KB) leaves `/` with the
 featured grid, and nothing takes its place — the restyle added no client
 component and no dependency. The `/` row should come in just under v3.0's.
+
+v3.4 changes none of this and is not a reason to re-open it. The refinement pass
+moved a route's worth of content onto `/` and added no client component, so `/`
+came in at **143.2 KB against a 131.2 KB floor** — 12.0 KB of this project's own
+JS, a few hundred bytes above v3.3's figure and still floor-bound. The
+`/photography` row above is gone from §30.1's table with the route, and it was the
+only row that passed. **The conclusion and the three options below are
+unchanged**, which is why the note is written once rather than once per pass:
+`pnpm budget` measures correctly, and the target is the thing in question.
 
 Nothing has been leaked into the client bundles: no Zod, no `gray-matter`, no
 `next-mdx-remote`, no MDX bodies, no Framer Motion (which is not a dependency at

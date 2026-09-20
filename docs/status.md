@@ -1,6 +1,6 @@
 # Design & UX pass — status
 
-_Last updated: 2026-09-19. Node v24.16.0, pnpm 11.5.0._
+_Last updated: 2026-09-20. Node v24.16.0, pnpm 11.5.0._
 
 This is the plan-of-record for the design work done after the initial build, and
 an honest ledger of what is finished, what is deliberately not, and what is
@@ -25,6 +25,7 @@ Everything marked "verified" below was checked with one of these, not asserted:
 | `pnpm layout`             | Real-viewport geometry at 375×667 — R9.1 fold, R28.7 targets, R28.8 overflow (headless Chrome)           |
 | `pnpm run layout:desktop` | The same at 1440×900                                                                                     |
 | `pnpm budget`             | Per-route gzipped JS vs §30.1, and the R27.5 dependency ban                                              |
+| `bash scripts/check-maintenance.sh` | The `SITE_MODE` pause in both directions, plus the exclusions that must keep serving (v3.4)     |
 
 Current state: **every gate green except `pnpm budget`**, which is red for a
 reason no code change can fix (see _Blocked_).
@@ -50,6 +51,10 @@ The shape, and the two things that survive it:
 | `/work/[slug]`   | case study. **Full page** on a direct visit or reload; **modal** when opened from `/` |
 | `/photography`   | the gallery, unchanged                                                |
 | `/work`, `/about`| **gone** — 301 to `/#work` and `/#about`                              |
+
+_Superseded in part by §0c, 2026-09-20: `/` no longer carries a `#photography`
+anchor and `/photography` is gone (308 to `/#about`). The table is left as the
+record of what v3.0 shipped._
 
 - **The modal is intercepting routes.** A route under `@modal` matched with
   `(.)work/[slug]` catches a soft navigation and renders the dialog; a hard load
@@ -188,6 +193,126 @@ right**.
 _Verified:_ `pnpm typecheck` and `pnpm lint` clean; `pnpm build` and
 `pnpm audit:html` re-run — see _Verification_.
 
+### 0c. Refinement pass — the v3.4 amendment
+
+Your call, 2026-09-20, and the largest single pass so far: nine changes to the
+page, one of them with a mechanism in it. The SRS was amended to v3.4 in the
+same commit — §1.2, §4, §5, §7, §8.1, §8.3, §9.1, §9.2, §9.3, §10, §12, §13,
+§14, §20.2, §23, §25, §27, §28, §29, §30.1, §30.2, §31, §33, §37, §38, §39, §40
+and Appendix B.
+
+The page now reads HERO → 01 LATEST WORK → 02 ALL OF MY WORK → 03 TRAJECTORY →
+04 ABOUT → 05 CONTACT. Two section names changed and one section number did:
+
+| what changed | from | to |
+| ------------ | ---- | -- |
+| section 01's heading | Selected Work | **Latest Work** |
+| the archive's heading and the exit link label | Everything / "All work" | **All of My Work** |
+| the contact section's ordinal | 06 | **05** |
+
+- **Availability left the site.** `site.availability` was deleted from
+  `site.config.ts` outright rather than reworded, and its four consumers with it
+  — the hero, About's contact block, `/`'s metadata description, and
+  `personJsonLd().description`. The replacement everywhere is
+  `` `${site.role}, ${site.focus}.` ``, which leads with what the site is rather
+  than with a status that can go stale inside a search result. **R8.12 and R38.1
+  are retired**, and R14.3 is annotated and ungoverned: all three existed to keep
+  one string honest across four render sites, and there is nothing left to
+  disagree. It is deliberately not replaced by "open to opportunities", which
+  §9.2's own prohibition rules out — that sentence would still be true written by
+  someone else.
+- **The three contact actions are one group.** `ContactActions` renders Email,
+  CV and GitHub as three buttons on one `<ul>`, with inline SVG icons and an
+  external-link arrow that appears on hover. Before this the hero hand-rolled a
+  plain GitHub link beside two buttons while the contact section rendered three,
+  so the same three destinations were two different objects that happened to sit
+  near each other. The old `size` and `compact` props are gone — every call site
+  now wants the same thing. Still a **server component**: `Button` renders an
+  anchor and the hover state is CSS, so none of the restyle bought a boundary.
+  §8.3's table changed in one row with it: the case study footer carries all
+  three actions now, not just the email.
+- **The hero is a full screen.** `min-h-[calc(100dvh-3.5rem)]` — the viewport
+  minus the sticky bar — with the About portrait in a second column at `lg` and
+  stacked below it. **The portrait is deliberately second in source order**, and
+  that is the load-bearing decision: at 375×667 the fold contains the name, the
+  role line, the current build and all three actions, and it is the portrait that
+  falls below. Measured: the GitHub action's bottom edge is 567px at 375×667;
+  at 1440×900 all three actions sit at 627px. **R9.3 is amended, not repealed** —
+  the portrait moved from About to the hero, so `/` still carries exactly one,
+  and §12's containment is intact. R9.1 is met on the device it names, and so is
+  §5's "making the visitor scroll to learn what I do": the hero is the one
+  scroll M2 budgets for, and a second full-screen section would break it.
+- **The archive's cards are denser and the grid is 3-up.** `WorkCard` gained a
+  `dense?: boolean` used only by `WorkArchive`: smaller padding, tighter inner
+  gaps, the one-liner at metadata size, and a 16:9 cover. **The title keeps its
+  type size** — that is what a card is for, and shrinking it would have made the
+  denser grid a worse index rather than a tighter one. §10's grid went
+  `sm:grid-cols-2 lg:grid-cols-3`, so six entries fit two rows where they took
+  three. `gap-s-6` is unchanged: the tiles shrank, the room between them did not.
+- **Photography folded into About and the route is gone.** `AboutPhotography`
+  renders an `h3` subsection — one heading, one sentence, three photographs from
+  `getPhotos()`, inert, lazy, `unoptimized`. It sits between Activities and the
+  contact block. `/photography` is **308 to `/#about`**, the nav is three items
+  (Home · Work · About), and the route left the sitemap, the `/og` params and the
+  recovery list. **R8.5, R12.5 and R12.6–R12.11 retire with the route**; R12.1,
+  R12.2 and R12.3 are untouched, because they were always about where photography
+  may appear, and it now appears in one place, four sections down, with no link
+  and no lightbox. The heading is `site.photography.heading` ("A little more
+  about me") and not the word "Photography", because the subject is the person.
+  `content/photography/gallery.json` and `blur.json` are unchanged, and so is
+  every R20.5–R20.8 pipeline rule — the photographs render on `/` exactly as they
+  rendered on their own route.
+- **The closing section is a statement.** `site.contact.headline` ("Let's build
+  something that ships.") renders as a display heading via `SectionHeading`'s new
+  `size="large"`, with `site.contact.body` as the supporting line under it. It
+  was a section label with a note; it is now the page's one piece of copy that
+  argues for the action §2.1 says the site exists to produce.
+- **`SITE_SECTIONS` is deleted** and the `/og` route no longer generates section
+  cards; `generateStaticParams` is the home card plus one per work entry, which
+  is the set of cards anything actually links to. The card footer renders the
+  hostname where it used to render `site.availability`.
+
+**The maintenance switch moved out of `next.config.ts` and into
+`src/proxy.ts`, and this is the change worth reading twice.** The old switch was
+a `redirects()` entry, and `next.config.ts` is evaluated **once at build time**
+and baked into the build's routes manifest. Two consequences followed, and only
+one of them was known when it shipped: switching the pause *off* needed a whole
+rebuild (documented as a cost), and the inverse — `/maintenance` → `/` while the
+site is live — **could not be expressed at all**. A one-way switch is half a
+switch.
+
+- **`proxy.ts`, not `middleware.ts`.** Next 16 renamed the file and the exported
+  function, and the new one defaults to the **Node.js runtime**. That matters
+  here: only `NEXT_PUBLIC_*` variables are inlined at build time, and `SITE_MODE`
+  is not one, so a Node-runtime proxy reads it **per request**. `SITE_MODE` is
+  now an environment change rather than a deploy.
+- **307, never 308.** A cached pause would outlive being switched off — the one
+  failure mode a pause button must not have. The three retired-route redirects
+  stay `permanent: true` (308), because those are not meant to expire; the
+  distinction is the whole point of the pair.
+- **The matcher excludes what must keep serving**: `/_next/` (a paused site
+  still styled), `/og/` (a link pasted into Slack still previews), and anything
+  carrying a file extension, so `/cv.pdf` and `/robots.txt` pass through. The
+  same `path-to-regexp` nesting limit that made the old `source` fragile applies
+  here, which is why the extension exclusion is a flat dot rule and not a group.
+- **Ordering is deliberate.** Config redirects run *before* the proxy, so while
+  paused `/work` and `/photography` first land on `/#work` and `/#about`, and the
+  proxy then forwards those to `/maintenance` — two hops, terminating, not a
+  loop. `/maintenance` itself is allowed through while paused, which is what
+  stops the loop the other way.
+- **There is no `SITE_MODE=null`.** "Unset" means "live"; `null` is not a mode.
+- `scripts/check-maintenance.sh` is the smoke test. It runs `next start` once per
+  mode on port 3111 and prints the status and `Location` for every route in the
+  matrix. It is **not wired into `package.json`** — run it as
+  `bash scripts/check-maintenance.sh`.
+
+_Verified:_ `pnpm typecheck` clean, `pnpm lint` clean, `pnpm build` clean (53
+static pages; `/photography` gone from the route list, `ƒ Proxy (Middleware)`
+present). `pnpm run audit:html` clean on 4 routes. `pnpm run layout` and
+`pnpm run layout:desktop` clean. `bash scripts/check-maintenance.sh` prints both
+directions. **`pnpm budget` is red and was red before this pass** — see
+_Blocked_; it is pre-existing and is an owner decision, not a v3.4 regression.
+
 ### 1. Design system — the §26.1 amendment
 
 The site read as "plain" because R26.2 ("hierarchy MUST be carried by type scale
@@ -226,6 +351,10 @@ _Verified:_ `pnpm run audit:html` colour-contrast gate passes every token pair;
 
 ### 3. `/work`, case study, `/about`, `/photography`
 
+_v3.4: `/work`, `/about` and `/photography` are no longer routes (§0, §0c). This
+section is the record of the pass that framed them; the case study is the only
+one of the four still reachable, as a page and as a modal._
+
 - `/work` is an index: year + type in a fixed left column, rows scanning down a
   consistent edge. The R10.4 deep-link prefilter still works. _Verified: all 6
   prefilter checks pass against built output._
@@ -255,7 +384,8 @@ _Verified:_ `pnpm run audit:html` colour-contrast gate passes every token pair;
 
 ### 5. Navigation — top bar, no name
 
-- Sticky **top bar**: Home · Work · Photography · About. Carries the site's
+- Sticky **top bar**: Home · Work · About (v3.4 — was Home · Work · Photography ·
+  About; the photography item retired with its section, §0c). Carries the site's
   single translucency.
 - The name was removed from the bar at your request; **`Home` is the first tab**
   because the name had been the only link back to `/`.
@@ -281,6 +411,10 @@ manual checks rot:
 - `scripts/check-contrast.mjs` — WCAG ratios from the tokens (R29.1).
 - `scripts/shoot.mjs` + `scripts/measure.mjs` — real-viewport geometry over the
   Chrome DevTools Protocol (R9.1, R28.7, R28.8), no dependency added.
+- `scripts/check-maintenance.sh` — v3.4. Starts `next start` once per `SITE_MODE`
+  and asserts the whole pause matrix in both directions. It is the one script
+  here that needs a port, which is why it is a shell script rather than another
+  CDP client, and it is why it is not in `pnpm verify` (§8).
 - `audit:html` extended; `pnpm layout` / `layout:desktop` added.
 
 ### 8. Maintenance page and the production pause switch
@@ -311,30 +445,50 @@ manual checks rot:
   redirects every page route to it with a 307. Local `pnpm dev` and every
   preview are untouched, which is what keeps R36.2 (review content on the
   preview) working; a flag committed to the repo would have paused previews too.
-- **Why a redirect and not a 503** — a 503 needs `src/proxy.ts` (Next 16's
-  renamed middleware), which runs on every request and which Next's own docs
-  call "a last resort". The 307 keeps all routes statically generated (R7.1) and
-  is never cached, so un-pausing is immediate.
+- **The switch is `src/proxy.ts`, and it reads the variable per request.** This
+  is v3.4's change (§0c) and it reverses the two bullets that used to sit here.
+  The old design put the switch in `next.config.ts`'s `redirects()`; that file is
+  evaluated once at build time and baked into the routes manifest, so un-pausing
+  needed a full rebuild and `/maintenance` → `/` while live could not be
+  expressed at all. A Node-runtime proxy reads `SITE_MODE` on each request, which
+  is what makes this an environment change rather than a deploy. D8 below is
+  superseded in part by it.
+- **Why not a 503** — a 503 still needs the same per-request hook the proxy now
+  provides, and it would have to be *rendered*, which means a page whose every
+  request is an error. The 307 keeps every route statically generated (**R7.1 is
+  unaffected: `next build` still emits `/` and `/work/[slug]` as static — only
+  `ƒ Proxy (Middleware)` is dynamic**) and is never cached, so un-pausing is
+  immediate. The old note here called the proxy "a last resort"; that reading came
+  from Next's docs about middleware as a routing layer, and it does not describe
+  a one-branch switch that exists to be off.
 - **What still serves while paused** — `_next/` assets, the `/og` cards (so a
   link pasted into Slack still previews), and static files, `/cv.pdf` above all:
-  a recruiter holding that link should not be blocked by a pause. Next checks
-  redirects _before_ the filesystem, so those exclusions are explicit. Note that
+  a recruiter holding that link should not be blocked by a pause. The exclusions
+  are in the proxy's `matcher` now rather than in a redirect `source`. Note that
   this keeps an *already-shared* CV link working; it is not a claim that the
   maintenance page links the CV, which it no longer does.
-- **The `source` pattern is the fragile part of the feature, not an incidental
+- **The `matcher` pattern is the fragile part of the feature, not an incidental
   detail.** Three things about it:
   - Getting it wrong ships a maintenance page whose own CSS and JS 404 — hence
-    the matrix below, which is not optional.
+    the smoke test below, which is not optional.
   - Any path carrying a dot is excluded, rather than enumerating extensions,
-    because `source` is parsed by `path-to-regexp`: the documented Next
+    because the pattern is parsed by `path-to-regexp`: the documented Next
     catch-all works at exactly one level of nesting, and a nested group such as
-    `.*\.(?:pdf|png)$` adds a second. If that parses as a literal the source
+    `.*\.(?:pdf|png)$` adds a second. If that parses as a literal the pattern
     matches nothing and **the pause silently does nothing** — a worse failure
     than a loud one, because the site looks unpaused and is.
   - No route in §7 contains a dot, so the dot rule cannot swallow a real page.
     A future route with a dot in it would need that rule revisited.
-- **Toggling means a redeploy** — the flag is read when the config is
-  evaluated. That is inherent to routing config, and it matches R36.5.
+- **Toggling no longer means a redeploy** — the variable is read when a request
+  arrives. This is the whole reason the switch moved; the old bullet here said
+  the opposite and was correct about the design it described.
+- **`scripts/check-maintenance.sh`** is the smoke test, and it is new. It starts
+  `next start` twice on port 3111 (once per mode), waits for the port to answer,
+  and prints the status and `Location` for `/`, `/work/chiro`, `/photography`,
+  `/maintenance`, `/cv.pdf`, `/robots.txt` and one `_next` chunk. It asserts the
+  whole matrix in both directions plus the exclusions, which is more than a
+  manual `curl` pass tends to cover. It is not in `package.json` — run it as
+  `bash scripts/check-maintenance.sh`.
 
 ### 9. Page section hierarchy (2026-09-17)
 
@@ -365,14 +519,18 @@ wrapper at one gap holding its `<section>`s, with no page-level `mt-*`:
 
 | route           | lead                                    | wrapper gap | sections                                                      |
 | --------------- | --------------------------------------- | ----------- | ------------------------------------------------------------- |
-| `/`             | hero                                    | `--s-40`    | 01 work · 02 archive · 03 trajectory · 04 about · 05 photography · 06 contact |
-| `/photography`  | `h1` + one sentence                     | `--s-40`    | Gallery · Get in touch                                        |
+| `/`             | hero                                    | `--s-40`    | 01 work · 02 archive · 03 trajectory · 04 about · 05 contact  |
 | `/work/[slug]`  | back link + hero                        | `--s-16`    | cover · contribution · narrative · retrospective · related · contact |
 
+_v3.4 (§0c): the `/photography` row is gone with the route, and `/`'s row lost
+06 photography and renumbered contact to 05. The headings read "Latest Work"
+and "All of My Work" now._
+
 `/about`'s R13.4 contact block survives the move as one text line — email,
-GitHub, LinkedIn, availability — inside section 04. Delegating it to the page's
-own contact section was the tidier-looking option and the wrong one: section 06
-is four screens below and carries Email and CV buttons but not the socials.
+GitHub, LinkedIn (v3.4: three items; availability retired, §0c) — inside section
+04. Delegating it to the page's own contact section was the tidier-looking
+option and the wrong one: section 05 is four screens below and carries Email, CV
+and GitHub but not LinkedIn.
 
 The v3.0 restructure (§0) moved the four-numbered-section frame onto `/` alone:
 `/work` and `/about` are sections of it now, so they no longer have frames of
@@ -440,7 +598,7 @@ the footer — rather than to move the lead to `--s-64`.
 | D5  | **Radius stays 8px on surfaces, capsule on controls only** | none                                     | Your "sharp" vs HIG "rounded" — split down the middle. One-token revert.                                                                                                                                                                                                                                                                              |
 | D6  | **No dark mode**                                           | R26.5 defers it, §40 post-launch         | Not what fixes "plain"; doubles the contrast surface to verify.                                                                                                                                                                                                                                                                                       |
 | D7  | **SF Pro not self-hosted**                                 | —                                        | Legal constraint, not a preference. See §4 above.                                                                                                                                                                                                                                                                                                     |
-| D8  | **`/maintenance` added; production can be paused**         | §7 route list is closed; R31.1 partially | You asked for a pause button. No OG image on it, because the `/og` route is `dynamicParams = false` and knows only sections and work slugs — the same deviation `/404` already makes. It renders with no header and no footer, so a paused site has no nav loop; the R8.1/R8.9 cost is D9. |
+| D8  | **`/maintenance` added; production can be paused**         | §7 route list is closed; R31.1 partially | You asked for a pause button. No OG image on it, because the `/og` route is `dynamicParams = false` and knows only the home card and work slugs — the same deviation `/404` already makes. It renders with no header and no footer, so a paused site has no nav loop; the R8.1/R8.9 cost is D9. **SUPERSEDED IN PART BY v3.4 (§0c): the deviation is now better served by `src/proxy.ts` than by the `redirects()` entry this decision was made against.** The reasoning here was sound for the design it described, and the design had a defect that only showed later — the switch was evaluated once at build time, so un-pausing needed a rebuild and the live-site inverse (`/maintenance` → `/`) could not be written at all. The proxy reads `SITE_MODE` per request, R7.1's static generation is unaffected, and the `path-to-regexp` fragility this note's neighbour warns about is handled the same way in the `matcher` as it was in the `source`. What survives of D8 unchanged: `/maintenance` is still a route the SRS does not list, still noindex, still absent from the sitemap. |
 | D9  | **Header and footer dropped on `/maintenance` and the 404** | **R8.1 and R8.9 not met on 2 of 7 routes** | Your call, and it closes the loop D8 described. Both live in `src/app/(site)/layout.tsx`; the two status pages sit outside that route group, so R8.1 ("navigation on every route") and R8.9 ("footer site-wide") hold on the content routes only. The 404 stays a working navigation aid — its own route list and contact actions are self-sufficient, and it already carried no chrome in spirit. Reversible: move `not-found.tsx` or `maintenance/` inside `(site)/`. (v3.0: the content-route count dropped from 5 to 4 — `/work` and `/about` became sections of `/` — so the deviation now covers 2 of 6 routes. The rule itself, "content routes carry chrome, status pages do not", is unchanged.) |
 
 Each of D1–D5 is reversible; the navigation ones are a single-file restore of
@@ -457,17 +615,21 @@ that quietly regains chrome fails the gate rather than regressing in silence.
 ### The §30.1 JS budget cannot be met
 
 ```
-/            142.5 KB / 120 KB     framework floor: 131.4 KB (measured)
-/work        142.7 KB / 120 KB     this project's own JS:
-/work/[slug] 140.6 KB / 140 KB       /       11.1 KB
-/photography 142.1 KB / 160 KB       /work   11.3 KB
+/            143.2 KB / 120 KB     framework floor: 131.2 KB (measured)
+                                   this project's own JS on /: 12.0 KB
 ```
 
-The floor is measured from `_global-error`, which renders none of this project's
-components and still ships 131.4 KB — that is Next 16.3.5 + React 19.2 before any
-of our code exists, i.e. **11.4 KB above the 120 KB target**. This repository
-cannot bring `/` and `/work` under budget by any change. Our own contribution is
-~11 KB per route, which is the number R25.1 is really about, and it is small.
+The `/photography` row is gone with the route (§0c), and it was the only row that
+passed. The floor is measured from `_global-error`, which renders none of this
+project's components and still ships 131.2 KB — that is Next 16.3.5 + React 19.2
+before any of our code exists, i.e. **11.2 KB above the 120 KB target**. This
+repository cannot bring `/` under budget by any change. Our own contribution is
+**12.0 KB** on `/`, which is the number R25.1 is really about, and it is small.
+
+**This is not a v3.4 regression.** It was already true in v3.3, for the same
+reason and at the same size, and §30.1's table in the SRS now carries a note
+pointing here. Do not re-open it as a consequence of the refinement pass — the
+note below is the open item, and it has been open since the first build.
 
 Recommendation (owner decision): revise §30.1 to `floor + ~15 KB` and keep the
 gate on this project's own contribution, or accept the overage and rely on the
@@ -475,10 +637,29 @@ Lighthouse gate. `pnpm budget` stays red until this is decided — on purpose.
 
 ### Not done because it needs a real device / deploy (unchanged from launch checklist)
 
-Focus order by hand, the keyboard pass through the photography lightbox, LCP on
+Focus order by hand, the keyboard pass through the case-study modal (v3.4: the
+photography lightbox it used to name is unreferenced and renders nowhere), LCP on
 4G, Lighthouse, the live `backdrop-blur` translucency, real SF-on-Apple
 rendering, and the OG previews in Slack/LinkedIn/WhatsApp. These are §37 manual
 items and cannot be closed from this environment.
+
+### `Lightbox.tsx` is unreferenced and its deletion was blocked
+
+`src/components/photography/Lightbox.tsx` still exists and **nothing imports
+it**. It was `PhotoGrid`'s only consumer, and `PhotoGrid` went with the
+`/photography` route in v3.4. Removing the file was attempted in the same pass
+and **blocked by a permission classifier**, so it is recorded as an open item
+rather than resolved.
+
+Nothing depends on the outcome. An unreferenced module is unreachable from every
+entry point, so it ships in no chunk, costs no bytes on any route (R25.1, §30.1)
+and cannot appear in the initial HTML (R12.12). The two honest descriptions are
+"dead code that costs nothing" now and "deleted" once someone removes it. This
+note exists so the second one is not written while the first is true — §23 and
+§25 of the SRS carry the same caveat.
+
+If the file is kept, §25's inventory row stays as it is. If it is removed, that
+row goes with it along with the `components/photography/` directory.
 
 ### Still your inputs to supply (blocks launch, not this work)
 
@@ -498,6 +679,13 @@ removed (§6) the route was back to **Header, Reveal** — 2 of 3. The v3.0 arch
 contingency left.** The v3.1 restyle (§0a) gave one back, because `Reveal` left
 the homepage with the featured grid: **Header, `WorkArchive` — 2 of 3.**
 
+**v3.4 (§0c) leaves the count where v3.1 left it: Header, `WorkArchive`, 2 of
+3.** The refinement pass moved a route's worth of content onto `/` — the portrait
+into the hero, three photographs into About, a restyled action group, a restyled
+contact section — and none of it hydrates. That is R12.14 and §8.4's
+server-components-by-default rule both paying off at once, and it is the reason
+the pass could be this wide without touching the budget.
+
 Reveal is not deleted and not dead — `CaseStudyContent` still imports it, so it
 ships in the case-study chunk. A fourth client component on `/` is now possible
 again, but the free slot is not an invitation: it is the same budget as before,
@@ -509,9 +697,16 @@ each is worth knowing before someone "improves" the page:
 - **`Modal`** — never mounted on a hard load of `/`; the `@modal` slot's
   `default.tsx` is a server component returning null (R11.13). It ships in the
   case-study chunk, exactly as `Lightbox` does.
-- **`PhotoGrid`** — rejected for the `/` teaser for this reason alone; a client
-  grid plus its lightbox state would have been a fourth (R12.14).
-- **`Lightbox`** — still `/photography` only (R12.12).
+- **`AboutPhotography`** — the v3.4 subsection that replaced the teaser. It is a
+  server component: three `next/image`s, one heading, no state. R12.14 forbade
+  the teaser from bringing a client component onto `/` in v3.0, and the same rule
+  covers what it grew into, which is why folding a route into About cost the
+  budget nothing (§0c).
+- **`Lightbox`** — unreferenced since v3.4. `PhotoGrid` was its only consumer and
+  went with the `/photography` route, so the component renders nowhere and, being
+  unreachable from any entry point, ships in no chunk. See _Blocked_ for the
+  open item on removing the file; `PhotoGrid` itself is deleted and no longer in
+  the SRS's §25 inventory.
 
 An additional interactive homepage feature therefore needs one of the three
 removed first, or a re-read of R25.1.

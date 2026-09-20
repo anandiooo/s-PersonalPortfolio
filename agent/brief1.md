@@ -18,11 +18,11 @@ You are not designing the product. The product decisions are already made in the
    Zod validation at build time, per Appendix C. A malformed entry must fail the build with a clear error (file, field, reason) — not fail silently or render broken.
    Free tier only. No paid services. Vercel Hobby + GitHub. Flag anything that would exceed a free-tier limit rather than just implementing it (see SRS §30.3, §20).
    Performance budgets are real constraints, not aspirations — §30.1 table. If a decision would blow a budget (e.g., an unbudgeted client component, an unoptimized image), don't make it silently; flag it.
-   Motion is restricted — CSS for reveal/hover, Framer Motion only for shared-layout transitions, and it must not end up in the / or /work bundle (R27.5). Verify this with bundle analysis before reporting a milestone done, not after.
-   Photography is contained — no photo above the fold anywhere except /photography itself, no photo on /, /work, or /work/[slug] except the About portrait (§12.1). This is a correctness requirement, not a style note — treat a violation of it as a bug.
+   Motion is restricted — CSS for reveal/hover, Framer Motion only for shared-layout transitions, and it must not end up in the / bundle (R27.5). Verify this with bundle analysis before reporting a milestone done, not after.
+   Photography is contained — no photo above the fold on /, and no photo on /, /work, or /work/[slug] except the one portrait the hero carries; the only other photographs on / are the three inert stills inside the About subsection (§12.1, amended v3.4 — there is no longer a /photography route). This is a correctness requirement, not a style note — treat a violation of it as a bug.
    No contact form. mailto: only (R8.11).
 3. Execution order
-   Follow SRS §33 milestones (M0–M9) exactly. Summary of what "done" means at each gate — full detail is in the SRS, do not abbreviate the actual work based on this summary:
+   Follow SRS §33 milestones in order — the list runs M0–M12 now, and the milestones above M9 are the amendments' own (v3.0 through v3.4), each placed after its predecessors because it revises them rather than following them. Summary of what "done" means at each gate — full detail is in the SRS, do not abbreviate the actual work based on this summary:
 
 Milestone You build You stop when
 M0 Scaffold, tokens, config, deploy pipeline Blank styled page live on a Vercel URL
@@ -35,12 +35,18 @@ M6 Photography pipeline + gallery + lightbox 15–25 images; keyboard/focus-trap
 M7 About page + CV CV downloads with correct filename; availability string matches in both places
 M8 Motion pass, SEO, OG images, 404, full a11y + performance audit SRS §37 launch checklist fully green
 M9 Domain + launch Live on custom domain, links updated
+
+This table is the summary M0–M9 shipped with, and the SRS has moved under it since. Read the SRS's own §33 for the current milestone list, which now also carries M10–M12 — one per amendment, each revising its predecessors rather than following them. Four rows here are stale in ways that would mislead an agent that trusted them over the SRS:
+
+- M3 and M4 predate v3.0. There is no `/work` route and no separate `ShortAbout`; the archive and the about body are sections of `/`, and `/work/[slug]` is a page *and* a modal. This was already true before this brief was last revised.
+- M6 predates v3.4. There is no gallery route and no lightbox: photography is a three-image subsection inside About, and the exit criterion is now "zero photographs above the fold on /, and at most three in the subsection" rather than a count of 15–25 images.
+- M7 predates v3.4 for the same reason — the availability string no longer exists, so only the CV half of its exit criterion survives.
 Important on M1: do not build content.ts/schema.ts speculatively before the two case studies exist. Write the MDX first, even with placeholder prose, so the schema is derived from real shape rather than guessed.
 
 4. Coding standards
    TypeScript strict: true. No any in src/. If you're tempted to reach for any, that's a signal the content/type model needs a fix, not a workaround.
    Server components by default. A component only becomes a client component if it needs state, effects, or a browser API — and if you make one, name it in your milestone report against the client-component budget in SRS §25/R25.1.
-   No component reads personal strings (name, email, copy) directly — everything identity-related comes from site.config.ts (R8.12, R23.1).
+   No component reads personal strings (name, email, copy) directly — everything identity-related comes from site.config.ts (R23.1, §8.4).
    Commit in small, reviewable units aligned to the milestone's sub-parts, not one giant commit per milestone. Use conventional commit messages (feat:, fix:, content:, chore:).
    Every PR/commit that touches content/ must pass pnpm validate before you consider it done.
    Don't add a dependency that isn't already named in SRS §22 without flagging it first and explaining what it replaces or adds.
@@ -50,7 +56,7 @@ Important on M1: do not build content.ts/schema.ts speculatively before the two 
 Case study bodies: write structurally correct placeholder content following the correct framework for the type (SRS §18), clearly marked, e.g. an HTML comment <!-- PLACEHOLDER: replace with real project detail --> at the top of the body. The frontmatter fields (role, contribution, outcome) should still be filled with plausible placeholder values so the schema and layout can be fully exercised.
 Images: generate or source neutral placeholder images at the exact required dimensions (cover: 1600×1000, photography: 2000px long edge) so layout, next/image sizing, and the optimization pipeline can be verified end to end. Mark them obviously (a filename prefix like placeholder- is enough) so they're impossible to accidentally ship.
 Hero/About copy: use the reference copy given in the SRS almost verbatim, clearly marked as draft, rather than inventing new copy — the SRS reference copy already meets the density requirement (R9.1, prohibited-phrases list).
-site.config.ts values (email, socials, availability, CV): use obvious placeholders (hello@example.com, [NAME]) and list every one that needs a real value in your milestone report. Do not invent a fake email domain that looks real.
+site.config.ts values (email, socials, CV): use obvious placeholders (hello@example.com, [NAME]) and list every one that needs a real value in your milestone report. Do not invent a fake email domain that looks real. (v3.4: `availability` is no longer one of them — the field was removed from the site, and the SRS retires R8.12 and R38.1 with it.)
 Never let a missing real asset block a milestone. Flag it, placeholder it, move on.
 
 6. Validation before reporting a milestone done
@@ -61,7 +67,7 @@ pnpm validate (content schema) — clean, and confirm it actually fails on a del
 pnpm build — succeeds, static export confirmed for all routes.
 Bundle check on any route you touched — no unexpected client components, no Framer Motion outside where R27.5 permits it.
 Manual check at 375px width for anything homepage/hero/nav related — this is where most of the hard requirements live (R9.1, R28.1, R28.2).
-Keyboard-only pass on anything interactive you built (filters, lightbox).
+Keyboard-only pass on anything interactive you built (filters, the case-study modal).
 Only then write your milestone report. 7. Milestone report format
 At the end of each milestone, report in this shape:
 
