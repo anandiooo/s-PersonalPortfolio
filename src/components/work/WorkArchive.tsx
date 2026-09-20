@@ -1,20 +1,11 @@
 "use client";
 
-import {
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-} from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import { WorkCard } from "@/components/work/WorkCard";
 import {
   ARCHIVE_COUNT_ATTR,
-  ARCHIVE_FILTERED_ATTR,
   ARCHIVE_ITEM_ATTR,
-  ARCHIVE_PREVIEW_ATTR,
-  ARCHIVE_SECTION_ATTR,
   PREFILTER_STYLE_ID,
 } from "@/components/work/ArchivePrefilter";
 import type { ArchiveItem } from "@/lib/content";
@@ -24,9 +15,9 @@ import type { ArchiveItem } from "@/lib/content";
  *
  * Why this is a client component, and why it does not use `useSearchParams`:
  *
- *   R7.1  requires `/` to be statically generated. Reading `searchParams` in
- *         the page — or calling `useSearchParams()` — opts the route out of
- *         static rendering.
+ *   R7.1  requires the routes that render it to be statically generated.
+ *         Reading `searchParams` in a page — or calling `useSearchParams()` —
+ *         opts the route out of static rendering.
  *   R10.3 requires client-side filtering with no route change and no refetch.
  *         So the URL is updated with `history.replaceState`, never `router.push`.
  *   R10.4 requires a deep link to render correctly on first paint.
@@ -38,13 +29,12 @@ import type { ArchiveItem } from "@/lib/content";
  * after hydration — long after the browser has painted the unfiltered list. See
  * the note in `ArchivePrefilter.tsx`.
  *
- * v3.5 — this list sat behind the disclosure and was not rendered at all while
- * it was closed. v3.6 put it on the page as the section's second half. v3.7
- * made it the *only* list whenever the control is open or a filter is set, which
- * is one condition rather than two: the six it shares with the preview are still
- * in here, marked, so a filter can reach every entry, and the CSS that decides
- * between the two views keys off an attribute on the section — this component is
- * what keeps that attribute true once React is running.
+ * v3.5–v3.7 this list lived inside `/`'s work section, behind a `<details>` and
+ * then beside a preview, and it carried the machinery for deciding which of the
+ * two views was on screen. v3.8 moved it to a route of its own (`/work`), where
+ * it is the only list and there is nothing to choose between: the `data-filtered`
+ * marker, the `previewSlugs` prop, the `toggle` listener that reset the filter on
+ * collapse and the `data-archive-preview` attribute are all gone.
  *
  * This component takes over on mount: it reads the same query string into state
  * and removes the prefilter's stylesheet, so from then on React is the only
@@ -54,14 +44,14 @@ import type { ArchiveItem } from "@/lib/content";
 type Filter = { type: string | null; year: string | null };
 
 /**
- * `next/image` sizes for a tile in this list's grid — 3-up from lg. The section
- * owns the grid, so the section owns this; a tile cannot infer its own cell.
+ * `next/image` sizes for a tile in this list's grid.
  *
- * v3.4 — the third column is the main lever on card size. See `dense` in
- * `WorkCard` for what else moved.
+ * v3.8 — 4-up from lg, in the archive modal's wider frame rather than the
+ * section's three columns. This is why `sizes` is owned by the list rather than
+ * by the card: the same tile lands in a 3-up section grid on `/` and a 4-up modal
+ * grid here, and `next/image` cannot infer its own cell.
  */
-const CARD_SIZES =
-  "(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw";
+const CARD_SIZES = "(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw";
 
 const NO_FILTER: Filter = { type: null, year: null };
 
@@ -168,18 +158,10 @@ function Select({
 
 export function WorkArchive({
   entries,
-  previewSlugs = [],
   types,
   years,
 }: {
   entries: ArchiveItem[];
-  /**
-   * v3.6 — the slugs the preview above draws. They are marked in this list so
-   * `globals.css` can hide them while the preview is the visible list; see the
-   * note there for why they are in the list at all. Empty in the small-archive
-   * branch, where `WorkSection` renders this list and no preview.
-   */
-  previewSlugs?: string[];
   /** R10.2 — only types that actually occur, so no chip ever returns nothing. */
   types: ArchiveItem["type"][];
   years: number[];
@@ -218,42 +200,6 @@ export function WorkArchive({
 
   const isFiltered = filter.type !== null || filter.year !== null;
 
-  /**
-   * v3.6 — the section, not this list, is what the CSS switches on. Set here so
-   * React owns it from hydration onwards; the prefilter owns it before that.
-   *
-   * v3.7 reads it together with the disclosure's own open state, which is why
-   * this is still worth writing: `data-filtered` covers the filtered half of
-   * "the archive is the visible list" and `details[open]` covers the other, and
-   * only one of the two is something CSS cannot see for itself.
-   */
-  useIsomorphicLayoutEffect(() => {
-    rootRef.current
-      ?.closest(`[${ARCHIVE_SECTION_ATTR}]`)
-      ?.toggleAttribute(ARCHIVE_FILTERED_ATTR, isFiltered);
-  }, [isFiltered]);
-
-  /**
-   * v3.6 — collapsing ends the filtered view. A filter hides the preview and
-   * leaves the archive as the only list, so closing the disclosure on top of one
-   * would hide the list and the controls that undo it in the same gesture: the
-   * section would be a heading and a row saying "View all work". §12 is that
-   * collapsing returns the section to its initial state, so it does.
-   *
-   * `toggle` fires for opening too, and the open case is left alone.
-   */
-  useEffect(() => {
-    const disclosure = rootRef.current?.closest("details");
-    if (!disclosure) return;
-    const onToggle = () => {
-      if (!disclosure.open && isFiltered) apply(NO_FILTER);
-    };
-    disclosure.addEventListener("toggle", onToggle);
-    return () => disclosure.removeEventListener("toggle", onToggle);
-  }, [apply, isFiltered]);
-
-  const previewed = new Set(previewSlugs);
-
   return (
     <>
       {/*
@@ -279,7 +225,7 @@ export function WorkArchive({
 
         {/*
           Two controls, not one. R10.4's deep link carries a type and a year at
-          once (`/?year=2025&type=ai#archive`), and a single `<select>` with
+          once (`/work?year=2025&type=ai`), and a single `<select>` with
           both sets as option groups could only ever hold one of them — it would
           render a correctly filtered list whose control misreported the state.
         */}
@@ -332,11 +278,17 @@ export function WorkArchive({
         // card's business, not this list's.
         //
         // v3.4 — 3-up from lg, and the tile itself is the denser one (`dense`).
-        // Six entries now fit in two rows where they took three, which is §10's
-        // archive doing its job: the reader scans an index rather than paging
-        // through it. The gap is unchanged even though the columns are narrower
-        // — the tiles shrank, the breathing room between them did not.
-        <ul className="mt-s-8 grid gap-s-6 sm:grid-cols-2 lg:grid-cols-3">
+        //
+        // v3.8 — 4-up from lg, because the archive now renders in a frame wider
+        // than the page column (the modal's 1200px card). Fifteen entries are
+        // four rows rather than five, and the tiles are smaller than they were:
+        // this is an index the reader scans, so more entries per row is the
+        // point. `CARD_SIZES` above moved with the columns.
+        //
+        // `headingLevel={2}` on the cards: this list is only ever the archive,
+        // whose route has an `h1` of its own, where the preview's tiles sit under
+        // a section `h2` and stay `h3` (R29.2). See `WorkCard`.
+        <ul className="mt-s-8 grid gap-s-6 sm:grid-cols-2 lg:grid-cols-4">
           {visible.map((entry) => (
             // The data attributes are what the R10.4 prefilter selects on. They
             // stay after hydration: they cost nothing and keep the markup and
@@ -346,15 +298,8 @@ export function WorkArchive({
               {...{ [ARCHIVE_ITEM_ATTR]: "" }}
               data-type={entry.type}
               data-year={entry.year}
-              // v3.6 — drawn by the preview above, so hidden here while that
-              // preview is the visible list. See `globals.css`.
-              {...{
-                [ARCHIVE_PREVIEW_ATTR]: previewed.has(entry.slug)
-                  ? ""
-                  : undefined,
-              }}
             >
-              <WorkCard entry={entry} sizes={CARD_SIZES} dense />
+              <WorkCard entry={entry} sizes={CARD_SIZES} dense headingLevel={2} />
             </li>
           ))}
         </ul>

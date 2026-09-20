@@ -23,6 +23,11 @@ import { site } from "@site";
  * v3.4 — `/photography` goes the same way as the other two. It 301s to `/#about`
  * now that photography is a paragraph inside About, so the last entry here is
  * gone and the sitemap is `/` plus the case studies.
+ *
+ * v3.8 — `/work` comes back, and at 0.9 rather than `/`'s 1. It is a real
+ * destination again, and the second thing §3's audience is here for: a recruiter
+ * who does not want the pitch wants the index. `/about` and `/photography` stay
+ * absent — they are still redirects.
  */
 
 /**
@@ -42,6 +47,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
       url: `${site.url}/`,
       changeFrequency: "monthly",
       priority: 1,
+    },
+    {
+      url: `${site.url}/work`,
+      changeFrequency: "monthly",
+      priority: 0.9,
     },
     ...entries.map((entry) => ({
       url: `${site.url}/work/${entry.slug}`,

@@ -1,120 +1,65 @@
+import Link from "next/link";
+
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import { ArchivePrefilter } from "@/components/work/ArchivePrefilter";
-import { WorkArchive } from "@/components/work/WorkArchive";
 import { WorkCard } from "@/components/work/WorkCard";
-import {
-  getAllTypes,
-  getAllWork,
-  getAllYears,
-  getPreviewWork,
-  toArchiveItem,
-} from "@/lib/content";
+import { getAllWork, getPreviewWork, toArchiveItem } from "@/lib/content";
 
 /**
  * `next/image` sizes for a tile in this section's grid — 3-up at lg, 2-up from
  * sm, one column below that. Owned here because the grid is owned here; see the
  * note in `WorkCard`.
- *
- * Both grids in this section are the same shape, so they share the value. They
- * differ in density, not in columns: the preview is a pitch and takes the large
- * tile, the archive is an index and takes the `dense` one (§10).
  */
 const CARD_SIZES = "(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw";
 
 /**
- * Work — SRS §9.3 and §10, merged (amended v3.5, v3.6, v3.7). R9.5–R9.8, R10.1–R10.8.
+ * Work — SRS §9.3, R9.5–R9.8 and R9.12–R9.13.
  *
- * This was two numbered sections: `01 LATEST WORK` (three pinned entries) and
- * `02 ALL OF MY WORK` (the same archive, all fifteen). A reader met the work,
- * then met it again, and the second heading's only job was to say "and here is
- * the rest of it" — one body of work presented as two lists.
+ * Three recent projects and one way to see the rest. That is the whole section,
+ * and it is the point of v3.8: `/` is a pitch, not an index.
  *
- * There is one section now, holding one collection, and nothing is drawn twice:
+ *   v3.5  merged the two work sections into one
+ *   v3.6  appended the remaining nine beneath the unmoved six
+ *   v3.7  collapsed the six so the control row reached the top
+ *   v3.8  deleted the disclosure and moved the archive to `/work`
  *
- *   closed   01 Work · six tiles · the control row under them
- *   open     01 Work · the control row · count, type and year selects ·
- *                     all fifteen tiles
- *   filtered 01 Work · the same, narrowed across all fifteen
+ * Three passes refined an arrangement that the fourth replaced. The section had
+ * been asking "preview or archive, and where does the control sit?" — a question
+ * that only existed because both lists lived on `/`. Take the archive off `/`
+ * and there is nothing to switch between, nothing to collapse, and no motion to
+ * justify.
  *
- * **The control row leads the grid** (v3.7). It is the section's first element
- * once the archive is the visible list, which is what a reader pressing "View
- * all work" is asking for: the controls for the list they just opened, above the
- * list, rather than stranded under a preview. Open and filtered are the same
- * arrangement, so they are the same condition — see `globals.css`, which is
- * where both the layout and the transition live. No client component was needed
- * for it: the preview is a block that can collapse and `:has()` reads the
- * disclosure's own state, so the cost is one wrapper `<div>` and no script.
+ * **The three are the three newest** (R9.5, amended v3.8). `getPreviewWork` is
+ * the archive's own head rather than a second selection — so the tiles here are
+ * literally the first row of `/work`, by construction rather than by two sorts
+ * agreeing (§24.1).
  *
- * v3.6 briefly did the opposite, appending the remaining nine beneath the
- * unmoved six. It was the smaller change and it kept the reader's place, and it
- * lost to the simpler reading of what the control says it does.
+ * **"View all work" is a real link, not a control.** It is a `<Link href="/work">`
+ * rather than a `<details>` summary, so the archive it opens has a URL, a place
+ * in the back stack, and a route that renders without JavaScript (R9.12, R29.8 —
+ * both now satisfied by the route existing, rather than by a disclosure that
+ * worked without a script). On `/` a click is intercepted into a modal
+ * (`@modal/(.)work`); anywhere else, or with no JavaScript, it is an ordinary
+ * navigation to a full page.
  *
- * **The archive still lists all fifteen.** Filtering has to be able to reach
- * every entry — `WorkArchive` narrows the same collection the preview was drawn
- * from, and an `ai` filter that showed only the ai entries which happened to
- * miss the top six would be the filter lying about what it covers. So the six
- * are in the list too, marked `data-archive-preview`, and `globals.css` hides
- * them only while the preview is the list: two views, never the same project
- * twice.
+ * The row keeps the shape the v3.4 "View all work" row had — a hairline above it
+ * and the count on the right — because it is the same invitation in the same
+ * place, and the only thing that changed is where it goes.
  *
- * **The disclosure is a native `<details>`.** It brings the toggle, the
- * expanded state it announces, keyboard operation and its own focus handling
- * with it, so this costs no client component (R25.1 stays at two of three) and
- * R29.8 holds — with JavaScript off the summary still opens and all fifteen
- * entries are reachable. v3.1 removed `Reveal` from this page precisely because
- * R27.6 forbids an entrance animation on something that can sit above the fold,
- * so there is no such animation here either: the only motion runs on a press —
- * the label swap, the chevron, and the collapse in `globals.css` that carries
- * the row to the top — and `prefers-reduced-motion` already collapses the rest
- * globally (§27.4).
+ * `id="work"` is unchanged and is still R8.5's nav target, and it is what `/work`'s
+ * own "← Work" lead lands on.
  *
- * **`id="archive"` stays.** R8.5's nav targets `#work`; `#archive` is what the
- * Trajectory strip, the 404 and the case study's back link point at, and it is
- * the id `ArchivePrefilter` opens the disclosure by. It sits on the `<details>`,
- * so `/#archive` lands on the control that opens it rather than on a heading
- * above it.
- *
- * `id="work"` is unchanged and still the nav's second target — "Work" means this
- * section, and it is also the landing point of the retired `/work` route's 301.
- *
- * Server component. The MDX metadata is read at build time (§24.1) and only
- * `WorkArchive` hydrates, as it did before.
+ * Server component; nothing here hydrates. `WorkArchive` no longer renders on
+ * this route at all, which is what drops `/` from two client components to one
+ * (R25.1, §25).
  */
 export function WorkSection({ index }: { index?: string }) {
-  const entries = getAllWork().map(toArchiveItem);
   const preview = getPreviewWork().map(toArchiveItem);
-  const types = getAllTypes();
-  const years = getAllYears();
-
-  // Fewer entries than the preview holds means the preview *is* the archive.
-  // Rendering both would put the same tiles on the page twice and offer a
-  // disclosure that reveals nothing, so this state renders the archive alone.
-  // It is unreachable on the current content and exists so that trimming the
-  // archive does not produce a duplicate list or a summary that does nothing.
-  const hasMore = entries.length > preview.length;
-
-  const archive = (
-    <>
-      {/* R10.4 — must precede the list it hides. See `ArchivePrefilter`, which
-          also opens this section's disclosure on a filtered deep link and marks
-          the section as filtered so the preview steps out of the way with it. */}
-      <ArchivePrefilter />
-      <WorkArchive
-        entries={entries}
-        // The six this section already draws above. Only meaningful when there
-        // is a preview to duplicate; the branch below passes none.
-        previewSlugs={hasMore ? preview.map((entry) => entry.slug) : []}
-        types={types}
-        years={years}
-      />
-    </>
-  );
+  const total = getAllWork().length;
 
   return (
     <section
       id="work"
       aria-labelledby="work-heading"
-      data-work
       className="flex flex-col gap-s-12"
     >
       <SectionHeading id="work-heading" index={index}>
@@ -122,98 +67,52 @@ export function WorkSection({ index }: { index?: string }) {
       </SectionHeading>
 
       <div className="flex flex-col gap-s-6">
-        {hasMore ? (
-          <>
+        <ul className="grid gap-s-6 sm:grid-cols-2 lg:grid-cols-3">
+          {preview.map((entry) => (
+            <li key={entry.slug}>
+              <WorkCard entry={entry} sizes={CARD_SIZES} />
+            </li>
+          ))}
+        </ul>
+
+        {/*
+          A row rather than a lone link so the count has somewhere to sit — the
+          same reason the v3.4 row carried one. `justify-between` with `flex-wrap`
+          drops the count under the link once the row runs out of width, which is
+          what the previous summary row did.
+
+          `min-h-11` clears R28.7's 44px target on the link itself; the padding is
+          what makes the row feel like a row.
+        */}
+        <Link
+          href="/work"
+          className="border-border hover:border-accent flex flex-wrap items-baseline justify-between gap-s-2 border-t py-s-6 no-underline transition-colors duration-200 ease-out"
+        >
+          <span className="text-step-2 text-text flex items-baseline gap-s-2 font-semibold">
+            View all work
             {/*
-              The preview's block, and the thing that collapses when the archive
-              becomes the list. It is a one-row grid so it can collapse by its
-              track rather than by its height; `globals.css` owns both the
-              arrangement and the transition, and explains why the track.
-
-              Not a wrapper for its own sake: the `<ul>` inside is the grid that
-              lays the tiles out, and it is the tile grid's own columns that must
-              not change. One row of `1fr` around it is the smallest thing that
-              can shrink to nothing.
+              Decorative, and no longer a state indicator: it points the way now
+              rather than reporting whether something is open, so it points right
+              and does not rotate. No hover motion either — the row's hairline
+              already carries the affordance, and v3.7's motion existed to explain
+              a collapse that no longer happens.
             */}
-            <div data-work-preview>
-              <ul className="grid gap-s-6 sm:grid-cols-2 lg:grid-cols-3">
-                {preview.map((entry) => (
-                  <li key={entry.slug}>
-                    <WorkCard entry={entry} sizes={CARD_SIZES} />
-                  </li>
-                ))}
-              </ul>
-            </div>
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 20 20"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              className="h-4 w-4 self-center"
+            >
+              <path d="M7 5l5 5-5 5" />
+            </svg>
+          </span>
 
-            {/*
-              The disclosure. `<summary>` is the control, so it carries no
-              `role` and no `aria-expanded` — the element has both already, and
-              a second one would announce the state twice.
-
-              `list-none` plus the `::-webkit-details-marker` rule remove the
-              platform triangle; the chevron replaces it. `group/archive` is
-              what lets the two labels and the chevron follow the open state
-              without any JavaScript.
-
-              A hairline `border-t` separates the exit from the last preview
-              tile, as it did on the v3.4 row this replaces. It is the same row,
-              same weight, same place — only the two labels swap now. Once the
-              archive is the visible list the row has come up to sit under the
-              section heading and that rule would be separating two hairlines, so
-              it goes transparent while keeping its 1px of layout (R15.2). The
-              condition is the same one `globals.css` uses for the layout, and it
-              has to be: on the frame the disclosure opens, the row is on its way
-              to the top, and a border that faded in on a different clock would
-              be visible crossing the section.
-            */}
-            <details id="archive" className="group/archive">
-              <summary
-                className={[
-                  "border-border hover:border-accent flex cursor-pointer flex-wrap",
-                  "items-baseline justify-between gap-s-2 border-t py-s-6",
-                  // R28.7's floor is 44px; the padding alone clears it.
-                  "group-open/archive:border-transparent",
-                  "list-none transition-colors duration-200 ease-out",
-                  "[&::-webkit-details-marker]:hidden",
-                ].join(" ")}
-              >
-                <span className="text-step-2 flex items-baseline gap-s-2 font-semibold">
-                  <span className="group-open/archive:hidden">
-                    View all work
-                  </span>
-                  <span className="hidden group-open/archive:inline">
-                    Show fewer
-                  </span>
-                  {/* Decorative: the label beside it already says which way the
-                      content goes, and the `<details>` announces the state. */}
-                  <svg
-                    aria-hidden="true"
-                    viewBox="0 0 20 20"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.5"
-                    className="h-4 w-4 self-center transition-transform duration-200 ease-out group-open/archive:rotate-180"
-                  >
-                    <path d="M6 8l4 4 4-4" />
-                  </svg>
-                </span>
-
-                <span className="text-text-muted text-step-n1">
-                  All {entries.length} projects, newest first
-                </span>
-              </summary>
-
-              {/*
-                `pt-s-8` and no gap: the archive's own children carry their
-                spacing (`WorkArchive` puts `mt-s-8` under the count row), so a
-                flex column with a gap here would double it.
-              */}
-              <div className="pt-s-8">{archive}</div>
-            </details>
-          </>
-        ) : (
-          <div id="archive">{archive}</div>
-        )}
+          <span className="text-text-muted text-step-n1">
+            All {total} projects, newest first
+          </span>
+        </Link>
       </div>
     </section>
   );

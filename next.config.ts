@@ -46,13 +46,18 @@ const nextConfig: NextConfig = {
     // entry here in the same commit, e.g.
     //   { source: "/work/old-slug", destination: "/work/new-slug", permanent: true },
     //
-    // v3.0 — the two routes the one-page restructure retired. `/work` and
-    // `/about` are now sections of `/`, and an old inbound link has to land on
-    // the section it used to render rather than the top of the page.
+    // v3.0 — the two routes the one-page restructure retired. `/about` is now a
+    // section of `/`, and an old inbound link has to land on the section it used
+    // to render rather than the top of the page.
     //
     // v3.4 — `/photography` is the third. It lands on `/#about` rather than the
     // top of the page for the same reason: the photographs are still there, as
     // a paragraph inside About, and this is where they moved to.
+    //
+    // v3.8 — `/work` is un-retired and its entry is gone again. The archive left
+    // `/` for a route of its own (R10.1), so the redirect that used to point at
+    // `/#work` would now shadow the very page it was forwarding to. Nothing else
+    // moves: the case-study routes were never redirected and are still real.
     //
     // The sources are exact strings, not `:path*` or `(.*)`, and that is
     // load-bearing: `public/work/<slug>/cover.webp` and
@@ -66,15 +71,13 @@ const nextConfig: NextConfig = {
     // because a cached pause would outlive being switched off.
     //
     // Note the ordering: config `redirects` run BEFORE the proxy. That is fine
-    // while the site is live, and while it is paused these two land on `/#work`
-    // and `/#about`, which the proxy then forwards to /maintenance like any
-    // other page route.
+    // while the site is live, and while it is paused these two land on `/#about`,
+    // which the proxy then forwards to /maintenance like any other page route.
     const slugRedirects: {
       source: string;
       destination: string;
       permanent: boolean;
     }[] = [
-      { source: "/work", destination: "/#work", permanent: true },
       { source: "/about", destination: "/#about", permanent: true },
       { source: "/photography", destination: "/#about", permanent: true },
     ];

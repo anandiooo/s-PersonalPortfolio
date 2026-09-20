@@ -75,14 +75,32 @@ export function WorkCard({
    * on the evidence links. Only their frame is smaller.
    */
   dense = false,
+  /**
+   * v3.8 — the card's title is a heading, and which heading depends on where the
+   * card lands. R29.2 forbids skipping a level, and the two callers sit at
+   * different depths:
+   *
+   *   `/`         section heading `h2` ("01 Work") → card `h3`. The default.
+   *   `/work` and the archive modal → the page's `h1` is "All work" (or, in the
+   *               modal, `/`'s hero `h1` behind it), so the cards are `h2`.
+   *
+   * Before v3.8 the archive was inside `/`'s work section and shared the preview's
+   * level, so this was hard-coded. It is a prop now because the two lists have
+   * genuinely different parents — threading it through `WorkArchive` is one prop
+   * and no client cost, where the alternative was a duplicate card component.
+   */
+  headingLevel = 3,
 }: {
   entry: ArchiveItem;
   sizes: string;
   dense?: boolean;
+  headingLevel?: 2 | 3;
 }) {
   const links = Object.entries(entry.links).filter(
     ([, href]) => typeof href === "string" && href.length > 0,
   ) as [string, string][];
+
+  const Heading = headingLevel === 2 ? "h2" : "h3";
 
   return (
     <article
@@ -122,14 +140,14 @@ export function WorkCard({
           R28.7 — `min-h-11` keeps this link, which measure.mjs checks, at 44px
           on its own box regardless of where the overlay reaches.
         */}
-        <h3 className="text-step-1 font-semibold">
+        <Heading className="text-step-1 font-semibold">
           <Link
             href={`/work/${entry.slug}`}
             className="text-text hover:text-accent inline-flex min-h-11 items-center no-underline transition-colors duration-200 ease-out after:absolute after:inset-0 after:content-['']"
           >
             {entry.title}
           </Link>
-        </h3>
+        </Heading>
 
         <p
           className={[

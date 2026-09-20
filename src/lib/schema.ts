@@ -86,8 +86,12 @@ export const workSchema = z
 
     retrospective: z.string().optional(),
 
-    /** R9.5 — 1..3 means "featured on the homepage"; null means archive only. */
-    priority: z.number().int().min(1).max(3).nullable().optional(),
+    // v3.8 — `priority` retired with R9.5's amendment. The preview is the three
+    // newest, so there is no pin left to set. Removing the field rather than
+    // leaving it ignored is deliberate: `.strict()` would have kept validating a
+    // value nothing reads, which is a trap for whoever writes the next entry.
+    // (`photoSchema` below still has a `priority` — that one is `next/image`'s
+    // eager-load flag and is a different field that happens to share the name.)
 
     cover: z.string().min(1),
     // R11.6 — a cover without alt text is a build failure, not a warning.

@@ -59,25 +59,16 @@ const warnings: string[] = [];
 try {
   const entries = getAllWork();
 
-  // §9.3 / R9.5 (amended v3.5) — the homepage preview is no longer "the three
-  // entries with a priority". It is six entries: the pinned ones first, then the
-  // rest derived from status and dates (`getPreviewWork`). So there is no longer
-  // a count to satisfy — the preview fills itself from the archive — and nothing
-  // here can fail on it. What is still worth saying is when the archive is too
-  // small to fill the preview at all, because that is the state where the
-  // section renders the archive alone (see `WorkSection`'s `hasMore` branch).
+  // §9.3 / R9.5 (amended v3.8) — the preview is the three newest entries, which
+  // is the archive's own head rather than a separate selection. There is no
+  // longer a field to get wrong, so nothing here can fail on the preview's
+  // composition; what is still worth saying is when the archive is too small to
+  // fill it, because that is the only state where the section shows fewer than
+  // three tiles.
   const preview = getPreviewWork();
   if (preview.length < PREVIEW_SIZE) {
     warnings.push(
       `only ${entries.length} entr${entries.length === 1 ? "y" : "ies"} so far; §9.3's preview shows ${PREVIEW_SIZE}`,
-    );
-  }
-  const unpinned = entries.filter(
-    (entry) => entry.priority === null || entry.priority === undefined,
-  );
-  if (unpinned.length > 0) {
-    warnings.push(
-      `${unpinned.length} of ${entries.length} entries set no priority — they reach the preview by date, not by choice; \`priority: 1\` pins one to the top`,
     );
   }
 
@@ -189,19 +180,15 @@ try {
   );
   const previewSlugs = new Set(preview.map((entry) => entry.slug));
   for (const entry of entries) {
-    const slot = entry.priority
-      ? `priority ${entry.priority}`
-      : previewSlugs.has(entry.slug)
-        ? "preview"
-        : "archive only";
+    const slot = previewSlugs.has(entry.slug) ? "preview" : "archive only";
     console.log(
       `  ${entry.slug.padEnd(12)} ${entry.type.padEnd(10)} ${entry.startDate}  ${slot}`,
     );
   }
-  // The preview's order is the selection algorithm's output, not a re-listing of
-  // it — this is the line to read when a project lands somewhere unexpected, and
-  // the only place the result of §9.3's five sort steps is visible without
-  // building the site.
+  // The preview's order is the archive's own, head first — this is the line to
+  // read when a project lands somewhere unexpected. Since v3.8 it can only
+  // disagree with the archive if the sort itself is wrong, which is the point:
+  // the two used to be separate selections that had to be kept in step.
   console.log(`  preview: ${preview.map((entry) => entry.slug).join(" → ")}`);
   console.log(`  years: ${getAllYears().join(", ") || "—"}`);
   console.log(`  types: ${getAllTypes().join(", ") || "—"}`);

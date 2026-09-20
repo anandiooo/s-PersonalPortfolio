@@ -17,13 +17,13 @@
  *
  * Usage: node scripts/measure.mjs <width> <height> <name ...>
  *        node scripts/measure.mjs 375 667 home work-chiro
- *        node scripts/measure.mjs 1440 900 home#archive
+ *        node scripts/measure.mjs 1440 900 work
  * Input:  .shots/<name>.html  from `node scripts/shoot.mjs`
  * Output: report on stdout, plus .shots/<name>-<width>.png
  *
- * A name may carry a fragment (`home#archive`): the page is measured at the top
- * and then scrolled to that id for the screenshot, so a section far below the
- * fold can be looked at without shooting a viewport thousands of pixels tall.
+ * A name may carry a fragment (`home#work`): the page is measured at the top and
+ * then scrolled to that id for the screenshot, so a section far below the fold
+ * can be looked at without shooting a viewport thousands of pixels tall.
  *
  * v3.0 — the R9.1 hero check still applies to `home`, but `home` is now the
  * whole site: the fold measurement is unchanged, and the sections below it are
@@ -32,6 +32,11 @@
  *
  * v3.4 — `photography` is not a shot either, for the same reason. Its section is
  * inside `home` now, so it is covered by the `home` overflow scan.
+ *
+ * v3.8 — `work` is a shot again, and this time it is a route rather than a
+ * section id: the archive left `/`. v3.7's motion probe is gone with the
+ * collapse it measured — this harness now samples nothing, which is the correct
+ * amount to sample for a page with no motion of its own.
  */
 import { spawn } from "node:child_process";
 import fs from "node:fs";
@@ -269,15 +274,15 @@ try {
 
   for (const raw of names) {
     /**
-     * v3.4 — a name may carry a fragment (`home#archive`), which scrolls the
+     * v3.4 — a name may carry a fragment (`home#work`), which scrolls the
      * document before the screenshot. The measurements still run with the
      * document at the top: R9.1's fold check reads `getBoundingClientRect`, so a
      * scrolled page would report the hero at a negative offset and fail for a
      * reason that has nothing to do with the layout. Scroll last, for the eye.
      *
-     * This exists because the one-page restructure put the archive and the about
-     * section thousands of pixels below the fold, where a viewport capture of
-     * the top of `/` can never see them.
+     * This exists because the one-page restructure put the about section
+     * thousands of pixels below the fold, where a viewport capture of the top of
+     * `/` can never see it.
      */
     const hashAt = raw.indexOf("#");
     const name = hashAt === -1 ? raw : raw.slice(0, hashAt);
@@ -318,106 +323,14 @@ try {
     });
     const m = result.value;
 
-    /**
-     * v3.7 — the anchor is also the one place this section's *motion* is
-     * observable, and motion is the one thing a capture cannot document: the last
-     * frame of an instant switch and the last frame of a 240ms transition are the
-     * same picture. So the disclosure is opened by a probe that samples the
-     * preview's height on the way down. A sample strictly between the start
-     * height and zero is what "it interpolated" means, and it is exactly what
-     * fails when a browser keeps the start value for the whole duration and then
-     * snaps — which is what `height: auto → 0` did here, and why the collapse is
-     * a grid track. It is also what a `display: none` that loses the cascade to
-     * Tailwind's `.grid` looks like from the outside: nothing moves at all. The
-     * sample past the end says it finished.
-     *
-     * The same probe runs again under `prefers-reduced-motion: reduce`, where
-     * 50ms must already be the end state (R27.4). Both return null on a
-     * non-`<details>` anchor, so every other fragment behaves as it did.
-     */
-    const collapseProbe = () => `(async () => {
-      const el = document.getElementById(${JSON.stringify(anchor)});
-      if (!el || el.tagName !== "DETAILS") return null;
-      const preview = el.parentElement?.querySelector("[data-work-preview]");
-      if (!preview) return null;
-      const h = () => preview.getBoundingClientRect().height;
-      const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-      el.open = false;
-      await wait(400);
-      const before = h();
-      el.open = true;
-      const samples = [];
-      // 12 samples across the 240ms the collapse is specified to take, then one
-      // past the end of it.
-      for (let i = 0; i < 12; i += 1) {
-        await wait(20);
-        samples.push(h());
-      }
-      await wait(160);
-      return {
-        before: Math.round(before),
-        samples: samples.map((n) => Math.round(n)),
-        end: Math.round(h()),
-      };
-    })()`;
-
-    const run = async (expression) =>
-      (
-        await page.send("Runtime.evaluate", {
-          expression,
-          returnByValue: true,
-          awaitPromise: true,
-        })
-      ).result.value;
-
-    const motion = anchor ? await run(collapseProbe()) : null;
-
-    if (motion) {
-      // R27.4 is a requirement, and the only way to know a media query does
-      // anything at all is to make it match.
-      await page.send("Emulation.setEmulatedMedia", {
-        features: [{ name: "prefers-reduced-motion", value: "reduce" }],
-      });
-      const reduced = await run(collapseProbe());
-      await page.send("Emulation.setEmulatedMedia", { features: [] });
-
-      const interpolated =
-        motion.before > 0 &&
-        motion.samples[0] > 0 &&
-        motion.samples[0] < motion.before &&
-        motion.end === 0;
-      const instant = reduced.before > 0 && reduced.samples[0] === 0;
-
-      if (!interpolated) failed += 1;
-      console.log(
-        `  ${interpolated ? "✓" : "✗"} R27.1 the preview interpolates` +
-          `  ${motion.before} → ${motion.samples.join(" → ")} → ${motion.end}px`,
-      );
-      if (!instant) failed += 1;
-      console.log(
-        `  ${instant ? "✓" : "✗"} R27.4 reduce collapses it at once` +
-          `  ${reduced.before} → ${reduced.samples[0]}px in 20ms`,
-      );
-    }
-
     if (anchor) {
       // `behavior: "instant"` because the site sets `scroll-behavior: smooth`
       // (globals.css) and Chrome scales a smooth scroll's duration with the
       // distance — from the top of `/` to the About section that animation is
       // still running when the capture fires, and the shot lands mid-flight.
-      //
-      // v3.5 — `#archive` is a `<details>` now, and scrolling to a collapsed one
-      // captures its summary row rather than the grid. The anchor is opened
-      // explicitly here instead of relying on the prefilter's `#archive` clause,
-      // because this harness never sets `location.hash`: it scrolls by id, so
-      // there is no hash for the script to read.
-      //
-      // v3.7 — the motion probe above has already left it open, and left the
-      // capture's own 400ms to settle rather than competing with the transition.
       await page.send("Runtime.evaluate", {
         expression: `(() => {
           const el = document.getElementById(${JSON.stringify(anchor)});
-          if (el && el.tagName === "DETAILS") el.open = true;
           el?.scrollIntoView({ behavior: "instant", block: "start" });
         })()`,
       });

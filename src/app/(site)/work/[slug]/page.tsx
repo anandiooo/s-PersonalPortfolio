@@ -1,6 +1,6 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { BackLink } from "@/components/ui/BackLink";
 import { CaseStudyContent } from "@/components/work/CaseStudyContent";
 import { getAllSlugs, getWorkBySlug } from "@/lib/content";
 import { buildMetadata } from "@/lib/metadata";
@@ -67,14 +67,10 @@ export default async function CaseStudyPage({
     <main id="main" className="mx-auto w-full max-w-[var(--page)] flex-1 px-s-6">
       <CaseStudyContent
         entry={entry}
-        lead={
-          <Link
-            href="/#archive"
-            className="text-text-muted hover:text-text inline-flex min-h-11 items-center self-start text-step-n1 no-underline transition-colors duration-200 ease-out"
-          >
-            ← All work
-          </Link>
-        }
+        // v3.8 — `/work` is a real destination again rather than the `#archive`
+        // anchor on `/`, and it is the same link the modal carries, so the two
+        // presentations of a case study agree on the way back.
+        lead={<BackLink href="/work">← All work</BackLink>}
       />
     </main>
   );

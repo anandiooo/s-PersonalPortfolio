@@ -38,6 +38,16 @@ if (!fs.existsSync(APP)) {
  */
 const ROUTES = [
   { route: "/", file: "index.html", indexable: true, chrome: true, contact: true },
+  // v3.8 — the archive is a route again, and it is audited as one rather than
+  // through `/`'s markup. It is the page a reader without JavaScript reaches, so
+  // the checks below run against the same file the browser would get.
+  {
+    route: "/work",
+    file: "work.html",
+    indexable: true,
+    chrome: true,
+    contact: true,
+  },
   // R7.2 — one case study stands in for all six; they share a single template.
   {
     route: "/work/chiro",
@@ -313,8 +323,7 @@ if (!check("/", "R31.4 JSON-LD present", Boolean(ld))) {
   }
 }
 
-// §9.3 (v3.5) — the work section opens on a six-entry preview, and every project
-// it shows also lives in the archive below it.
+// §9.3 (v3.8) — the work section is three tiles and one link, and nothing else.
 //
 // The counts below read `markup`, not `home`. R10.4's prefilter is an inline
 // script that builds a rule *from* `data-archive-item` and `data-archive-count`,
@@ -322,71 +331,87 @@ if (!check("/", "R31.4 JSON-LD present", Boolean(ld))) {
 // raw count would read seventeen archive items where there are fifteen.
 const markup = home.replace(/<script\b[\s\S]*?<\/script>/g, "");
 
-// The preview is sliced by its own attribute rather than by section bounds: the
-// section now holds both lists, so a bounds-based slice would count all fifteen
-// and assert nothing. The disclosure is the exact end of the preview, because
-// `WorkSection` renders it as the preview's next sibling — and it is the one
-// marker on the page that the prefilter already depends on, so it cannot drift.
+// The section runs from its own `id` to Trajectory's, which is the next section
+// on the page. Slicing by bounds is what makes this check mean something: every
+// `/work/<slug>` link in here is a preview tile, and there is no second list on
+// the route left to confuse the count with.
 //
-// Not `</ul>`: every card nests its own `<ul>` of evidence links, so the first
-// closing tag after the preview's own belongs to card two.
-const previewSection = (() => {
-  const start = markup.indexOf("data-work-preview");
+// Not `</section>`: that would need the nesting to stay shallow forever, and this
+// pair of ids is a fact about the page's own contents list (the 01 and 02
+// ordinals in `page.tsx`).
+const workSection = (() => {
+  const start = markup.indexOf('id="work"');
   if (start === -1) return "";
-  const end = markup.indexOf("<details", start);
+  const end = markup.indexOf('id="trajectory"', start);
   return markup.slice(start, end === -1 ? undefined : end);
 })();
 const preview = new Set(
-  [...previewSection.matchAll(/href="\/work\/([a-z0-9-]+)"/g)].map((m) => m[1]),
+  [...workSection.matchAll(/href="\/work\/([a-z0-9-]+)"/g)].map((m) => m[1]),
 );
 check(
   "/",
-  "§9.3 exactly 6 preview entries",
-  preview.size === 6,
+  "§9.3 exactly 3 preview entries",
+  preview.size === 3,
   `${preview.size} distinct: ${[...preview].join(", ")}`,
 );
 
-// Every work link on `/` must be a project the archive also lists. This is the
-// check that fails if the preview is ever built from a different source than the
-// archive — the two lists are drawn from one read (§24.2), and this is what says
-// so. `site.currentBuild` links to a case study too, and dedupes into the set.
-const archiveCount = [...markup.matchAll(/data-archive-item/g)].length;
+// R9.13 — the way to the rest. A route link, not an anchor: `/` no longer holds
+// the archive, so a `#archive` here would land on nothing at all. This is also
+// what keeps the archive reachable without JavaScript (R9.12, R29.8) — the
+// interception is an enhancement over a real navigation.
+check(
+  "/",
+  "§9.3 / links to the archive route",
+  /href="\/work"/.test(workSection),
+);
+
+// §9.4 — the archive route holds every project, and holds each of them once.
+// This is the check that fails if the tiles are ever built from a different read
+// than the route's list (§24.2): both come from one `getAllWork()`, and this is
+// what says so. `site.currentBuild` links to a case study too, and dedupes into
+// the set.
+const archive = fs.readFileSync(path.join(APP, "work.html"), "utf8");
+const archiveMarkup = archive.replace(/<script\b[\s\S]*?<\/script>/g, "");
+const archiveItems = [...archiveMarkup.matchAll(/data-archive-item/g)].length;
 const allWork = new Set(
-  [...markup.matchAll(/href="\/work\/([a-z0-9-]+)"/g)].map((m) => m[1]),
+  [...workSection.matchAll(/href="\/work\/([a-z0-9-]+)"/g)].map((m) => m[1]),
+);
+const archiveSlugs = new Set(
+  [...archiveMarkup.matchAll(/href="\/work\/([a-z0-9-]+)"/g)].map((m) => m[1]),
+);
+check(
+  "/work",
+  "§10.7 the archive lists every project, once",
+  archiveItems > 0 && archiveSlugs.size === archiveItems,
+  `${archiveSlugs.size} distinct work links vs ${archiveItems} archive items`,
 );
 check(
   "/",
   "§9.4 archive holds every project linked from /",
-  archiveCount > 0 && allWork.size === archiveCount,
-  `${allWork.size} distinct work links vs ${archiveCount} archive items`,
-);
-check(
-  "/",
-  "§9.3 every previewed project is in the archive",
-  [...preview].every((slug) => allWork.has(slug)),
+  archiveItems >= allWork.size &&
+    [...allWork].every((slug) => archiveSlugs.has(slug)),
+  `${allWork.size} preview links vs ${archiveSlugs.size} archive links`,
 );
 
-// §9.3 (v3.6) — the six the preview draws are in the archive list too, marked so
-// the CSS can hide them while nothing is filtered. This is what makes "the six
-// stay where they are and the rest arrives beneath them" safe to render: without
-// the marker the same project is drawn twice on an unfiltered page, and with it
-// on the wrong entries the archive hides a project the preview never showed.
-//
-// Each item is a slice of the markup from one `data-archive-item` to the next,
-// which is enough to say which entry a marker belongs to — the first `/work/`
-// link inside a slice is that item's own title link.
-const archiveItems = markup.split("data-archive-item").slice(1);
-const marked = new Set(
-  archiveItems
-    .filter((item) => item.includes("data-archive-preview"))
-    .map((item) => item.match(/href="\/work\/([a-z0-9-]+)"/)?.[1])
-    .filter(Boolean),
-);
+// R9.12 — no project is drawn twice on `/` any more, and now nothing can be: the
+// preview is the only list on the route. Asserted rather than assumed, because
+// the `data-archive-preview` machinery that used to guarantee this by hiding the
+// overlap is gone, and a stray `WorkArchive` would otherwise pass every check
+// above while quietly putting fifteen more tiles back on the page.
 check(
   "/",
-  "§9.3 the archive marks exactly the previewed six",
-  marked.size === preview.size && [...preview].every((slug) => marked.has(slug)),
-  `${marked.size} marked: ${[...marked].sort().join(", ")}`,
+  "§9.12 the archive does not render on /",
+  !markup.includes("data-archive-item") && !home.includes('id="archive"'),
+);
+
+// R10.4's two controls, on the route that owns them. Asserted as `<select>`s
+// because that is what they are (v3.3) and because the prefilter's guarantee is
+// about the *list*, not about the controls: an archive that lost its filters
+// would still pass every count above.
+check(
+  "/work",
+  "R10.2 the filter controls are present",
+  (archiveMarkup.match(/<select\b/g) ?? []).length === 2,
 );
 
 // §9.1 (v3.5) — one work section, not two. The duplicate this replaces was the
@@ -445,6 +470,7 @@ if (check("/sitemap.xml", "R31.3 generated", fs.existsSync(sitemap))) {
   const urls = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
   for (const expected of [
     "/",
+    "/work",
     "/work/chiro",
   ]) {
     check(

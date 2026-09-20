@@ -35,9 +35,17 @@ const STATIC = path.join(ROOT, ".next");
  * nothing it was not already paying. Deleting the row rather than folding it
  * into `/`'s is deliberate: `/`'s budget must not quietly grow to accommodate a
  * route that no longer exists.
+ *
+ * v3.8 — `/work` returns, and this is the row v3.0 deleted. The archive's
+ * `WorkArchive` moved off `/` and onto this route, so the ceiling follows the
+ * component: `/work` carries what `/` used to. `/`'s row is left at 120KB rather
+ * than lowered — see the note in `docs/status.md`; the measurement is reported
+ * below either way, and a budget lowered to whatever today happens to weigh
+ * stops being a budget and starts being a description.
  */
 const BUDGETS = [
   { route: "/", html: "index.html", kb: 120 },
+  { route: "/work", html: "work.html", kb: 120 },
   { route: "/work/[slug]", html: path.join("work", "chiro.html"), kb: 140 },
 ];
 
@@ -47,8 +55,8 @@ const BUDGETS = [
  * today; the gate exists so that adding it cannot silently land here.
  *
  * The case-study route is covered by the same rule through `/`'s chunk graph
- * being a subset of it, and R27.5's original `/work` row is now `/` — which is
- * where the old archive lives.
+ * being a subset of it, and v3.8 moves R27.5's archive row back to `/work`,
+ * which is where the archive is again.
  */
 const BANNED = [{ needle: "framer-motion", routes: ["/"] }];
 

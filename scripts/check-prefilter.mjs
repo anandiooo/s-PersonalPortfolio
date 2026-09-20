@@ -1,5 +1,5 @@
 /**
- * Verifies the R10.4 prefilter — the inline script from the built `/` HTML,
+ * Verifies the R10.4 prefilter — the inline script from the built `/work` HTML,
  * executed against stubs.
  *
  * The script is the only thing standing between a deep link and a flash of the
@@ -8,21 +8,17 @@
  * not the source: what ships is what gets tested.
  *
  * v3.0 — the archive moved from `/work` to the `#archive` section of `/`, so
- * this reads `index.html`. The prefilter itself is unchanged; only the file it
- * is read out of moved.
+ * this reads `index.html` instead. v3.8 puts it back: the archive is a route
+ * again, so this reads the file it is actually rendered into. The route is the
+ * right thing to test against for a second reason — with JavaScript disabled it
+ * is the *only* thing a reader gets, so its markup is the no-JS contract too.
  *
- * v3.5 — the archive sits behind a `<details id="archive">` and the script has
- * to open it, or every `#archive` link on the site and every filtered deep link
- * would apply a filter to a list nobody could see. So `run()` now also reports
- * whether the disclosure was opened, and the sandbox has to carry
- * `getElementById` and `location.hash` — without them the script throws on its
- * first line and the `try/catch` swallows it, which would have looked like a
- * pass.
- *
- * v3.6 — a filter also marks the work section, which is what `globals.css` reads
- * to decide whether the six drawn by the preview or the archive is the visible
- * list. `run()` reports that too, and the sandbox carries the `closest` walk the
- * script makes from the disclosure up to the section.
+ * v3.5 and v3.6 had this script doing two more jobs, both because the archive
+ * sat behind a `<details>` inside the work section: opening it (or every
+ * `#archive` link would have applied a filter to a list nobody could see) and
+ * marking the section filtered so the CSS that chose between the preview and the
+ * archive agreed with it on the first frame. There is no disclosure and no
+ * second list now, so both are gone from the script and from here.
  *
  * Run after `pnpm build`.
  */
@@ -31,7 +27,7 @@ import fs from "node:fs";
 import path from "node:path";
 import vm from "node:vm";
 
-const HTML = path.join(process.cwd(), ".next", "server", "app", "index.html");
+const HTML = path.join(process.cwd(), ".next", "server", "app", "work.html");
 
 if (!fs.existsSync(HTML)) {
   console.error("✗ no build output — run `pnpm build` first");
@@ -43,7 +39,7 @@ const html = fs.readFileSync(HTML, "utf8");
 const script = html.match(
   /<script id="archive-prefilter-init">([\s\S]*?)<\/script>/,
 )?.[1];
-assert.ok(script, "prefilter script not found in built / HTML");
+assert.ok(script, "prefilter script not found in built /work HTML");
 
 /** Ordering is the whole guarantee: the rule must exist before the list parses. */
 const iScript = html.indexOf("archive-prefilter-init");
@@ -53,40 +49,12 @@ assert.ok(iScript < iList, "prefilter must be rendered before the list");
 assert.ok(iScript < iCount, "prefilter must be rendered before the count");
 
 /**
- * The script is the only thing that opens the disclosure, so it has to find it.
- * It sits inside the `<details>`, which means the element's start tag is already
- * parsed when the script runs — but only if the two ids still agree. This is the
- * check that would catch the section being renamed without the script following.
+ * Runs the shipped script for a given query string; returns the injected CSS.
  */
-assert.ok(
-  html.includes('id="archive"') && iScript > html.indexOf('id="archive"'),
-  "the prefilter must be inside the element it opens (id=\"archive\")",
-);
-
-/**
- * Runs the shipped script for a given query string; returns the injected CSS and
- * whether it opened the disclosure.
- *
- * `tagName` is a parameter because `WorkSection` renders a plain `<div
- * id="archive">` when the archive is no larger than the preview — the script
- * checks for a real `<details>` before touching `.open`, and that branch needs
- * exercising too.
- */
-function run(search, hash = "", tagName = "DETAILS") {
+function run(search) {
   const injected = [];
-  const attrs = new Map();
-  const disclosure = {
-    tagName,
-    open: false,
-    // v3.6 — the script walks up from the disclosure to mark the work section
-    // as filtered, which is what the CSS switches the two lists on.
-    closest: (selector) =>
-      selector === "[data-work]"
-        ? { setAttribute: (name, value) => attrs.set(name, value) }
-        : null,
-  };
   const sandbox = {
-    location: { search, hash },
+    location: { search },
     URLSearchParams,
     CSS: {
       // Mirrors CSS.escape closely enough for this: everything outside the
@@ -96,17 +64,12 @@ function run(search, hash = "", tagName = "DETAILS") {
     document: {
       head: { appendChild: (node) => injected.push(node) },
       createElement: () => ({ id: "", textContent: "" }),
-      getElementById: (id) => (id === "archive" ? disclosure : null),
     },
   };
   sandbox.window = sandbox;
   vm.createContext(sandbox);
   new vm.Script(script).runInContext(sandbox);
-  return {
-    injected,
-    open: disclosure.open,
-    filtered: attrs.has("data-filtered"),
-  };
+  return injected;
 }
 
 const cases = [
@@ -114,25 +77,21 @@ const cases = [
     name: "no query — nothing injected, full archive visible (R29.8-equivalent)",
     search: "",
     expect: null,
-    open: false,
   },
   {
     name: "unrelated query — nothing injected",
     search: "?utm_source=linkedin",
     expect: null,
-    open: false,
   },
   {
-    name: "?type=ai — hides every item that is not ai, and opens the archive (v3.5)",
+    name: "?type=ai — hides every item that is not ai",
     search: "?type=ai",
     expect: ['[data-archive-item]:not([data-type="ai"]){display:none}'],
-    open: true,
   },
   {
     name: "?year=2025 — hides every item that is not 2025",
     search: "?year=2025",
     expect: ['[data-archive-item]:not([data-year="2025"]){display:none}'],
-    open: true,
   },
   {
     name: "?year=2025&type=ai — both rules, i.e. intersection (M3 exit criterion)",
@@ -141,53 +100,14 @@ const cases = [
       '[data-archive-item]:not([data-type="ai"]){display:none}',
       '[data-archive-item]:not([data-year="2025"]){display:none}',
     ],
-    open: true,
-  },
-  {
-    name: "#archive with no filter — unfiltered jump still opens it (Trajectory NOW)",
-    search: "",
-    hash: "#archive",
-    expect: null,
-    open: true,
-  },
-  {
-    name: "#about — a hash for another section must not open the archive",
-    search: "",
-    hash: "#about",
-    expect: null,
-    open: false,
-  },
-  {
-    name: "div fallback — no <details> to open, and no throw (small-archive branch)",
-    search: "",
-    hash: "#archive",
-    expect: null,
-    open: false,
-    tagName: "DIV",
   },
 ];
 
 let failures = 0;
 
-for (const {
-  name,
-  search,
-  hash = "",
-  expect,
-  open,
-  tagName = "DETAILS",
-} of cases) {
-  const result = run(search, hash, tagName);
-  const injected = result.injected;
+for (const { name, search, expect } of cases) {
   try {
-    assert.equal(result.open, open, `disclosure open: expected ${open}`);
-    // v3.6 — the two are the same fact: the flag the CSS reads is exactly "a
-    // filter is present", so one may never be set without the other.
-    assert.equal(
-      result.filtered,
-      expect !== null,
-      `section marked filtered: expected ${expect !== null}`,
-    );
+    const injected = run(search);
     if (expect === null) {
       assert.equal(injected.length, 0, "expected no stylesheet");
     } else {
@@ -226,9 +146,8 @@ const hostile = '"]{}html{display:none}[a="';
 const skeleton = (css) => css.replace(/"(?:\\.|[^"\\])*"/g, '"…"');
 
 try {
-  const benign = run("?type=ai").injected[0].textContent;
-  const attacked = run(`?type=${encodeURIComponent(hostile)}`).injected[0]
-    .textContent;
+  const benign = run("?type=ai")[0].textContent;
+  const attacked = run(`?type=${encodeURIComponent(hostile)}`)[0].textContent;
 
   assert.equal(
     skeleton(attacked),

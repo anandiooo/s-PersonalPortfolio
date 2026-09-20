@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 
+import { BackLink } from "@/components/ui/BackLink";
 import { Modal } from "@/components/ui/Modal";
 import { CaseStudyContent } from "@/components/work/CaseStudyContent";
 import { getAllSlugs, getWorkBySlug } from "@/lib/content";
@@ -48,11 +49,20 @@ export default async function CaseStudyModal({
 
       `headingLevel={2}` because this dialog opens over `/`, whose `h1` is the
       hero name; giving the title an `h1` here would put two on the page and
-      break R29.2. No `lead`: the modal's own bar carries the close control,
-      where the page passes a back link.
+      break R29.2.
+
+      v3.8 — the lead is now `← All work`, and it is unconditional. The route is
+      `/work/[slug]` whether the reader came from the archive or from `/`'s
+      three-tile preview, so there is nothing here to condition on; the browser
+      Back button unwinds those two arrivals correctly on its own. For a reader
+      who came from `/` the link reads as "see the whole list", which is true.
     */
     <Modal label={`${entry.title} — case study`}>
-      <CaseStudyContent entry={entry} headingLevel={2} />
+      <CaseStudyContent
+        entry={entry}
+        headingLevel={2}
+        lead={<BackLink href="/work">← All work</BackLink>}
+      />
     </Modal>
   );
 }

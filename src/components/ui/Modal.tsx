@@ -43,13 +43,30 @@ import { useCallback, useEffect, useRef, type MouseEvent, type ReactNode } from 
  * returning null, so nothing here is mounted on a hard load of `/`. It ships in
  * the case-study chunk, the way the lightbox ships off `/photography`.
  */
+/**
+ * v3.8 — the stage width became a prop when the archive moved into a dialog of
+ * its own. Two dialogs, two widths: the case study reads as an article and keeps
+ * the reference's 900px card, the archive is a grid and takes 1200px.
+ *
+ * Both literals are written out in full because Tailwind scans source text for
+ * class names — a computed `max-w-[${n}px]` would produce no CSS at all.
+ */
+const STAGE = {
+  /** 948px stage = a 900px card. */
+  narrow: "max-w-[948px]",
+  /** 1248px stage = a 1200px card. */
+  wide: "max-w-[1248px]",
+} as const;
+
 export function Modal({
   children,
   label,
+  width = "narrow",
 }: {
   children: ReactNode;
   /** Names the dialog for assistive tech, e.g. "Chiro — case study". */
   label: string;
+  width?: keyof typeof STAGE;
 }) {
   const router = useRouter();
   const panelRef = useRef<HTMLDivElement>(null);
@@ -128,13 +145,14 @@ export function Modal({
     >
       {/*
         The stage's width is the panel's plus its own `px-s-6` either side, so
-        `948px` here is a `900px` card. The two numbers are a pair: change the
-        padding and this must move with it. Deliberately not `max-w-5xl` — the
-        modal answers to the design reference, not to the page column behind it.
+        `948px` here is a `900px` card and `1248px` is a `1200px` one. The two
+        numbers are a pair: change the padding and these must move with it.
+        Deliberately not `max-w-5xl` — the modal answers to the design reference,
+        not to the page column behind it.
       */}
       <div
         onClick={closeOnBackdrop}
-        className="mx-auto w-full max-w-[948px] px-s-6 py-s-8"
+        className={`mx-auto w-full ${STAGE[width]} px-s-6 py-s-8`}
       >
         <div className="bg-surface border-border relative rounded-[var(--radius)] border pt-s-16 px-s-6 pb-s-6 sm:px-s-8 sm:pb-s-8">
           {/*

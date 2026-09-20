@@ -35,9 +35,13 @@ const OUT = path.join(ROOT, ".shots");
  *
  * v3.4 — `/photography` is gone the same way. The photographs are a subsection
  * of About on `/`, so they are in the `/` shot.
+ *
+ * v3.8 — `/work` is a route again, so it is a shot again. The archive is no
+ * longer a section of `/` and the 4-up grid it renders in lives only here.
  */
 const FILES = {
   "/": "index.html",
+  "/work": "work.html",
   "/work/chiro": path.join("work", "chiro.html"),
   "/404": "_not-found.html",
 };

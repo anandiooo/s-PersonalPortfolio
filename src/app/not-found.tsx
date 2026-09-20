@@ -33,10 +33,13 @@ export const metadata = {
  * 301s somewhere else is worse than not offering it: this page exists to give
  * the reader a working link. The photographs are reachable at `/#about`, which
  * the About entry below already points at.
+ *
+ * v3.8 — Work is a route again, not the `#archive` anchor. About is still a
+ * section of `/`, so it keeps its anchor.
  */
 const ROUTES = [
   { href: "/", label: "Home", note: "Who I am, and what I am building now" },
-  { href: "/#archive", label: "Work", note: "Every project, newest first" },
+  { href: "/work", label: "Work", note: "Every project, newest first" },
   { href: "/#about", label: "About", note: "Background, activities, contact" },
 ] as const;
 

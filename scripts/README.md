@@ -8,13 +8,14 @@ listening port and a second process.
 ## Gates
 
 - `validate-content.ts` — content checks that Zod cannot express (§17.2): unique
-  slugs, at most three `priority` entries and no two claiming the same slot,
-  covers present on disk, About word count (R13.1), body sections ≤ 6 (R11.5),
-  and no HTML comment in MDX. Runs before `next build` via `pnpm validate`, so a
-  broken entry never reaches the compiler. It also prints the six entries §9.3's
-  preview selected, in order — the only place the selection algorithm's output is
-  visible without building the site. (v3.5: the `priority` rule is a cap, not an
-  exact count; the preview is derived, so there is no longer a count to satisfy.)
+  slugs, covers present on disk, About word count (R13.1), body sections ≤ 6
+  (R11.5), and no HTML comment in MDX. Runs before `next build` via `pnpm
+  validate`, so a broken entry never reaches the compiler. It also prints the
+  three entries §9.3's preview selected, in order — the only place the selection
+  is visible without building the site. (v3.5: the `priority` rule became a cap
+  rather than an exact count. v3.8: the field is gone entirely, so there is no
+  rule left to check — the preview is `loadWork().slice(0, 3)` and the printed
+  order is the archive's own head.)
 - `audit-html.mjs` — asserts the mechanical half of the §37 launch checklist
   against the prerendered HTML: header/footer on the content routes and their
   absence on `/maintenance` and the 404 (R8.1, R8.9, as qualified in
@@ -24,27 +25,34 @@ listening port and a second process.
   photography containment (R12.1–R12.3), `noopener noreferrer` (R32.3), no
   third-party script (R32.1), per-route metadata (R31.1), JSON-LD `Person`
   (R31.4), no lightbox dialog in the first paint (R12.12), the photographs not
-  runtime-optimized and lazy (R20.6, R20.8), one work section whose six-entry
-  preview every archive entry also carries (§9.1, §9.3, §9.4), and
-  sitemap/robots contents (R31.3). Needs a build.
+  runtime-optimized and lazy (R20.6, R20.8), the shape of §9.3's work section and
+  §10's archive (§9.1, §9.3, §9.4), and sitemap/robots contents (R31.3). Needs a
+  build.
 
-  v3.6 added a third §9.3 assertion: the archive marks _exactly_ the previewed
-  six. It is the check that fails if `data-archive-preview` lands on the wrong
-  entries — a project the preview never showed would then be hidden while nothing
-  is filtered. Like the two counts beside it, it reads the markup with its
-  `<script>` elements stripped and splits each item on `data-archive-item`: the
-  R10.4 prefilter's own source names that attribute, so a raw scan of `/` reads
+  **v3.8 rewrote the §9.3/§9.4 block**, because the archive is no longer on `/`:
+  it slices the markup between `id="work"` and `id="trajectory"` and asserts three
+  preview entries, a "View all work" link to `/work`, and — the inverted check —
+  that the archive does **not** render on `/`. The archive's own completeness
+  ("every project linked from `/` is in the list", "the filter controls are
+  present") moved to a new `/work` block in `ROUTES`, which reads `work.html`.
+  `/work` is in the sitemap expectations too.
+
+  The v3.6 assertion this block used to carry — the archive marks _exactly_ the
+  previewed six — is retired with `data-archive-preview`. It was the check that
+  failed if the marker landed on the wrong entries; there is no marker, because
+  there is no second copy of the preview for one to distinguish. Reading the
+  markup with `<script>` elements stripped and splitting on `data-archive-item`
+  is still how the `/work` block counts its fifteen, for the same reason: the
+  R10.4 prefilter's own source names that attribute, so a raw scan reads
   seventeen items where there are fifteen.
 
 - `check-prefilter.mjs` — executes the inline R10.4 prefilter from the _built_
-  `/` HTML against stubs, including a hostile `?type=` value, and checks it is
-  ordered before the list it hides. v3.5 added the script's second job to the
-  cases: it also opens §9.3's archive disclosure on a filter or on `#archive`, so
-  the sandbox carries `getElementById` and `location.hash` and every case asserts
-  whether the disclosure was opened. v3.6 added the third: the script also marks
-  the work section as filtered, which is what `globals.css` switches the two views
-  on, so the sandbox carries the `closest` walk up to the section and every case
-  asserts the marker was set exactly when a filter was present. See
+  `/work` HTML against stubs, including a hostile `?type=` value, and checks it is
+  ordered before the list it hides. **v3.8 reduced this to its one job.** The
+  disclosure clause v3.5 added and the section-marking clause v3.6 added are gone
+  with the `<details>` and with `data-filtered`, so the sandbox lost
+  `getElementById`, `location.hash` and the `closest` walk — what is left is five
+  filter cases plus the hostile value, all against `work.html`. See
   `src/components/work/ArchivePrefilter.tsx`.
 - `check-contrast.mjs` — computes WCAG ratios for every permitted §26.1 colour
   pair straight out of `globals.css` (R29.1). §37 lists contrast as a manual
@@ -55,7 +63,9 @@ listening port and a second process.
   ban. Measures the emitted HTML rather than a manifest, excludes the `noModule`
   legacy bundle (§30.2 scopes the budget to evergreen browsers), and reports the
   framework floor measured from `_global-error` so the figure separates "Next
-  costs this" from "we cost this". `--verbose` lists chunks. Needs a build.
+  costs this" from "we cost this". `/work` returns to the table in v3.8, which is
+  the row v3.0 deleted when the route was retired. `--verbose` lists chunks. Needs
+  a build.
 - `check-maintenance.sh` — the `SITE_MODE` pause (v3.4), in both directions. Not
   a Node script like the rest: it starts `next start` twice on port 3111, waits
   for the port, and prints the status and `Location` for every route in the
@@ -64,39 +74,25 @@ listening port and a second process.
   it is not wired into `pnpm verify`. Needs a build.
 - `shoot.mjs` + `measure.mjs` — geometry that no HTML check can see: R28.8
   (horizontal overflow), R9.1/R28.1 (the hero above the fold at 375×667) and
-  R28.7 (44×44 targets), plus, since v3.7, two _motion_ claims: R27.1 (the work
-  preview interpolates as it collapses rather than snapping) and R27.4 (under
-  `prefers-reduced-motion: reduce` it is already collapsed at 20ms). `shoot`
-  rebases a built page onto `file://` and inlines its stylesheet; `measure`
-  drives headless Chrome over the DevTools Protocol and reports exact pixels,
-  naming the element that overflows. Run via `pnpm layout`.
-  `measure` also accepts a `home#archive`-style fragment, so a section further
-  down the page can be measured without a second route to land on. Since v3.5
-  `#archive` is a `<details>`, and the harness opens it before scrolling — it
-  scrolls by id rather than by setting `location.hash`, so the prefilter's own
-  `#archive` clause never fires here and the fragment would otherwise capture a
-  collapsed summary row instead of the grid. `home#archive` is part of both
-  `pnpm layout` scripts now; it is the only fragment this harness knows about.
+  R28.7 (44×44 targets). `shoot` rebases a built page onto `file://` and inlines
+  its stylesheet; `measure` drives headless Chrome over the DevTools Protocol and
+  reports exact pixels, naming the element that overflows. Run via `pnpm layout`.
+  Both scripts know four routes: `/`, `/work`, `/work/chiro` and `/404` — v3.8
+  added `/work` to each, and it is the widest thing the site renders (a 1200px
+  card in the archive dialog), so it is the route most likely to trip R28.8 at
+  375px.
 
-  **The motion check exists because a jump and a transition look identical in a
-  screenshot.** On a `<details>` anchor, `measure` closes the disclosure, opens
-  it, and samples the preview's height every 20ms across the 240ms the collapse
-  is specified to take, then once more past the end. A sample strictly between
-  the start height and zero is what "it interpolated" means, and it is precisely
-  what failed for v3.7's first implementation: `height: auto → 0` needs
-  `interpolate-size: allow-keywords`, and this Chrome parses the declaration
-  without honouring it, holds the start value for the full duration and then
-  snaps. The same probe re-runs under `Emulation.setEmulatedMedia` with
-  `prefers-reduced-motion: reduce`, where the first sample must already be zero.
-  Both return nothing on a non-`<details>` anchor, so `work-chiro` and `404`
-  behave as they always did.
+  **v3.8 deleted the motion probe.** v3.7's R27.1/R27.4 sampler, the
+  `<details>`-aware scroll, the `home#archive` fragment and the `run()` helper
+  are all gone with the collapse they measured, and R27.8 retires with them
+  (§27). `measure` is back to geometry alone.
 
-  **`measure` reads `.shots/`; it does not rebuild it.** A bare
-  `measure.mjs … home#archive` after a source change photographs the _previous_
-  build and reports on it without complaint — v3.6 hit exactly that, and the run
-  showed all fifteen archive tiles where the change should have left nine. The
-  `pnpm layout` scripts run `shoot` first, which is why they are the entry points;
-  reach for `measure` alone only to re-measure a page that has not been rebuilt.
+  **`measure` reads `.shots/`; it does not rebuild it.** A bare `measure.mjs`
+  run after a source change photographs the _previous_ build and reports on it
+  without complaint — v3.6 hit exactly that, and the run showed all fifteen
+  archive tiles where the change should have left nine. The `pnpm layout` scripts
+  run `shoot` first, which is why they are the entry points; reach for `measure`
+  alone only to re-measure a page that has not been rebuilt.
 
   Two environment findings are baked in. Chrome here cannot reach the loopback
   interface, so a running server is not usable — hence the `file://` rebase. And

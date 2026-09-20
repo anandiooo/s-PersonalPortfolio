@@ -175,33 +175,10 @@ function loadWork(): WorkEntry[] {
     }
   }
 
-  // R9.5 (amended v3.5) / R17.2 — `priority` pins the top of the work preview.
-  // At most three entries may claim a pinned slot, and two entries may not claim
-  // the same one. The count is no longer required to *be* three: the preview
-  // fills its remaining places from the archive (§9.3), so an entry that sets no
-  // priority is still on the page.
-  const featured = entries.filter(
-    (entry) => entry.priority !== null && entry.priority !== undefined,
-  );
-  if (featured.length > 3) {
-    problems.push(
-      `content/work → priority: ${featured.length} entries set a priority, but the preview pins at most 3 (${featured
-        .map((entry) => `${entry.slug}=${entry.priority}`)
-        .join(", ")})`,
-    );
-  }
-  const byPriority = new Map<number, string[]>();
-  for (const entry of featured) {
-    const slot = entry.priority as number;
-    byPriority.set(slot, [...(byPriority.get(slot) ?? []), entry.slug]);
-  }
-  for (const [slot, slugs] of byPriority) {
-    if (slugs.length > 1) {
-      problems.push(
-        `content/work → priority: ${slugs.join(" and ")} both claim priority ${slot}`,
-      );
-    }
-  }
+  // R9.5 (amended v3.8) — the preview is the three newest, so there is no pinned
+  // slot to police. The `priority` field itself is gone from the schema, which
+  // means a stale `priority:` in an entry's frontmatter is now a build failure
+  // rather than a silently ignored value.
 
   // R17.2 — a cover path that does not exist on disk fails the build. Checking
   // it here means a missing image is caught by `pnpm build`, not by a visitor.
@@ -240,62 +217,37 @@ export function getWorkBySlug(slug: string): WorkEntry | null {
 }
 
 /**
- * §9.3 / R9.5 (amended v3.5) — how many entries the work preview shows.
+ * §9.3 / R9.5 (amended v3.8) — how many entries the work preview shows.
  *
  * Exported because two callers need to agree on it: the section renders this
  * many, and `scripts/validate-content.ts` reports which entries they are. It is
  * not a filter value — there is nothing to configure.
  */
-export const PREVIEW_SIZE = 6;
+export const PREVIEW_SIZE = 3;
 
 /**
- * §9.3 / R9.5 (amended v3.5) — the preview entries, in the order they render.
+ * §9.3 / R9.5 (amended v3.8) — the preview entries, in the order they render.
  *
- * Until v3.5 this was `getFeaturedWork()`, which returned exactly the three
- * entries carrying `priority: 1..3` and threw if there were not exactly three.
- * The preview is six now, and six pinned slots would have made the section a
- * second, hand-maintained list to keep in step with the archive — the thing
- * R21.1 exists to prevent. So the pin keeps the top of the preview and the rest
- * is derived:
+ * v3.5 derived six of them: up to three pinned by `priority`, the rest by
+ * `in-progress` then date. v3.6 and v3.7 rearranged where those six sat. v3.8
+ * drops both the count and the derivation — the preview is **the three newest**,
+ * which is the head of the archive's own order (§24.1).
  *
- *   1. a `priority` (1..3), in that order — the editorial pin, unchanged
- *   2. then anything still `in-progress`, because a thing being built now says
- *      more about current capability than a thing finished last year
- *   3. then newest `startDate`
- *   4. then newest `endDate`, which only separates entries that began in the
- *      same month
- *   5. then slug, so the order never depends on directory read order
+ * That is the whole function now, and the reason it is worth doing this way
+ * rather than with a second sort that agrees with the first: the preview and the
+ * archive's first row are the same three entries *by construction*. Under v3.5's
+ * scheme they were two sorts that happened to overlap, and `audit-html.mjs` had
+ * a check — "every previewed project is in the archive" — whose only job was to
+ * catch the day they stopped agreeing.
  *
- * What that produces on the current archive is chiro, MOOKS, Weruh, Tetani,
- * BeeSports, Implikasi — the five projects in the 2026-02 group tie on steps 3
- * and 4, so step 5 picks two of them. That tie is the one place this is
- * arbitrary rather than editorial, and the lever for it is `priority`: pinning
- * a different entry moves it to the top and pushes one out. A diversity rule
- * ("no more than N of one type") was considered and not written — the natural
- * order already yields three types and both in-progress entries, which is what
- * §6 of the brief asked for, and a rule that reshuffles a six-item list to
- * defend a property it already has is a rule that will misfire later.
- *
- * `loadWork()` hands back the cached array, so this sorts a copy. Sorting it in
- * place would silently reorder it for every other caller, including the archive
- * (§24.2 — one read, one array).
+ * `loadWork()` is not re-sorted: it already returns newest first, and it hands
+ * back the cached array, so slicing it is enough (§24.2 — one read, one array).
  */
 export function getPreviewWork(n: number = PREVIEW_SIZE): WorkEntry[] {
-  return [...loadWork()]
-    .sort(
-      (a, b) =>
-        Number(b.priority != null) - Number(a.priority != null) ||
-        (a.priority ?? 0) - (b.priority ?? 0) ||
-        Number(b.status === "in-progress") - Number(a.status === "in-progress") ||
-        monthIndex(b.startDate) - monthIndex(a.startDate) ||
-        monthIndex(b.endDate ?? b.startDate) -
-          monthIndex(a.endDate ?? a.startDate) ||
-        a.slug.localeCompare(b.slug),
-    )
-    .slice(0, n);
+  return loadWork().slice(0, n);
 }
 
-/** §9.4 / R9.10 — backs the `/?year=YYYY#archive` links from the Trajectory strip. */
+/** §9.4 / R9.10 — backs the `/work?year=YYYY` links from the Trajectory strip. */
 export function getWorkByYear(year: number): WorkEntry[] {
   return loadWork().filter((entry) => startYear(entry.startDate) === year);
 }

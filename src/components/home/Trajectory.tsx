@@ -18,8 +18,9 @@ import { site } from "@site";
  * rather than inventing a year that would match nothing (R10.2 keeps chips to
  * values that exist — the same principle applies to these links).
  *
- * v3.0 — the year links are `/?year=YYYY#archive`, not `#archive`, and they are
- * plain `<a>` rather than `next/link`. That is not an oversight:
+ * v3.8 — the targets are `/work?year=YYYY` and `/work`. The route came back, so
+ * these are no longer `/#archive` anchors. Everything below still holds, and one
+ * part of it matters more than it did:
  *
  *   R10.4 requires the deep link to be correct on *first paint*, which the
  *   archive guarantees with a parser-blocking script (see `ArchivePrefilter`)
@@ -27,15 +28,14 @@ import { site } from "@site";
  *   string without re-running it, so the URL would say `?year=2025` and the list
  *   would still show everything — a filter that silently does nothing.
  *
- *   A real navigation re-runs the script. On a statically generated page that
- *   costs one cached document, and it buys a URL that is genuinely shareable,
- *   which is what R10.2 is for.
+ *   Under v3.8 a `<Link>` would be worse than it was: from `/` it is intercepted
+ *   into the modal, and markup that arrives by React render does not execute its
+ *   own inline `<script>`. The reader would get a dialog whose filter had never
+ *   been applied, with no way to tell it was the deep link that failed.
  *
- * v3.5 — every link here now also opens the archive's disclosure, since the
- * archive sits behind one on `/`. Every stage carries a filter except `NOW`,
- * which carries none and is opened by the `#archive` hash instead; both paths go
- * through the same script, so the strip lands on the filtered list in either
- * case rather than on a collapsed "View all work".
+ *   A real navigation re-runs the script — and now it also skips the interception
+ *   entirely, landing on the standalone page. One cached document, and a URL that
+ *   is genuinely shareable, which is what R10.2 is for.
  */
 export function Trajectory() {
   return (
@@ -55,7 +55,7 @@ export function Trajectory() {
           return (
             <li key={stage.year}>
               <a
-                href={isYear ? `/?year=${stage.year}#archive` : "#archive"}
+                href={isYear ? `/work?year=${stage.year}` : "/work"}
                 className="group border-border hover:border-accent block border-t pt-s-4 no-underline transition-colors duration-200 ease-out"
               >
                 <span className="text-text-muted font-mono text-step-n1 tracking-wide">
