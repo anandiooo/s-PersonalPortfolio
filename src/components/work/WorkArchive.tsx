@@ -70,32 +70,78 @@ function toUrl(filter: Filter): string {
     : window.location.pathname;
 }
 
-function Chip({
+/**
+ * One filter control — a native `<select>` (v3.3, replacing the chip rows).
+ *
+ * Native rather than a custom listbox: it arrives with keyboard handling,
+ * type-ahead, the OS picker on touch and its own announcement to a screen
+ * reader, and remaking that is a focus trap, an outside-click handler and a
+ * roving tabindex to reproduce what the platform already ships.
+ *
+ * State is carried by contrast, not by the accent. R26.1 keeps the accent for
+ * links and CTAs, so an active control reads full-contrast against the muted
+ * placeholder — and R29.9 is satisfied outright, because the control *spells
+ * out* its value ("product", "2026") rather than only tinting for it.
+ *
+ * `appearance-none` plus the chevron is the entire restyle: the pulldown arrow
+ * is the one part of a `<select>` the design language cannot reach.
+ */
+function Select({
   label,
-  active,
-  onClick,
+  value,
+  placeholder,
+  options,
+  onChange,
 }: {
+  /** The accessible name — "Filter by type". There is no visible label. */
   label: string;
-  active: boolean;
-  onClick: () => void;
+  value: string;
+  placeholder: string;
+  options: { value: string; label: string }[];
+  onChange: (value: string) => void;
 }) {
   return (
-    <button
-      type="button"
-      // R29.6 — chips expose aria-pressed, so the active filter is announced
-      // rather than only implied by colour.
-      aria-pressed={active}
-      onClick={onClick}
-      className={[
-        "inline-flex min-h-11 items-center rounded-[var(--radius-pill)] border px-s-4 text-step-n1",
-        "transition-colors duration-200 ease-out",
-        active
-          ? "border-accent bg-accent text-white"
-          : "border-border text-text-muted hover:border-text hover:text-text",
-      ].join(" ")}
-    >
-      {label}
-    </button>
+    <span className="relative inline-flex items-center">
+      <select
+        // R29.6 (amended v3.3) — the control's own value is what announces the
+        // active filter; a native select needs no aria-pressed to do it.
+        aria-label={label}
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        className={[
+          // R28.7 — min-h-11 keeps the target at 44px. `measure.mjs` measures
+          // `a[href], button`, so this control is not in its audit; the height
+          // is here because the requirement is about fingers, not about the
+          // script that checks it.
+          "bg-bg min-h-11 cursor-pointer appearance-none rounded-[var(--radius-pill)] border py-s-2 pr-s-8 pl-s-4 text-step-n1",
+          "transition-colors duration-200 ease-out",
+          value
+            ? "border-text text-text"
+            : "border-border text-text-muted hover:border-text hover:text-text",
+        ].join(" ")}
+      >
+        {/* The empty value is "no filter on this dimension", which is what
+            R10.5's reset returns to. */}
+        <option value="">{placeholder}</option>
+        {options.map((option) => (
+          <option key={option.value} value={option.value}>
+            {option.label}
+          </option>
+        ))}
+      </select>
+
+      {/* Decorative — the `<select>` beside it is the control and is named. */}
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 20 20"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        className="text-text-muted pointer-events-none absolute right-s-4 h-4 w-4"
+      >
+        <path d="M6 8l4 4 4-4" />
+      </svg>
+    </span>
   );
 }
 
@@ -134,17 +180,6 @@ export function WorkArchive({
     window.history.replaceState(null, "", toUrl(next));
   }, []);
 
-  // Chips toggle: pressing the active chip clears that dimension, which is the
-  // quickest way back to everything.
-  const toggleType = (type: string) =>
-    apply({ ...filter, type: filter.type === type ? null : type });
-
-  const toggleYear = (year: number) =>
-    apply({
-      ...filter,
-      year: filter.year === String(year) ? null : String(year),
-    });
-
   const visible = entries.filter(
     (entry) =>
       (!filter.type || entry.type === filter.type) &&
@@ -156,53 +191,49 @@ export function WorkArchive({
   return (
     <>
       {/*
-        One hairline, not two. This strip carried `border-y` while it sat
-        directly under the page h1; now that a `SectionHeading` opens the section
-        above it, the top rule was a third line inside 100px doing what the gap
-        and the heading's own hairline already do (R26.2). The bottom rule stays:
-        it separates the controls from what they control.
+        One row: what is being shown on the left, what narrows it on the right.
+        Until v3.3 this was two chip rows with the count underneath them; the
+        count and the controls answer the same question in the same breath, so
+        they belong on one line (R26.2). `flex-wrap` drops the selects below the
+        count rather than beside it once the row runs out of width.
       */}
-      <div className="border-border flex flex-col gap-s-4 border-b py-s-6">
-        <div
-          role="group"
-          aria-label="Filter by type"
-          className="flex flex-wrap items-center gap-s-2"
+      <div className="flex flex-wrap items-center justify-between gap-s-4">
+        <p
+          aria-live="polite"
+          {...{ [ARCHIVE_COUNT_ATTR]: "" }}
+          className="text-text-muted text-step-n1"
         >
-          {types.map((type) => (
-            <Chip
-              key={type}
-              label={type}
-              active={filter.type === type}
-              onClick={() => toggleType(type)}
-            />
-          ))}
-        </div>
+          {isFiltered
+            ? `${visible.length} of ${entries.length} entries`
+            : `${entries.length} entries`}
+        </p>
 
-        <div
-          role="group"
-          aria-label="Filter by year"
-          className="flex flex-wrap items-center gap-s-2"
-        >
-          {years.map((year) => (
-            <Chip
-              key={year}
-              label={String(year)}
-              active={filter.year === String(year)}
-              onClick={() => toggleYear(year)}
-            />
-          ))}
+        {/*
+          Two controls, not one. R10.4's deep link carries a type and a year at
+          once (`/?year=2025&type=ai#archive`), and a single `<select>` with
+          both sets as option groups could only ever hold one of them — it would
+          render a correctly filtered list whose control misreported the state.
+        */}
+        <div className="flex flex-wrap items-center gap-s-2">
+          <Select
+            label="Filter by type"
+            value={filter.type ?? ""}
+            placeholder="All types"
+            options={types.map((type) => ({ value: type, label: type }))}
+            onChange={(value) => apply({ ...filter, type: value || null })}
+          />
+          <Select
+            label="Filter by year"
+            value={filter.year ?? ""}
+            placeholder="All years"
+            options={years.map((year) => ({
+              value: String(year),
+              label: String(year),
+            }))}
+            onChange={(value) => apply({ ...filter, year: value || null })}
+          />
         </div>
       </div>
-
-      <p
-        aria-live="polite"
-        {...{ [ARCHIVE_COUNT_ATTR]: "" }}
-        className="text-text-muted mt-s-6 text-step-n1"
-      >
-        {isFiltered
-          ? `${visible.length} of ${entries.length} entries`
-          : `${entries.length} entries`}
-      </p>
 
       {/* R10.5 — an empty result explains itself and offers the way out. Set in
           type and space rather than as a dashed panel (R26.2). */}
@@ -228,7 +259,8 @@ export function WorkArchive({
         //
         // v3.1 — 2-up from sm, one column below. The tiles are taller than the
         // index rows they replaced, so the archive is three rows of two rather
-        // than a list; R10.6's field list is unchanged.
+        // than a list. R10.6's field list changed in v3.3 (§9.3), which is the
+        // card's business, not this list's.
         <ul className="mt-s-8 grid gap-s-6 sm:grid-cols-2">
           {visible.map((entry) => (
             // The data attributes are what the R10.4 prefilter selects on. They

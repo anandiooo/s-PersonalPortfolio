@@ -4,10 +4,9 @@ import Link from "next/link";
 import { Badge } from "@/components/ui/Badge";
 import type { ArchiveItem } from "@/lib/content";
 import { isPlaceholderSrc } from "@/lib/placeholder";
-import { formatDateRange, startYear } from "@/lib/dates";
 
 /**
- * Work card — SRS §25, §9.3 and §10 (amended v3.1).
+ * Work card — SRS §25, §9.3 and §10 (amended v3.1, v3.3).
  *
  * One tile, used by both sections of `/`. Until v3.1 this component switched
  * between a featured layout (cover beside text) and an archive row (year/type
@@ -16,9 +15,16 @@ import { formatDateRange, startYear } from "@/lib/dates";
  * grid around them differs. The grid is the parent's business, so the parent
  * owns `sizes` too.
  *
- * R9.6 / R10.6 — every field either section requires is below, in this order:
- * type and year in the eyebrow, then title, one-liner, role / team / duration,
- * outcome, technologies, cover. Nothing was dropped in the restyle.
+ * R9.6 / R10.6 (amended v3.3) — type and year in the eyebrow, then title,
+ * one-liner, technologies, cover. v3.3 took the other two blocks off, because
+ * six of them made the tile read as a résumé rather than as a work card:
+ *
+ *   - **role / team / duration.** §11.1's hero states all three, so the line was
+ *     the same facts twice, one click apart.
+ *   - **outcome.** The one field with no second home. It is still in the
+ *     frontmatter and still validated (§17.1, §34 — every entry states a number
+ *     or states what shipped), and each entry's `## Result` section carries the
+ *     substance in the body. So the site loses nothing; the card does.
  *
  * R9.7 — technologies stay last and small. R26.7 (v3.1) — a work card is a
  * filled surface; this is the only place on the site where one is permitted.
@@ -47,23 +53,13 @@ export function WorkCard({
     ([, href]) => typeof href === "string" && href.length > 0,
   ) as [string, string][];
 
-  /**
-   * R9.6 — duration is a required field on the card but `context.duration` is
-   * optional in the content model (§17.1). Falling back to the date range keeps
-   * the requirement met for an entry that never filled it in, rather than
-   * silently dropping it.
-   */
-  const duration =
-    entry.context?.duration ??
-    formatDateRange(entry.startDate, entry.endDate);
-
   return (
     <article className="bg-surface border-border relative flex h-full flex-col gap-s-4 rounded-[var(--radius)] border p-s-4 transition-colors duration-200 ease-out hover:border-text sm:p-s-6">
-      {/* R10.6 — type and year, as the eyebrow. */}
+      {/* R9.6 / R10.6 — type and year, as the eyebrow. */}
       <div className="flex flex-wrap items-center gap-s-3">
         <Badge>{entry.type}</Badge>
         <span className="text-text-muted font-mono text-step-n1 tabular-nums">
-          {startYear(entry.startDate)}
+          {entry.year}
         </span>
       </div>
 
@@ -97,18 +93,6 @@ export function WorkCard({
         <p className="text-text-muted max-w-[var(--measure)]">
           {entry.shortDescription}
         </p>
-
-        {/* R9.6 — role and team size are the credibility signals. */}
-        <p className="text-step-n1 text-text-muted">
-          {entry.role} ·{" "}
-          {entry.teamSize === 1 ? "Solo" : `Team of ${entry.teamSize}`} ·{" "}
-          {duration}
-        </p>
-
-        {/* E3 — an outcome states a number, or states what shipped. */}
-        {entry.outcome ? (
-          <p className="max-w-[var(--measure)]">{entry.outcome}</p>
-        ) : null}
 
         {/* R9.7 — secondary metadata, deliberately last and small. */}
         {entry.technologies.length > 0 ? (

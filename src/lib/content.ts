@@ -42,6 +42,11 @@ export type WorkEntry = WorkFrontmatter & {
  * `WorkEntry` objects would ship every MDX body to the browser inside the RSC
  * payload — ~4KB per entry that the list never renders (§30). This type is the
  * boundary: if a field is not here, the client cannot depend on it.
+ *
+ * v3.3 dropped `role`, `teamSize`, `outcome`, `context` and the raw dates from
+ * the projection, because `WorkCard` stopped rendering them. A field the card
+ * does not draw is payload the RSC serializer still has to send for every entry
+ * in the archive (R25.1). `year` stays because R10.2's chips select on it.
  */
 export type ArchiveItem = Pick<
   WorkEntry,
@@ -49,16 +54,10 @@ export type ArchiveItem = Pick<
   | "title"
   | "shortDescription"
   | "type"
-  | "role"
-  | "teamSize"
-  | "outcome"
   | "cover"
   | "coverAlt"
   | "technologies"
   | "links"
-  | "startDate"
-  | "endDate"
-  | "context"
 > & {
   /** R10.2 — precomputed so the client never parses a date to draw a chip. */
   year: number;
@@ -70,16 +69,10 @@ export function toArchiveItem(entry: WorkEntry): ArchiveItem {
     title: entry.title,
     shortDescription: entry.shortDescription,
     type: entry.type,
-    role: entry.role,
-    teamSize: entry.teamSize,
-    outcome: entry.outcome,
     cover: entry.cover,
     coverAlt: entry.coverAlt,
     technologies: entry.technologies,
     links: entry.links,
-    startDate: entry.startDate,
-    endDate: entry.endDate,
-    context: entry.context,
     year: startYear(entry.startDate),
   };
 }
