@@ -137,6 +137,57 @@ Three decisions you locked:
 _Verified:_ `pnpm typecheck` clean. `pnpm build`, `pnpm layout` and `pnpm budget`
 re-run against the restyled tree — see _Verification_.
 
+### 0b. Fewer fields, and two selects — the v3.3 amendment
+
+Your call, 2026-09-19: the cards carried too much and the archive's controls took
+two rows to say one thing. Cutting is what makes them clean. Asked which of the
+card's six blocks to take off, you named two — **role · team · duration** and
+**outcome** — and left the eyebrow, title, one-liner, technologies and cover
+alone. The controls became **one row: the count on the left, two selects on the
+right**.
+
+- **The two cuts are not the same cut.** Role, team size and duration are all
+  three already on §11.1's hero, so the line was the card repeating the case
+  study one click away. Outcome has no second home: it stays in the frontmatter
+  and still validates (§17.1, §34), and each entry's `## Result` section carries
+  the substance, but no template renders the field itself any more. If that
+  turns out to be the wrong trade it is one conditional in `WorkCard` to undo.
+- **The archive is where it shows.** §9.3 renders three tiles; §10 renders all
+  sixteen, so the two lines were sixteen times the noise there. Nothing about
+  the grid, the `+`, the stretched link or the external links changed.
+- **Two selects, not one.** R10.4's deep link carries a type *and* a year
+  (`/?year=2025&type=ai#archive`). One `<select>` with both sets as option
+  groups could hold only one at a time, so a url with both would render a
+  correctly filtered list whose control misreported the state — a worse failure
+  than the clutter it fixed. You picked this over the single-control version.
+- **Native, and that is the whole trick.** Keyboard handling, type-ahead, the
+  touch picker and the announcement come from the platform; a custom listbox
+  would be a focus trap, an outside-click handler and a roving tabindex
+  rebuilding what already ships. `appearance-none` plus a chevron SVG is the
+  entire restyle — the pulldown arrow is the one part of a `<select>` the design
+  language cannot reach.
+- **R29.6 was a mechanism, not a requirement.** It said "chips expose
+  aria-pressed"; a select announces its own value, so there is nothing to press.
+  It now reads "filter controls expose their active state", and R29.9 is met
+  *more* plainly than before — the control spells out "product" or "2026"
+  instead of relying on the accent fill the chips used.
+- **The active state drops the accent.** R26.1 keeps the accent for links and
+  CTAs, so a set control reads full-contrast against a muted placeholder. The
+  chips' `bg-accent` fill was the one place the accent was decoration.
+- **`ArchiveItem` narrowed with it.** It is the RSC boundary for the client-side
+  list, so `role`, `teamSize`, `outcome`, `context` and the raw dates were being
+  serialised for every entry to draw pixels nobody sees (R25.1). `year` stays —
+  R10.2's controls select on it, and the eyebrow reads it instead of parsing a
+  date.
+- **The prefilter is untouched.** R10.2 and R10.4 select on `data-archive-item`,
+  `data-type` and `data-year` on the `<li>`, not on the card or the controls.
+- **No new client component, no new dependency, no new token.** `globals.css` is
+  untouched; `WorkArchive` was already a client component, and a `<select>` adds
+  no JS of its own. R25.1 stays at 2 of 3.
+
+_Verified:_ `pnpm typecheck` and `pnpm lint` clean; `pnpm build` and
+`pnpm audit:html` re-run — see _Verification_.
+
 ### 1. Design system — the §26.1 amendment
 
 The site read as "plain" because R26.2 ("hierarchy MUST be carried by type scale

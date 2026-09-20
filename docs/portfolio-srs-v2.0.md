@@ -1,6 +1,6 @@
 Portfolio Website — Software Requirements Specification
 Version: 2.0 (full build spec) Supersedes: v1.1, v1.2 Date: September 2026 Status: Approved for implementation
-Amendments: v2.1, v2.2 (2026-09-17), v3.0 (2026-09-19), v3.1 (2026-09-19), v3.2 (2026-09-19) — each marked in place where it applies.
+Amendments: v2.1, v2.2 (2026-09-17), v3.0 (2026-09-19), v3.1 (2026-09-19), v3.2 (2026-09-19), v3.3 (2026-09-19) — each marked in place where it applies.
 
 v3.0 is the one-page restructure. The site is now a single page whose navbar
 scrolls between sections, and a case study opens as a modal over that page
@@ -22,6 +22,17 @@ v3.2 is a width pass. The content column narrows to 950px via a new `--page`
 token, and the case-study modal's panel widens to 900px. No requirement changes:
 the modal's extra width is R11.14's frame answering to the design reference, and
 the narrower column is §26.1 alone.
+
+v3.3 narrows the card and the archive's controls. R9.6 and R10.6 each lose two
+fields — the role / team / duration line and the outcome line — because a tile
+carrying six blocks reads as a résumé rather than as a card, and §10's grid
+multiplies that by sixteen. The two chip rows above the archive become two
+native `<select>`s on one row with the count line, which rewrites R10.2's
+"chips" and restates R29.6 as an outcome rather than an ARIA attribute. §9.3,
+§10, §23, §25 and §29 carry the changes; everything else stands. This is the
+first amendment that **takes a field off the rendered site rather than
+rearranging it**, and §9.3 records which of the two has a second home and which
+does not.
 
 Table of Contents
 Part I — Product
@@ -253,7 +264,7 @@ Prohibited copy: "and things I find interesting", "passionate about", "aspiring"
 9.3 Featured Work
 ID Requirement
 R9.5 Exactly 3 entries, selected by priority: 1..3. Build MUST fail if the count ≠ 3.
-R9.6 Each card MUST show: title, one-line description, role, team size, duration, outcome line, and at least one of live/repo link.
+R9.6 Each card MUST show: title, one-line description, technologies, cover, and at least one of live/repo link.
 R9.7 Technologies MUST render as secondary metadata, never as the card headline.
 R9.8 Cards MUST be stacked vertically on mobile, not a horizontal scroller.
 
@@ -273,6 +284,29 @@ the whole tile (`after:inset-0` against a `relative` card) so a click anywhere o
 it opens the case study, and a second link to the same destination would be a
 duplicate for a screen reader. The external links sit above that overlay via
 `z-10`, which is why they stay clickable and the `+` does not.
+
+AMENDED v3.3 (2026-09-19). R9.6's field list loses the role / team / duration
+line and the outcome line. The tile carries four blocks plus its cover now —
+eyebrow, title, one-liner, technologies — and the v3.1 sentence above that says
+the field list is unchanged is superseded by this paragraph.
+
+    The two fields are not the same kind of loss, and the difference is the
+    reason this is an amendment rather than a quiet deletion:
+
+      role / team / duration  §11.1's hero states all three, so the card was
+                              repeating itself one click away. Nothing leaves
+                              the site.
+      outcome                 Has no second home. It stays in the frontmatter
+                              and still validates (§17.1, §34 — an outcome
+                              states a number or states what shipped), and
+                              every entry's `## Result` section carries the
+                              substance in the body, but **no template renders
+                              the field itself any more**. Re-rendering it is
+                              one conditional in `WorkCard` if that turns out
+                              to have been the wrong trade.
+
+    R9.7 is untouched and now does more work: with the outcome gone, the
+    technologies line is the only secondary metadata left on the tile.
 9.4 Trajectory
 ID Requirement
 R9.9 Trajectory MUST occupy one screen or less and MUST NOT be a separate route.
@@ -305,11 +339,11 @@ AMENDED v3.0 (Sept 2026). Short About and §13's About were two descriptions of
 10. Work Archive (section 02 of /, anchor #archive)
     ID Requirement
     R10.1 Single page listing all entries, newest first.
-    R10.2 Filter chips for year and type. State MUST be reflected in the URL query string.
+    R10.2 Filter controls for year and type. State MUST be reflected in the URL query string.
     R10.3 Filtering MUST be client-side over pre-rendered items (no route change, no refetch).
     R10.4 Deep links (/?year=2025&type=ai#archive) MUST render correctly on first paint.
     R10.5 Empty filter result MUST show a message and a reset action.
-    R10.6 Each row/card MUST show: title, one-liner, year, type, role, outcome (if present), cover thumbnail.
+    R10.6 Each row/card MUST show: title, one-liner, year, type, technologies, cover thumbnail.
     R10.7 Entries MUST NOT be paginated in V1.
     R10.8 (v3.0) The archive MUST NOT be a route of its own.
 
@@ -338,6 +372,38 @@ AMENDED v3.1 (2026-09-19). The archive is a 2-up grid of the same tiles §9.3
     are untouched — the prefilter selects on `data-archive-item`, `data-type` and
     `data-year`, which are still on the `<li>` and not on anything this pass
     moved.
+
+AMENDED v3.3 (2026-09-19). The archive's controls are **two native `<select>`s
+    on one row with the count line**, replacing the two chip rows that sat above
+    it. R10.2's "chips" is now "controls"; everything it requires of them is
+    unchanged.
+
+    **Two of them, not one.** R10.4's deep link carries a type *and* a year at
+    once (`/?year=2025&type=ai#archive`), and a single `<select>` holding both
+    sets as option groups could express only one at a time — it would render a
+    correctly filtered list whose control misreported the state, which is a
+    worse failure than the chips' clutter. Each control keeps an empty "All
+    types" / "All years" option, which is the state R10.5's reset returns to and
+    the filter's neutral value in the URL.
+
+    **Native, not a custom listbox.** The platform brings keyboard handling,
+    type-ahead, the touch picker and the announcement; a custom one would be a
+    focus trap, an outside-click handler and a roving tabindex reimplementing
+    what already ships. R29.6 changes with it — see §29.
+
+    R10.6 loses `role` and `outcome` in the same pass — see §9.3 for what each
+    one costs. The archive is where that matters most: it renders every entry, so
+    those two lines were sixteen times the noise the featured row carried three
+    times. R10.6 gains `technologies`, because the tiles show it and the
+    requirement had never named it.
+
+    Nothing else in §10 moves. The data attributes R10.2 and R10.4 depend on are
+    on the `<li>`, not on the card or the controls, so the prefilter is
+    untouched by this pass — as it was by v3.1.
+
+    `ArchiveItem` (`src/lib/content.ts`) narrows with the requirement: it is the
+    RSC boundary for the client-side list, so a field the card no longer draws is
+    payload the serializer still sent for every entry (R25.1).
 11. Case Study (/work/[slug])
     11.1 Page frame
     HERO title · one-liner · role · team size · dates · context badge · links
@@ -705,7 +771,7 @@ No backend. No database. No auth. No CMS.
     │ │ │ MetricGrid, RelatedWork
     │ │ ├── photo/ PhotoGrid, Lightbox
     │ │ ├── mdx/ MDXComponents, Figure, Callout, Prose
-    │ │ └── ui/ Button, Chip, Badge, Reveal, SectionHeading, Modal
+    │ │ └── ui/ Button, Badge, Reveal, SectionHeading, Modal
     │ │
     │ ├── lib/
     │ │ ├── content.ts loaders
@@ -778,7 +844,7 @@ AMENDED v3.0 (Sept 2026). Two things in this tree are load-bearing and would
     Lightbox Photo Yes, lazy Dynamic import on first click
     Modal UI Yes, case-study chunk Dialog shell; focus trap; R11.10–R11.12
     Reveal UI Yes IntersectionObserver, ~1KB
-    Button / Chip / Badge UI No
+    Button / Badge UI No
     SectionHeading UI No
     R25.1 Total client components on / MUST be ≤ 3 (Header, WorkArchive).
 
@@ -988,7 +1054,7 @@ R29.2 Single h1 per page; heading levels never skip.
 R29.3 All interactive elements keyboard reachable with a visible focus ring.
 R29.4 Lightbox: focus trap, Esc closes, focus restored on close, aria-modal. (v3.0: the case-study modal meets the same bar — R11.10.)
 R29.5 Every image has meaningful alt; decorative images use alt="".
-R29.6 Filter chips expose aria-pressed.
+R29.6 Filter controls expose their active state.
 R29.7 Skip-to-content link as first focusable element.
 R29.8 Full content available with JavaScript disabled, except the lightbox.
 R29.9 Colour is never the sole carrier of meaning.
@@ -1004,6 +1070,22 @@ AMENDED v3.0 (Sept 2026). R29.2 on `/` reads: one h1, the hero's name. The six
     is `scroll-margin-top` on the section itself, applied to `[id]` rather than
     to a list of ids so a section added later cannot silently forget it; it has
     no effect on anything that is not scrolled to.
+
+AMENDED v3.3 (2026-09-19). R29.6 named `aria-pressed`, which is the mechanism a
+    toggle button uses and not a requirement in itself. The archive's controls
+    are native `<select>`s now (§10), so there is nothing to press: a select
+    announces its own selected value as part of being a select.
+
+    The requirement is restated as the outcome it was always after — **the
+    active filter is exposed to assistive technology** — and the selects meet it
+    without any ARIA at all. R29.9 is met more plainly than the chips met it: the
+    control spells out its value ("product", "2026") instead of relying on a
+    fill colour, so the state survives a screen reader, a greyscale print and a
+    reader who cannot distinguish the accent.
+
+    Both controls carry an `aria-label` ("Filter by type", "Filter by year"),
+    because they have no visible label — the placeholder option is a value, not
+    a name.
 
 30. Performance Budgets
 30.1 Budgets
