@@ -6,8 +6,9 @@ import { site } from "@site";
  * `/maintenance` is not in SRS §7's route list. It is an addition, flagged in
  * docs/status.md, and it exists for exactly one reason: while the site is being
  * reworked, a visitor should get a deliberate status page instead of a
- * half-finished one. It is reachable only as the destination of the redirect
- * that `SITE_MODE=maintenance` installs — see `next.config.ts`.
+ * half-finished one. It is reachable only while `SITE_MODE=maintenance` — and
+ * only as the destination of that redirect, because the same switch sends a
+ * direct visit home when the site is live. See `src/proxy.ts`.
  *
  * The copy lives in site.config.ts (R23.1), so pausing the site never requires
  * editing this file.
