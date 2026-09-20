@@ -19,6 +19,10 @@ import { site } from "@site";
  * they were: R31.1's per-entry card is the reason this site has a sitemap at
  * all, and v3.0 deliberately left `/work/[slug]` a real route so those URLs keep
  * working.
+ *
+ * v3.4 — `/photography` goes the same way as the other two. It 301s to `/#about`
+ * now that photography is a paragraph inside About, so the last entry here is
+ * gone and the sitemap is `/` plus the case studies.
  */
 
 /**
@@ -45,12 +49,5 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "yearly" as const,
       priority: 0.8,
     })),
-    {
-      // R12.1 — photography is deliberately last and lowest: it is adjacent to
-      // the work, not equal to it (§4), and §31 ranks it below everything else.
-      url: `${site.url}/photography`,
-      changeFrequency: "yearly",
-      priority: 0.4,
-    },
   ];
 }

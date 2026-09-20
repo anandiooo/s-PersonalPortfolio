@@ -37,10 +37,14 @@ import type { ArchiveItem } from "@/lib/content";
 type Filter = { type: string | null; year: string | null };
 
 /**
- * `next/image` sizes for a tile in this list's grid — 2-up from sm. The section
+ * `next/image` sizes for a tile in this list's grid — 3-up from lg. The section
  * owns the grid, so the section owns this; a tile cannot infer its own cell.
+ *
+ * v3.4 — the third column is the main lever on card size. See `dense` in
+ * `WorkCard` for what else moved.
  */
-const CARD_SIZES = "(max-width: 640px) 100vw, 50vw";
+const CARD_SIZES =
+  "(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw";
 
 const NO_FILTER: Filter = { type: null, year: null };
 
@@ -261,7 +265,13 @@ export function WorkArchive({
         // index rows they replaced, so the archive is three rows of two rather
         // than a list. R10.6's field list changed in v3.3 (§9.3), which is the
         // card's business, not this list's.
-        <ul className="mt-s-8 grid gap-s-6 sm:grid-cols-2">
+        //
+        // v3.4 — 3-up from lg, and the tile itself is the denser one (`dense`).
+        // Six entries now fit in two rows where they took three, which is §10's
+        // archive doing its job: the reader scans an index rather than paging
+        // through it. The gap is unchanged even though the columns are narrower
+        // — the tiles shrank, the breathing room between them did not.
+        <ul className="mt-s-8 grid gap-s-6 sm:grid-cols-2 lg:grid-cols-3">
           {visible.map((entry) => (
             // The data attributes are what the R10.4 prefilter selects on. They
             // stay after hydration: they cost nothing and keep the markup and
@@ -272,7 +282,7 @@ export function WorkArchive({
               data-type={entry.type}
               data-year={entry.year}
             >
-              <WorkCard entry={entry} sizes={CARD_SIZES} />
+              <WorkCard entry={entry} sizes={CARD_SIZES} dense />
             </li>
           ))}
         </ul>

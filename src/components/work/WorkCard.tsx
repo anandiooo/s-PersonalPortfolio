@@ -45,16 +45,53 @@ export function WorkCard({
    * slot and render it soft.
    */
   sizes,
+  /**
+   * v3.4 — the archive's tile, one notch smaller than the featured one.
+   *
+   * §10's archive is an index and §9.3's featured row is a pitch, so the two
+   * want different densities: the archive is read by scanning, and every entry
+   * visible at once is one the reader does not have to go looking for.
+   * R26.6 asks for exactly this — "where an entry has weak imagery, reduce
+   * whitespace rather than inflating the layout around it" — and every cover on
+   * this site is still a placeholder, so the tiles that surround them are the
+   * thing to tighten.
+   *
+   * Not a uniform scale-down. Three things move and one deliberately does not:
+   *
+   *   - the padding and inner gaps step down, so the tile loses frame rather
+   *     than content;
+   *   - the one-liner steps down to the metadata size, which is what makes the
+   *     title the only large thing on the card (R26.2 wants hierarchy from the
+   *     type scale, and this is where the scale has room to say it);
+   *   - the cover goes 16/10 → 16/9. A tile in a three-column grid is narrower
+   *     than the text inside it wants to be, so the image gives up height, not
+   *     width;
+   *   - the title keeps its step. Shrinking it with everything else would scale
+   *     the card without changing what it says — and the title is the one thing
+   *     on the tile a reader is actually looking for.
+   *
+   * Everything the card must carry is unchanged: R9.6/R10.6's field list,
+   * R9.7's technologies, the badge, the hover, the stretched link and the `z-10`
+   * on the evidence links. Only their frame is smaller.
+   */
+  dense = false,
 }: {
   entry: ArchiveItem;
   sizes: string;
+  dense?: boolean;
 }) {
   const links = Object.entries(entry.links).filter(
     ([, href]) => typeof href === "string" && href.length > 0,
   ) as [string, string][];
 
   return (
-    <article className="bg-surface border-border relative flex h-full flex-col gap-s-4 rounded-[var(--radius)] border p-s-4 transition-colors duration-200 ease-out hover:border-text sm:p-s-6">
+    <article
+      className={[
+        "bg-surface border-border relative flex h-full flex-col rounded-[var(--radius)] border",
+        "transition-colors duration-200 ease-out hover:border-text",
+        dense ? "gap-s-3 p-s-4" : "gap-s-4 p-s-4 sm:p-s-6",
+      ].join(" ")}
+    >
       {/* R9.6 / R10.6 — type and year, as the eyebrow. */}
       <div className="flex flex-wrap items-center gap-s-3">
         <Badge>{entry.type}</Badge>
@@ -63,7 +100,11 @@ export function WorkCard({
         </span>
       </div>
 
-      <div className="flex flex-col gap-s-3">
+      <div
+        className={
+          dense ? "flex flex-col gap-s-2" : "flex flex-col gap-s-3"
+        }
+      >
         {/*
           The tile's one link into the case study — and, through the `::after`
           below, its only one anywhere on the card's surface.
@@ -90,7 +131,13 @@ export function WorkCard({
           </Link>
         </h3>
 
-        <p className="text-text-muted max-w-[var(--measure)]">
+        <p
+          className={[
+            "text-text-muted max-w-[var(--measure)]",
+            // v3.4 — see `dense` above: the one-liner is what steps down.
+            dense ? "text-step-n1" : "",
+          ].join(" ")}
+        >
           {entry.shortDescription}
         </p>
 
@@ -107,7 +154,13 @@ export function WorkCard({
         grid stretches every tile in it to the same height, and this pushes the
         image to the foot of whichever one has the least text.
       */}
-      <div className="mt-auto flex flex-col gap-s-4">
+      <div
+        className={
+          dense
+            ? "mt-auto flex flex-col gap-s-3"
+            : "mt-auto flex flex-col gap-s-4"
+        }
+      >
         <Image
           src={entry.cover}
           alt={entry.coverAlt}
@@ -118,7 +171,10 @@ export function WorkCard({
           // R15.2 — a broken cover degrades to the page colour. The fixed ratio
           // keeps one row's images on one baseline and stops the tile reflowing
           // as they load (CLS, §30.1).
-          className="bg-bg border-border aspect-16/10 w-full rounded-[var(--radius)] border object-cover"
+          className={[
+            "bg-bg border-border w-full rounded-[var(--radius)] border object-cover",
+            dense ? "aspect-16/9" : "aspect-16/10",
+          ].join(" ")}
         />
 
         <div className="flex items-end gap-s-4">

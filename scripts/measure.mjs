@@ -16,14 +16,22 @@
  * (§22, brief §4).
  *
  * Usage: node scripts/measure.mjs <width> <height> <name ...>
- *        node scripts/measure.mjs 375 667 home photography work-chiro
+ *        node scripts/measure.mjs 375 667 home work-chiro
+ *        node scripts/measure.mjs 1440 900 home#archive
  * Input:  .shots/<name>.html  from `node scripts/shoot.mjs`
  * Output: report on stdout, plus .shots/<name>-<width>.png
+ *
+ * A name may carry a fragment (`home#archive`): the page is measured at the top
+ * and then scrolled to that id for the screenshot, so a section far below the
+ * fold can be looked at without shooting a viewport thousands of pixels tall.
  *
  * v3.0 — the R9.1 hero check still applies to `home`, but `home` is now the
  * whole site: the fold measurement is unchanged, and the sections below it are
  * measured by the R28.8 overflow scan like any other page. `work` and `about`
  * are no longer separate shots — they are sections of `home`.
+ *
+ * v3.4 — `photography` is not a shot either, for the same reason. Its section is
+ * inside `home` now, so it is covered by the `home` overflow scan.
  */
 import { spawn } from "node:child_process";
 import fs from "node:fs";
@@ -259,7 +267,22 @@ try {
   const browserWs = await connect();
   const browser = await open(browserWs);
 
-  for (const name of names) {
+  for (const raw of names) {
+    /**
+     * v3.4 — a name may carry a fragment (`home#archive`), which scrolls the
+     * document before the screenshot. The measurements still run with the
+     * document at the top: R9.1's fold check reads `getBoundingClientRect`, so a
+     * scrolled page would report the hero at a negative offset and fail for a
+     * reason that has nothing to do with the layout. Scroll last, for the eye.
+     *
+     * This exists because the one-page restructure put the archive and the about
+     * section thousands of pixels below the fold, where a viewport capture of
+     * the top of `/` can never see them.
+     */
+    const hashAt = raw.indexOf("#");
+    const name = hashAt === -1 ? raw : raw.slice(0, hashAt);
+    const anchor = hashAt === -1 ? null : raw.slice(hashAt + 1);
+
     const src = path.join(SHOTS, `${name}.html`);
     if (!fs.existsSync(src)) {
       console.error(`✗ ${name}: run \`node scripts/shoot.mjs\` first`);
@@ -295,9 +318,20 @@ try {
     });
     const m = result.value;
 
+    if (anchor) {
+      // `behavior: "instant"` because the site sets `scroll-behavior: smooth`
+      // (globals.css) and Chrome scales a smooth scroll's duration with the
+      // distance — from the top of `/` to the About section that animation is
+      // still running when the capture fires, and the shot lands mid-flight.
+      await page.send("Runtime.evaluate", {
+        expression: `document.getElementById(${JSON.stringify(anchor)})?.scrollIntoView({ behavior: "instant", block: "start" })`,
+      });
+      await sleep(250);
+    }
+
     const shot = await page.send("Page.captureScreenshot", { format: "png" });
     fs.writeFileSync(
-      path.join(SHOTS, `${name}-${width}.png`),
+      path.join(SHOTS, `${name}${anchor ? `-${anchor}` : ""}-${width}.png`),
       Buffer.from(shot.data, "base64"),
     );
 

@@ -38,13 +38,6 @@ if (!fs.existsSync(APP)) {
  */
 const ROUTES = [
   { route: "/", file: "index.html", indexable: true, chrome: true, contact: true },
-  {
-    route: "/photography",
-    file: "photography.html",
-    indexable: true,
-    chrome: true,
-    contact: true,
-  },
   // R7.2 — one case study stands in for all six; they share a single template.
   {
     route: "/work/chiro",
@@ -126,10 +119,15 @@ for (const { route, file, indexable, chrome, contact } of ROUTES) {
   // deliberate act, not something that slips past a check nobody was making.
   if (contact) {
     check(route, "R8.10 real mailto: link", /href="mailto:[^"]+@/.test(html));
+    // R14.2 — both attributes on one anchor, in either order. Attribute order is
+    // not meaningful in HTML, and it is not stable here either: React serializes
+    // props in the order the component passes them, so a link built by `Button`
+    // and one hand-written in a footer legitimately differ. The lookaheads assert
+    // the pair without asserting a sequence.
     check(
       route,
       "R14.2 CV link uses download attribute",
-      /<a\b[^>]*href="\/cv\.pdf"[^>]*download=/.test(html),
+      /<a\b(?=[^>]*href="\/cv\.pdf")(?=[^>]*\bdownload=)[^>]*>/.test(html),
     );
   } else {
     check(
@@ -189,52 +187,55 @@ for (const { route, file, indexable, chrome, contact } of ROUTES) {
   );
 
   // ---- §12.1 photography containment --------------------------------------
-  // A correctness requirement, not a style note (brief §2). The gallery lives
-  // under /photography/; the About portrait under /about/ is the one exception
-  // R12.3 allows.
+  // A correctness requirement, not a style note (brief §2). `gallery` is every
+  // image served out of `public/photography/`; the `/about/` portrait is the
+  // one exception R12.3 allows, and it is excluded here by prefix rather than
+  // by name, so moving it or renaming it does not quietly widen the exemption.
   //
-  // v3.0 added a second exception, and it is carved out narrowly on purpose:
-  // `/` now ends with a three-photograph teaser (R12.3 as amended), so the
-  // images are allowed there — but only inside the section that renders them,
-  // and only up to three. Exempting the route outright was the tempting version
-  // and it is the wrong one: it would let the whole gallery quietly move onto
-  // the homepage, which is the exact outcome R12.1 exists to prevent.
-  if (route !== "/photography") {
-    const gallery = imgs
-      .map((t) => attr(t, "src") ?? "")
-      .filter((src) => /(?:^|%2F|\/)photography(?:%2F|\/)/.test(src));
+  // v3.0 allowed a three-photograph teaser on `/`. v3.4 keeps the same carve-out
+  // and the same narrowness — the photographs are allowed on `/` only inside the
+  // About subsection that renders them, and only up to three. Exempting the
+  // route outright would let the whole gallery quietly move onto the homepage,
+  // which is the exact outcome R12.1 exists to prevent. Every other audited
+  // route must carry none at all.
+  const gallery = imgs
+    .map((t) => attr(t, "src") ?? "")
+    .filter((src) => /(?:^|%2F|\/)photography(?:%2F|\/)/.test(src));
 
-    if (route === "/") {
-      const anchor = html.indexOf('id="photography"');
-      const open = anchor === -1 ? -1 : html.lastIndexOf("<section", anchor);
-      const next = anchor === -1 ? -1 : html.indexOf("<section", anchor + 1);
-      const teaser =
-        open === -1 ? "" : html.slice(open, next === -1 ? undefined : next);
+  if (route === "/") {
+    // Scoped to the subsection the photographs live in: from its heading back to
+    // the enclosing block, forward to the next section. The retired standalone
+    // route anchored on `id="photography"`; v3.4 anchors on the heading
+    // `AboutPhotography` renders, which is the only place they may appear.
+    const anchor = html.indexOf('id="photography-heading"');
+    const open = anchor === -1 ? -1 : html.lastIndexOf("<div", anchor);
+    const next = anchor === -1 ? -1 : html.indexOf("<section", anchor);
+    const subsection =
+      open === -1 ? "" : html.slice(open, next === -1 ? undefined : next);
 
-      const inTeaser = gallery.filter((src) => teaser.includes(src));
-      check(
-        route,
-        "R12.3 teaser carries at most 3 photographs",
-        inTeaser.length > 0 && inTeaser.length <= 3,
-        `${inTeaser.length}`,
-      );
-      check(
-        route,
-        "R12.1/R12.2 no gallery photograph outside the teaser",
-        inTeaser.length === gallery.length,
-        gallery
-          .filter((src) => !teaser.includes(src))
-          .slice(0, 2)
-          .join(", "),
-      );
-    } else {
-      check(
-        route,
-        "R12.1/R12.2 no gallery photograph outside /photography",
-        gallery.length === 0,
-        gallery.slice(0, 2).join(", "),
-      );
-    }
+    const inSubsection = gallery.filter((src) => subsection.includes(src));
+    check(
+      route,
+      "R12.3 the photography subsection carries at most 3 photographs",
+      inSubsection.length > 0 && inSubsection.length <= 3,
+      `${inSubsection.length}`,
+    );
+    check(
+      route,
+      "R12.1/R12.2 no gallery photograph outside the subsection",
+      inSubsection.length === gallery.length,
+      gallery
+        .filter((src) => !subsection.includes(src))
+        .slice(0, 2)
+        .join(", "),
+    );
+  } else {
+    check(
+      route,
+      "R12.1/R12.2 no gallery photograph on this route",
+      gallery.length === 0,
+      gallery.slice(0, 2).join(", "),
+    );
   }
 
   // ---- External links ------------------------------------------------------
@@ -312,7 +313,7 @@ if (!check("/", "R31.4 JSON-LD present", Boolean(ld))) {
   }
 }
 
-// R9.5 — exactly three featured entries in the "Selected work" section.
+// R9.5 — exactly three featured entries in the "Latest Work" section.
 //
 // Scoped to that section on purpose: R9.5 is about the featured section — the
 // one labelled by `featured-heading` — not about how many work links the
@@ -334,35 +335,49 @@ const featured = new Set(
 );
 check(
   "/",
-  "R9.5 exactly 3 featured entries (in Selected work)",
+  "R9.5 exactly 3 featured entries (in Latest Work)",
   featured.size === 3,
   `${featured.size} distinct: ${[...featured].join(", ")}`,
 );
 
-// R12.12 — the lightbox is code-split and must not be in the initial paint.
-const photo = fs.readFileSync(path.join(APP, "photography.html"), "utf8");
+// R12.12 — the lightbox must not be in the initial paint. It was a code-split
+// chunk on `/photography`; v3.4 retired both the route and the component, so
+// this now asserts the stronger thing: no dialog markup reached `/` either.
 check(
-  "/photography",
-  "R12.12 lightbox not in initial HTML",
-  !/aria-modal|role="dialog"/.test(photo),
+  "/",
+  "R12.12 no lightbox dialog in initial HTML",
+  !/aria-modal|role="dialog"/.test(home),
 );
 
-// R20.8 — lazy below the first row; the first row stays eager so it can be LCP.
-const lazy = (photo.match(/loading="lazy"/g) ?? []).length;
-const eager = (photo.match(/loading="eager"/g) ?? []).length;
-check("/photography", "R20.8 gallery lazy-loads below the first row", lazy > 0);
-notes.push(`/photography  ${eager} eager + ${lazy} lazy image(s)`);
-
-// R20.6 — the gallery must not go through runtime optimization (Vercel quota).
-const optimized = [
-  ...photo.matchAll(/<img\b[^>]*src="(\/_next\/image[^"]*)"/g),
-];
-check(
-  "/photography",
-  "R20.6 gallery is not runtime-optimized",
-  optimized.length === 0,
-  `${optimized.length} image(s) via /_next/image`,
+/**
+ * R20.6 / R20.8 — the photographs, now on `/` rather than a route of their own.
+ *
+ * Both checks are scoped to the gallery images rather than to the whole page:
+ * `/` carries work covers through `next/image` (R20.3), and those are supposed
+ * to be runtime-optimized. Asserting "nothing on `/` goes through /_next/image"
+ * would fail on the covers and say nothing about the photographs.
+ */
+const gallerySrcs = tags(home, "img")
+  .map((t) => attr(t, "src") ?? "")
+  .filter((src) => /(?:^|%2F|\/)photography(?:%2F|\/)/.test(src));
+const galleryTags = tags(home, "img").filter((t) =>
+  gallerySrcs.includes(attr(t, "src") ?? ""),
 );
+
+check(
+  "/",
+  "R20.6 photographs are not runtime-optimized",
+  gallerySrcs.length > 0 && gallerySrcs.every((src) => !src.startsWith("/_next/image")),
+  `${gallerySrcs.filter((s) => s.startsWith("/_next/image")).length} via /_next/image`,
+);
+// R20.8 — the photographs are below the fold in the About section, so they all
+// lazy-load. `next/image` would otherwise eager-load anything it thinks is LCP.
+check(
+  "/",
+  "R20.8 photographs load lazily",
+  galleryTags.length > 0 && galleryTags.every((t) => /loading="lazy"/.test(t)),
+);
+notes.push(`/  ${galleryTags.length} photograph(s), all lazy + unoptimized`);
 
 // R31.3 — sitemap and robots are generated from content.
 const sitemap = path.join(APP, "sitemap.xml.body");
@@ -372,7 +387,6 @@ if (check("/sitemap.xml", "R31.3 generated", fs.existsSync(sitemap))) {
   const urls = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
   for (const expected of [
     "/",
-    "/photography",
     "/work/chiro",
   ]) {
     check(
@@ -399,7 +413,7 @@ if (failures.length === 0) {
   console.log(`✓ ${ROUTES.length} routes audited, no violations\n`);
   console.log(
     "  Still manual (§35): contrast, focus order, keyboard pass through the\n" +
-      "  lightbox, real-device layout at 375px, LCP, OG previews in Slack/LinkedIn.\n",
+      "  case-study modal, real-device layout at 375px, LCP, OG previews.\n",
   );
   process.exit(0);
 }

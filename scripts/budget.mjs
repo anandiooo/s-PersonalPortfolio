@@ -28,11 +28,17 @@ const STATIC = path.join(ROOT, ".next");
  * own 120KB row rather than gaining a second one: §30.1 budgets the route a
  * visitor loads, and `/` is still one route. If the merged page ever fails this
  * row, the archive's `FilterChips` is the first thing to look at (§25).
+ *
+ * v3.4 — `/photography` is gone, and with it the 160KB row. That row existed
+ * because the gallery route was the one place a lightbox chunk could ship;
+ * there is no gallery route and no lightbox now, so the photographs cost `/`
+ * nothing it was not already paying. Deleting the row rather than folding it
+ * into `/`'s is deliberate: `/`'s budget must not quietly grow to accommodate a
+ * route that no longer exists.
  */
 const BUDGETS = [
   { route: "/", html: "index.html", kb: 120 },
   { route: "/work/[slug]", html: path.join("work", "chiro.html"), kb: 140 },
-  { route: "/photography", html: "photography.html", kb: 160 },
 ];
 
 /**

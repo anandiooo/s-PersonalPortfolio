@@ -17,8 +17,8 @@
     "validate": "node scripts/validate-content.ts",
     "placeholders": "node scripts/make-placeholders.mjs",
     "audit:html": "node scripts/audit-html.mjs && node scripts/check-prefilter.mjs && node scripts/check-contrast.mjs",
-    "layout": "node scripts/shoot.mjs / /work/chiro /photography /404 && node scripts/measure.mjs 375 667 home work-chiro photography 404",
-    "layout:desktop": "node scripts/shoot.mjs / /work/chiro /photography /404 && node scripts/measure.mjs 1440 900 home work-chiro photography 404",
+    "layout": "node scripts/shoot.mjs / /work/chiro /404 && node scripts/measure.mjs 375 667 home work-chiro 404",
+    "layout:desktop": "node scripts/shoot.mjs / /work/chiro /404 && node scripts/measure.mjs 1440 900 home work-chiro 404",
     "budget": "node scripts/budget.mjs",
     "verify": "pnpm lint && pnpm typecheck && pnpm build && pnpm run audit:html && pnpm budget"
   },

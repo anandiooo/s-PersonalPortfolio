@@ -31,8 +31,15 @@ import { useEffect, useState } from "react";
  */
 
 /**
- * R8.5 — Photography after Work, and Home leads because the bar no longer
+ * R8.5 — the bar's items in reading order. Home leads because the bar no longer
  * carries the name. This array is the only place the order is expressed.
+ *
+ * v3.4 — Photography is gone with its section. R8.5 ("Photography after Work")
+ * and R12.5 ("nav label MUST be the plain word Photography") were both about
+ * giving the gallery a place in this bar; with photography folded into About as
+ * a paragraph (§12.1, v3.4) there is no section left for an item to point at,
+ * and a link to `#about` labelled "Photography" would name a destination
+ * something it is not.
  *
  * `id` is the section on `/`. The bar is shared by every route (it lives in
  * `(site)/layout.tsx`), so off `/` these become cross-route hashes: `/#work`.
@@ -42,7 +49,6 @@ import { useEffect, useState } from "react";
 const NAV = [
   { id: "home", label: "Home" },
   { id: "work", label: "Work" },
-  { id: "photography", label: "Photography" },
   { id: "about", label: "About" },
 ] as const;
 

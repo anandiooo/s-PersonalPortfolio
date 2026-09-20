@@ -18,26 +18,17 @@ import { site } from "@site";
 const DEFAULT_OG_SIZE = { width: 1200, height: 630 };
 
 /**
- * R31.1 / R31.5 — the canonical title and description for each fixed route.
+ * v3.4 — `SITE_SECTIONS` is gone with its last member.
  *
- * These live here rather than in the page files because two consumers need the
- * same strings: the page's own `<head>`, and the OG image generated for it
- * (R31.2). Writing them twice would let a link preview disagree with the page it
- * previews, which is the one failure mode an OG image exists to avoid.
- *
- * v3.0 — `work` and `about` were removed. Both are sections of `/` now, and
- * `og/[...slug]/route.tsx` builds its `generateStaticParams` from this object's
- * keys, so leaving them in would keep generating two cards nothing references.
- * `/photography` is the only route left with a fixed section card — and the only
- * one that needs it, since a case study already gets a card of its own.
+ * It held the canonical title and description for each *fixed* route so that the
+ * page's `<head>` and its generated OG card (R31.2) could not disagree. v3.0
+ * removed `work` and `about` from it; v3.4 retires `/photography`, which was the
+ * only key left. What remains are `/`, which the OG route special-cases as
+ * `home`, and `/work/[slug]`, whose strings come from the entry's own
+ * frontmatter. So there is nothing left for a table of fixed sections to hold,
+ * and an empty one would be a mechanism waiting for a caller that R21.1 says
+ * should not need it.
  */
-export const SITE_SECTIONS = {
-  photography: {
-    title: "Photography",
-    description:
-      "Photographs, mostly taken while walking somewhere else. Location and year only.",
-  },
-} as const;
 
 /** R31.2 — the OG image route that mirrors a page path. */
 export function ogImagePath(path: string): string {
@@ -101,7 +92,10 @@ export function personJsonLd() {
     name: site.name,
     url: site.url,
     jobTitle: site.role,
-    description: `${site.role}, ${site.focus}. ${site.availability}`,
+    // v3.4 — no availability claim in the structured data either. It was the
+    // fourth consumer of `site.availability`, and the one most likely to be
+    // indexed and then quoted back long after it stopped being true.
+    description: `${site.role}, ${site.focus}.`,
     email: `mailto:${site.email}`,
     alumniOf: {
       "@type": "CollegeOrUniversity",

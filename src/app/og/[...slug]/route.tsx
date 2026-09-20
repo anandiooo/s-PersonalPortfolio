@@ -1,7 +1,6 @@
 import { ImageResponse } from "next/og";
 
 import { getAllSlugs, getWorkBySlug } from "@/lib/content";
-import { SITE_SECTIONS } from "@/lib/metadata";
 import { site } from "@site";
 
 /**
@@ -39,9 +38,13 @@ const COLOURS = {
 type Card = { eyebrow: string; title: string; subtitle: string };
 
 /**
- * R23.1 — nothing personal is written here. The name, role and availability come
- * from site.config.ts, and a case study's title and one-liner come from its own
+ * R23.1 — nothing personal is written here. The name and role come from
+ * site.config.ts, and a case study's title and one-liner come from its own
  * frontmatter, so publishing an entry still needs no code change (R21.1).
+ *
+ * v3.4 — the `SITE_SECTIONS` branch is gone. It existed so a fixed route like
+ * `/photography` could have a card; that route is retired, and the two sources
+ * that remain are `home` below and the per-entry cards.
  */
 function resolveCard(slug: string[]): Card | null {
   const [first, second] = slug;
@@ -51,15 +54,6 @@ function resolveCard(slug: string[]): Card | null {
       eyebrow: site.url.replace(/^https?:\/\//, ""),
       title: site.name,
       subtitle: `${site.role}, ${site.focus}.`,
-    };
-  }
-
-  if (slug.length === 1 && first in SITE_SECTIONS) {
-    const section = SITE_SECTIONS[first as keyof typeof SITE_SECTIONS];
-    return {
-      eyebrow: site.name,
-      title: section.title,
-      subtitle: section.description,
     };
   }
 
@@ -80,7 +74,6 @@ function resolveCard(slug: string[]): Card | null {
 export function generateStaticParams() {
   return [
     { slug: ["home"] },
-    ...Object.keys(SITE_SECTIONS).map((key) => ({ slug: [key] })),
     ...getAllSlugs().map((entry) => ({ slug: ["work", entry] })),
   ];
 }
@@ -164,6 +157,13 @@ export async function GET(
         </div>
       </div>
 
+      {/*
+        v3.4 — this row carried `site.availability`; that field is gone. It is
+        the origin instead, which is the one thing a card separated from its
+        link should still say: the eyebrow above names the source only on the
+        home card, and a case study's eyebrow is "name · category". A card
+        screenshotted into a slide deck should still be attributable.
+      */}
       <div
         style={{
           display: "flex",
@@ -173,7 +173,7 @@ export async function GET(
           color: COLOURS.muted,
         }}
       >
-        {site.availability}
+        {site.url.replace(/^https?:\/\//, "")}
       </div>
     </div>,
     SIZE,

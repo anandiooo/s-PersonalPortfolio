@@ -47,7 +47,7 @@ export function FeaturedWork() {
       className="flex flex-col gap-s-12"
     >
       <SectionHeading id="featured-heading" index="01">
-        Selected work
+        Latest Work
       </SectionHeading>
 
       <ul className="grid gap-s-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -64,6 +64,11 @@ export function FeaturedWork() {
         now the section immediately below this one, so it points at that
         section's anchor.
 
+        v3.4 — the label is "All of My Work", matching the heading of the
+        section it opens. It read "All work" while that heading read
+        "Everything", so the link and its destination named the same section
+        two different ways; one name is used for both now.
+
         A plain `<a>`, not `next/link`: this is a jump down the page the reader is
         already on, and the browser's own anchor handling is what makes it smooth
         and what makes it work with JavaScript disabled (R29.8).
@@ -77,7 +82,7 @@ export function FeaturedWork() {
         href="#archive"
         className="border-border hover:border-accent group flex flex-wrap items-baseline justify-between gap-s-2 border-t py-s-6 no-underline transition-colors duration-200 ease-out"
       >
-        <span className="text-step-2 font-semibold">All work</span>
+        <span className="text-step-2 font-semibold">All of My Work</span>
         <span className="text-text-muted text-step-n1 group-hover:text-text transition-colors duration-200 ease-out">
           Every project, newest first →
         </span>

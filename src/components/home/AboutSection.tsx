@@ -1,14 +1,13 @@
 import { MDXRemote } from "next-mdx-remote/rsc";
-import Image from "next/image";
 
+import { AboutPhotography } from "@/components/home/AboutPhotography";
 import { mdxComponents } from "@/components/mdx/MDXComponents";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { getAbout } from "@/lib/content";
-import { isPlaceholderSrc } from "@/lib/placeholder";
 import { site } from "@site";
 
 /**
- * About — SRS §13, R13.1–R13.5, and §9.5's Short About, merged.
+ * About — SRS §13, R13.1–R13.5, and §9.5's Short About, merged (amended v3.4).
  *
  * This was two sections on two routes: §9.5's one-paragraph Short About on `/`,
  * and §13's 200–350 word body on `/about`. v3.0 puts both on the same page, and
@@ -17,20 +16,33 @@ import { site } from "@site";
  * section here: the scannable paragraph first (which is what audience 1 reads),
  * then the long body for anyone still reading.
  *
+ * v3.4 — three changes, all recorded in §13:
+ *
+ *   - **The portrait moved to the hero.** R13.2 asked for one, and v3.4's hero
+ *     is where it now lives. Rendering it here as well would have put the same
+ *     photograph of the same person on the same page twice, a screen apart.
+ *     R13.2 is amended rather than dropped: the page still carries a portrait,
+ *     it is simply the hero's.
+ *   - **The availability line is gone.** R13.4 named four things for this
+ *     block; the fourth had no source left once `site.availability` was
+ *     removed, so R13.4 names three.
+ *   - **Photography folded in** as the subsection below. It used to be section
+ *     05 of six; §4's "adjacent, not equal" reads better as a paragraph in
+ *     About than as a peer of the work.
+ *
  * R13.5 — education is plain text. No logo, no card, no institution badge.
  * R13.3 — activities are one compact inline list. No cards, no links, no detail
  *          pages; they are context for the work, not entries.
- * R13.4 — email, LinkedIn, GitHub and availability, as a text line. Kept here
- *          rather than delegated to the page's contact section: that section is
- *          four screens below and carries Email and CV buttons but not the
- *          socials, so delegating would have dropped two of the four things the
- *          requirement names.
- * R13.2 — the portrait. R12.3 — with the photography teaser, one of only two
- *          places a photograph appears outside `/photography`.
+ * R13.4 — email, LinkedIn and GitHub, as a text line. Kept here rather than
+ *          delegated to the page's contact section: that section is four
+ *          screens below and carries the action group, which does not include
+ *          LinkedIn at all, so delegating would have dropped one of the three
+ *          things the requirement names.
  *
- * Education, Activities and Reach me are `h3` under this section's `h2`: they
- * are parts of the About section, not peers of it, and R29.2 forbids the skip
- * that promoting them to `h2` would create on a page that already has seven.
+ * Education, Activities, Photography and Reach me are `h3` under this section's
+ * `h2`: they are parts of the About section, not peers of it, and R29.2 forbids
+ * the skip that promoting them to `h2` would create on a page that already has
+ * seven.
  *
  * Server component. R24.1 — the MDX body is read and compiled at build time.
  */
@@ -48,32 +60,15 @@ export function AboutSection({ index }: { index?: string }) {
       </SectionHeading>
 
       <div className="flex flex-col gap-s-8">
-        <div className="flex flex-col gap-s-8 sm:flex-row sm:items-start sm:gap-s-12">
-          {/* Sized to match nothing else on the site, because it is the only
-              portrait: 240px is where a face stops reading as an avatar and
-              starts reading as a person. */}
-          <Image
-            src="/about/placeholder-portrait.svg"
-            alt={`Portrait of ${site.name}`}
-            width={1200}
-            height={1500}
-            sizes="(max-width: 640px) 100vw, 240px"
-            unoptimized={isPlaceholderSrc("/about/placeholder-portrait.svg")}
-            className="bg-surface h-auto w-full max-w-[240px] rounded-[var(--radius)] object-cover"
-          />
+        {/* §9.5 — the scannable version, from site.config.ts. */}
+        <p className="max-w-[var(--measure)]">{site.shortAbout}</p>
 
-          <div className="flex flex-1 flex-col gap-s-8">
-            {/* §9.5 — the scannable version, from site.config.ts. */}
-            <p className="max-w-[var(--measure)]">{site.shortAbout}</p>
-
-            {/* R13.1 — 200–350 words, first person, specific. Held in
-                content/about.mdx and length-gated at build time, so this page
-                cannot quietly drift out of range. R11.4/R28.6 — `.prose` caps
-                the reading column at 68ch. */}
-            <div className="prose">
-              <MDXRemote source={body} components={mdxComponents} />
-            </div>
-          </div>
+        {/* R13.1 — 200–350 words, first person, specific. Held in
+            content/about.mdx and length-gated at build time, so this page
+            cannot quietly drift out of range. R11.4/R28.6 — `.prose` caps
+            the reading column at 68ch. */}
+        <div className="prose">
+          <MDXRemote source={body} components={mdxComponents} />
         </div>
       </div>
 
@@ -98,15 +93,13 @@ export function AboutSection({ index }: { index?: string }) {
           </p>
         </div>
 
-        {/*
-          R13.4 — email, LinkedIn, GitHub and availability, as text.
+        {/* v3.4 — §12's photography, as the personal note that closes this
+            section. Placed after the professional detail and before the way to
+            make contact, so the last thing read is the human one. */}
+        <AboutPhotography />
 
-          This is the one block §13 asked for that v3.0 could have quietly
-          dropped: the page's own contact section is four screens below, and it
-          carries Email and CV buttons but not the socials. R13.4 wants all four
-          things next to the story that just earned them, so it stays here — and
-          the availability line is R8.12's single source rather than a second
-          copy of it.
+        {/*
+          R13.4 — email, LinkedIn and GitHub, as text.
 
           R32.3 — external links carry noopener noreferrer (they open in a new
           tab, which is the one place that matters).
@@ -144,9 +137,6 @@ export function AboutSection({ index }: { index?: string }) {
             >
               LinkedIn
             </a>
-          </p>
-          <p className="text-text-muted max-w-[var(--measure)]">
-            {site.availability}
           </p>
         </div>
       </div>

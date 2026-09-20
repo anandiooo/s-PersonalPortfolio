@@ -23,18 +23,20 @@ export const metadata = {
 
 /**
  * R15.1 — the routes offered here are fixed by the requirement: Home, Work, and
- * the email. Photography and About are included because a 404 is a navigation
- * failure and the cheapest fix is showing every real destination at once.
+ * the email. About is included because a 404 is a navigation failure and the
+ * cheapest fix is showing every real destination at once.
  *
  * v3.0 — Work and About are sections of `/` now, so those two entries are
- * anchors. They are the only ones the site still has a distinct destination for:
- * the archive and the about section are both on `/`, while `/photography`
- * remains a route of its own.
+ * anchors rather than routes.
+ *
+ * v3.4 — Photography is gone from this list. A 404 offering a destination that
+ * 301s somewhere else is worse than not offering it: this page exists to give
+ * the reader a working link. The photographs are reachable at `/#about`, which
+ * the About entry below already points at.
  */
 const ROUTES = [
   { href: "/", label: "Home", note: "Who I am, and what I am building now" },
   { href: "/#archive", label: "Work", note: "Every project, newest first" },
-  { href: "/photography", label: "Photography", note: "Where I shoot" },
   { href: "/#about", label: "About", note: "Background, activities, contact" },
 ] as const;
 

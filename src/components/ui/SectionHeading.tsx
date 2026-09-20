@@ -33,6 +33,7 @@ export function SectionHeading({
   children,
   level = 2,
   rule = true,
+  size = "default",
 }: {
   /** Referenced by the section's `aria-labelledby`. */
   id: string;
@@ -42,17 +43,22 @@ export function SectionHeading({
   /** R29.2 — the caller owns the level so heading order never skips. */
   level?: 2 | 3;
   rule?: boolean;
+  /**
+   * v3.4 — the contact section's heading is a statement rather than a label
+   * ("Let's build something that ships."), so it needs to outrank the other
+   * section headings without becoming a second display element. One step up,
+   * not the h1's `--step-6`: §26.1 allows at most one apex per page and the
+   * name owns it.
+   */
+  size?: "default" | "large";
 }) {
   const Heading = level === 2 ? "h2" : "h3";
 
   return (
-    // flex-wrap and min-w-0 are what keep this intact at 200% text zoom: without
-    // them the heading cannot shrink below its longest word and it pushes the
-    // rule past the viewport.
     <div className="flex flex-wrap items-baseline gap-s-4">
       {index ? (
-        // aria-hidden so the heading is announced as "Selected work", not
-        // "01 Selected work" — the ordinal is a visual device, not content.
+        // aria-hidden so the heading is announced as "Latest Work", not
+        // "01 Latest Work" — the ordinal is a visual device, not content.
         <span
           aria-hidden="true"
           className="text-text-muted font-mono text-step-n1 tabular-nums"
@@ -63,7 +69,12 @@ export function SectionHeading({
 
       <Heading
         id={id}
-        className="min-w-0 text-step-2 font-semibold tracking-[-0.01em]"
+        className={[
+          "min-w-0 tracking-[-0.01em]",
+          size === "large"
+            ? "text-step-4 font-semibold tracking-[-0.02em]"
+            : "text-step-2 font-semibold",
+        ].join(" ")}
       >
         {children}
       </Heading>

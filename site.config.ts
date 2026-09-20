@@ -56,9 +56,23 @@ export const site = {
     href: "/work/chiro",
   },
 
-  // SRS R8.12 / R38.1 — single source for availability. Stale is worse than none.
-  // R14.3: any change here MUST ship in the same commit as the CV update.
-  availability: "Open to SWE / ML internships, 2027.",
+  /**
+   * v3.4 — the availability line ("Open to SWE / ML internships, 2027.") is gone,
+   * at your request, from all four places it rendered.
+   *
+   * R8.12 and R38.1 existed to keep `availability` honest: one source, so the
+   * hero, the About block, the JSON-LD and the CV could not disagree, and a
+   * reminder to update it when it went stale. With the field removed there is
+   * nothing left to disagree, so R8.12 is retired rather than quietly unmet.
+   * R14.3 ("CV ships in the same commit as any availability change") keeps its
+   * force for the CV itself.
+   *
+   * It is deliberately NOT replaced by a softer status line. §9.2's prohibition
+   * is on sentences that would still be true written by someone else, and
+   * "open to opportunities" is exactly that. §9.2 of the spec now reads: the
+   * hero states who you are and what you are building; it makes no claim about
+   * being available.
+   */
 
   /**
    * The /maintenance route's copy.
@@ -106,6 +120,45 @@ export const site = {
   aboutLead:
     "I study Computer Science at BINUS and build AI systems end to end. This page holds the parts of that which do not fit into one paragraph.",
 
+  /**
+   * v3.4 — photography, as a small personal detail inside About rather than a
+   * second route.
+   *
+   * §12 made photography a destination; the request was to make it a human
+   * detail. The heading is the section's own voice — "A little more about me" —
+   * rather than the word "Photography", because the subject is the person and
+   * the photographs are the evidence, not the other way round.
+   *
+   * The note is the old `/photography` lead line, kept almost intact: it already
+   * said what the gallery was ("photographs, mostly taken while walking
+   * somewhere else") and it already refused captions (R12.9), which is exactly
+   * the register this needs. It is one sentence shorter, because the page no
+   * longer has a gallery to introduce.
+   */
+  photography: {
+    heading: "A little more about me",
+    note: "I shoot photographs when I am not building — mostly while walking somewhere else. Location and year only, no gear lists.",
+  },
+
+  /**
+   * v3.4 — the contact section's copy, replacing a heading and a note that said
+   * only that contact was possible.
+   *
+   * §9.2's prohibition applies here as much as to the hero: "Let's work
+   * together" and "feel free to reach out" are sentences anyone could have
+   * written. `headline` reuses "ships" from `shortAbout` on purpose — it is the
+   * one claim the rest of this site spends its space earning, and the last
+   * section is where it should land.
+   *
+   * `body` says what to write about rather than that writing is welcome. It is
+   * not an availability statement in the R8.12 sense: it claims no status and
+   * carries no date, so it cannot go stale the way the removed line could.
+   */
+  contact: {
+    headline: "Let's build something that ships.",
+    body: "Whether it is an AI system, a product idea, or a problem that needs measuring — tell me what you are working on.",
+  },
+
   // TODO(mock): real mailbox. Left as the RFC 2606 reserved domain rather than a
   // plausible-looking address, because a fake mailbox that reads as real is the
   // one placeholder that can actually cost someone something. This label is the
@@ -115,6 +168,22 @@ export const site = {
 
   /** Static file at public/cv.pdf (R14.1). */
   cv: "/cv.pdf",
+
+  /**
+   * v3.4 — the portrait, now the hero's one image rather than About's.
+   *
+   * Here rather than as a literal in `Hero.tsx` for the reason R23.1 gives: the
+   * photograph of the person the site is about is identity content, and swapping
+   * the placeholder for the real photograph should be an edit to this file and
+   * nothing else. A `.tsx` is the wrong place for it, and the hero is now the
+   * most visible place on the site for it to be wrong.
+   *
+   * TODO(mock): a generated placeholder. Drop the real portrait anywhere under
+   * `public/` and point this at it — 4:5, at least 1200px wide, and keep the
+   * `placeholder-` prefix out of the filename, which is what `isPlaceholderSrc`
+   * keys on to decide whether to skip the image optimizer (§30.3).
+   */
+  portrait: "/about/placeholder-portrait.svg",
 
   // TODO(mock): profile URLs. Used in hero, footer, About, and JSON-LD sameAs
   // (R31.4). Left pointing at the bare origin on purpose: these render as the
