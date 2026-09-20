@@ -501,6 +501,84 @@ is red at 143.4 KB on `/` against a 131.2 KB framework floor, which is the
 pre-existing §30.1 conflict and not this pass: first-party JS on `/` is 12.2 KB,
 a tenth of a kilobyte above v3.5.
 
+### 0f. The row leads the grid — the v3.7 amendment
+
+2026-09-20, reversing v3.6's answer to the same question on the reader's
+instruction: **opening the control sends the row to the top of the section.**
+The SRS was amended to v3.7 in the same commit — §9.3, §10, §25, §27, §33 and
+§37.
+
+| state | v3.6 | v3.7 |
+| ----- | ---- | ---- |
+| closed | six tiles, "View all work" | unchanged |
+| open | the same six, unmoved, then nine | **the row, then all fifteen** |
+| filtered | archive alone, across 15 | unchanged |
+
+- **The row does not move; the preview collapses.** `details[open]` and
+  `[data-filtered]` are now one condition, because open and filtered are the
+  same arrangement — the archive is the visible list. `:has()` reads the
+  disclosure's own state, so `WorkSection` is still a server component. No
+  `order` swap, no re-parenting, no script: the row is already the section's
+  first element once what is above it is gone. **R25.1 holds at 2 of 3.**
+- **The collapse is by grid track, not by height, and that is a finding rather
+  than a preference.** `height: auto → 0` is the obvious implementation and it
+  is not an animation in the installed Chrome (153.0.8010.48): `getKeyframes()`
+  returns the right `[[0,"auto"],[1,"0px"]]` and a live transition exists, but
+  `getComputedStyle().height` holds the start value for the full 240ms and then
+  snaps. `opacity` on the same element interpolates normally, and `auto → 40px`
+  snaps identically, which is what proved the keyword is the culprit rather than
+  the transition. `grid-template-rows: 1fr → 0fr` on a one-row wrapper is an
+  ordinary length and works. `min-height: 0` on the grid item is required, or
+  its automatic minimum size pins the track open.
+- **One rule was silently losing the cascade, and it was an accessibility bug
+  before it was a motion bug.** The `display: none` that hides the preview was
+  written in `@layer components`; Tailwind's `.grid` utility outranks every
+  layer, so the tiles were never actually hidden — they sat at zero height, in
+  the tab order and in the accessibility tree, and offered the reader a second
+  copy of six links. No screenshot and no existing audit check could see it.
+  The layout rules are now unlayered, which is stated where they live.
+- **Nothing animates a position and nothing is re-parented.** A true FLIP is not
+  available here: the preview is priority-first and the archive is newest-first,
+  the tiles are non-dense against `dense`, and Framer Motion is forbidden on `/`
+  by R27.5. R27.8 is new and states what is allowed instead — a transition inside
+  §27's existing window, no animated position, and the transition must never be
+  the only thing hiding the preview, so reduced motion and no-JS both land in the
+  same layout.
+- **R27.4 was read more strongly than the global override.** v3.7's motion lives
+  entirely inside `@media (prefers-reduced-motion: no-preference)`, so under
+  `reduce` the declarations are absent rather than overridden by a 0.01ms
+  duration. Same for the disclosure's own content fade, which is also new:
+  `<details>`' native `content-visibility: hidden` does the hiding, so the
+  animation no longer depends on the broken keyword interpolation either.
+
+```
+[data-work][data-filtered] [data-work-preview],
+[data-work]:has(details[open]) [data-work-preview] { display: none; grid-template-rows: 0fr }
+
+[data-work-preview] { display: grid; grid-template-rows: 1fr; overflow: clip }
+[data-work-preview] > * { min-height: 0 }
+```
+
+- **The row's hairline follows the same condition as the layout.** It goes
+  transparent while the archive is the visible list — otherwise it would be
+  separating the section heading from itself — and it has to key off the same
+  selector, or a border on a different clock would be visible crossing the
+  section on the opening frame.
+
+_Verified:_ the full table re-run on 2026-09-20 and recorded in the README's
+_Verification status_. `pnpm typecheck` and `pnpm lint` clean; `pnpm build` clean
+at 53 prerendered pages, unchanged; `pnpm audit:html` clean over 4 routes with
+all nine `check-prefilter` cases, including the hostile `?type=` value.
+`measure.mjs` gained the sampler and reports `R27.1 the preview interpolates
+1059 → 939 → 720 → 619 → 523 → 433 → 273 → 204 → 142 → 89 → 17 → 1 → 0 → 0px`
+at 1440×900 and `3195 → … → 0px` at 375×667, and `R27.4 reduce collapses it at
+once 1059 → 0px in 20ms`. `pnpm layout` and `layout:desktop` both end in
+`layout checks passed`. The arrangement was read off a screenshot rather than
+assumed: the open state has "01 Work", then the row, then all fifteen tiles with
+the preview gone. **`pnpm budget` is red at 143.4 KB on `/`, unchanged from
+v3.6** — the pre-existing §30.1 conflict, not this pass; first-party JS on `/`
+is still 12.2 KB and v3.7 added no client component and no JavaScript at all.
+
 ### 1. Design system — the §26.1 amendment
 
 The site read as "plain" because R26.2 ("hierarchy MUST be carried by type scale

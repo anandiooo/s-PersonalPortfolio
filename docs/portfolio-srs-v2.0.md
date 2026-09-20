@@ -1,6 +1,6 @@
 Portfolio Website — Software Requirements Specification
 Version: 2.0 (full build spec) Supersedes: v1.1, v1.2 Date: September 2026 Status: Approved for implementation
-Amendments: v2.1, v2.2 (2026-09-17), v3.0 (2026-09-19), v3.1 (2026-09-19), v3.2 (2026-09-19), v3.3 (2026-09-19), v3.4 (2026-09-20), v3.5 (2026-09-20), v3.6 (2026-09-20) — each marked in place where it applies.
+Amendments: v2.1, v2.2 (2026-09-17), v3.0 (2026-09-19), v3.1 (2026-09-19), v3.2 (2026-09-19), v3.3 (2026-09-19), v3.4 (2026-09-20), v3.5 (2026-09-20), v3.6 (2026-09-20), v3.7 (2026-09-20) — each marked in place where it applies.
 
 v3.0 is the one-page restructure. The site is now a single page whose navbar
 scrolls between sections, and a case study opens as a modal over that page
@@ -105,6 +105,27 @@ No requirement changes meaning. R9.12's second clause is amended in place — wh
 it forbids was never "the preview is on screen while the archive is open", it was
 one project drawn twice, and it now says so. R9.14 is new and states the append.
 §9.3, §10, §25, §33 and §37 carry the changes; everything else stands.
+
+v3.7 reverses v3.6's answer to the same question, on the reader's instruction.
+Opening the control now puts the control row **above** the grid it governs: the
+six collapse away, the row rises to sit under the section heading, and all
+fifteen tiles follow it. v3.6 kept the six in place because it read the control
+as a disclosure; v3.7 reads it as what its own label says — "View all work" and
+then a row of controls for the list you are looking at, which belongs above that
+list, not stranded beneath a preview. The two readings are the same size and the
+simpler one won.
+
+Nothing else moves. The archive still lists all fifteen, the six are still in it
+and still marked, a filter still narrows the whole collection, and the section is
+still one collection in one arrangement per state. R9.14 is superseded. The
+change is a collapse and a wrapper `<div>` — still no client component (R25.1
+stays at two of three) and still no JavaScript deciding the layout.
+
+The motion this introduces is specified rather than incidental. R27.8 is new: the
+row's arrival MUST be a transition inside §27's existing window, MUST not animate
+a position, and MUST NOT be the only thing that hides the preview — with
+reduced motion the same two states must be reachable with no transition at all.
+§9.3, §10, §25, §27, §33 and §37 carry the changes.
 
 Table of Contents
 Part I — Product
@@ -603,6 +624,16 @@ R9.14 (v3.6) Opening the control MUST leave the six previewed entries where they
     v3.6 it would fail on a page that is behaving correctly. What the clause is
     actually for — and what it still enforces — is that no project appears twice,
     which is a property of the render rather than of the disclosure's state.
+    R9.12 and R9.14 are **both still in force under v3.7**, and R9.12 is the one
+    that matters: v3.7 draws the archive instead of the preview rather than as
+    well as it, so no project appears twice in any state, and the second
+    sentence of R9.14 — the archive lists every entry and a filter narrows the
+    whole collection — is exactly what v3.7 kept. Only R9.14's first sentence,
+    which named v3.6's arrangement specifically, is superseded.
+R9.15 (v3.7) Opening the control MUST leave the section with the control row at the top, above every tile, and the preview MUST NOT still be drawn. The section MUST hold one collection in one arrangement per state: closed shows the six and no controls; open and filtered show the controls and all entries filtered together.
+    R9.15 is the arrangement requirement and R27.8 is the motion one; they are
+    separate because the arrangement has to hold with no transition running at
+    all, which is the state a reader with reduced motion sees.
 
 AMENDED v3.1 (2026-09-19). The cards are tiles: eyebrow (type, year), title,
 one-liner, role · team · duration, outcome, technologies, cover, then the corner
@@ -704,6 +735,13 @@ AMENDED v3.5 (2026-09-20). The section absorbs §10 — there is one work sectio
     not rendering it: see the v3.6 block below. R10.3 is still met, and by the
     route the paragraph did not consider — the six are in the filtered list too.
 
+    UNSUPERSEDED v3.7 — v3.7 goes back to swapping and keeps only the *reason*
+    the paragraph above gives for it. The arrangement it describes is the one
+    that ships again, minus the claim that appending would break R10.3, which
+    v3.6 showed is answered by the six being in the filtered list rather than by
+    the swap. Read the paragraph for its principle, which holds, and not for its
+    citation of R10.3, which does not.
+
     The swap is one CSS rule (`[data-work]:has(details[open]) [data-work-preview]
     { display: none }`) rather than state lifted into React, which is what keeps
     the section a server component — R25.1 stays at 2 of 3 on `/`. A flex `order`
@@ -716,6 +754,14 @@ AMENDED v3.5 (2026-09-20). The section absorbs §10 — there is one work sectio
     with a different answer, and the rule is now two rules on a section attribute.
     The `order` swap is still rejected for the same reason as before, and the
     section is still a server component.
+
+    UNSUPERSEDED v3.7 — the rule is back, and it is the one v3.7's arrangement
+    runs on. v3.6 was right that open and filtered are different questions; v3.7
+    answers both with one condition rather than picking between them, because
+    both are the same layout: the archive is the visible list whenever either is
+    true. The `order` swap is still rejected, and for a sharper reason than
+    before — it would move the control *in the DOM*, and v3.7 gets the row to the
+    top without moving anything, by collapsing what is above it.
 
     **The control is a native `<details>`/`<summary>`.** It brings the toggle,
     the expanded state it announces, and keyboard operation with it, so there is
@@ -735,6 +781,12 @@ AMENDED v3.5 (2026-09-20). The section absorbs §10 — there is one work sectio
 AMENDED v3.6 (2026-09-20). R9.14 is new. The control now **appends** rather than
     swaps: the six tiles stay exactly where they are and the remaining nine
     arrive underneath them.
+
+    SUPERSEDED v3.7 — the arrangement only. v3.7 puts the control row above the
+    grid, so the six collapse instead of staying put, and R9.14's first sentence
+    is replaced by R9.15. Everything below this line about *what the lists
+    contain* is still the state of the world; read it for the marking, the count
+    line and the filter reset, and not for where the tiles sit.
 
     The v3.5 reasoning was that appending "would have shown a project twice on
     the way to an archive that is meant to be the whole body of work". The first
@@ -776,6 +828,12 @@ AMENDED v3.6 (2026-09-20). R9.14 is new. The control now **appends** rather than
     one thing left for a *client* component to own — `WorkArchive` writes it in a
     layout effect — which is where the state's real owner already is.
 
+    SUPERSEDED v3.7 — the reasoning is sound and its premise is gone. Under v3.7
+    the unfiltered-and-open state is *supposed* to hide the preview, so the two
+    conditions agree and `:has()` comes back alongside `data-filtered` rather than
+    instead of it. The last sentence still holds: `data-filtered` is still
+    `WorkArchive`'s to write, and still the one thing CSS cannot see for itself.
+
     **Collapsing clears the filter.** A filter hides the preview, so closing the
     disclosure on top of one would hide the preview, collapse the archive, and
     take the controls that undo the filter with it: the section would be a heading
@@ -785,11 +843,75 @@ AMENDED v3.6 (2026-09-20). R9.14 is new. The control now **appends** rather than
     listens for the disclosure's `toggle` and resets the filter on close, which
     also restores the URL.
 
+    v3.7 makes this load-bearing rather than tidy. The preview is now hidden
+    whenever a filter is set, so a close that left the filter in place would hide
+    the preview *and* collapse the archive, leaving a heading and a row over
+    nothing at all. The reset is what makes the closed state always the six.
+
     **What did not move.** R9.5's derivation, R9.6's field list, the `dense`
     variant, the `<details>`/`<summary>` control, R9.13's labels, the ordinals in
     §9.1, the prefilter's first-paint guarantee and R25.1's two of three are all
     untouched. `WorkSection` is still a server component and still imports the
     same three components; the pass added one prop and one attribute.
+
+AMENDED v3.7 (2026-09-20). R9.14 is superseded and R9.15 is new. The control row
+    now leads the grid: the preview collapses away, the row rises to sit under the
+    section heading, and all fifteen tiles follow it.
+
+    v3.6 argued that a reader pressing "View all work" is asking to see more, so
+    nothing they were looking at should move. That is a fair reading of the label
+    and it is not the one that won: the same control carries the count, the type
+    filter and the year filter, and controls for a list belong above the list they
+    govern. Left below, the row is a control panel for fifteen tiles that the
+    reader has to scroll past six other tiles to reach. Both readings are
+    defensible; the user's instruction settled it, and this block records the
+    reading rather than only the verdict.
+
+    **Everything v3.6 established about the collection survives.** The archive
+    still lists all fifteen (R9.14's second sentence is not superseded and is now
+    restated inside R9.15), the six are still in it marked `data-archive-preview`,
+    a filter still narrows the whole collection, and the count line still reports
+    a total. v3.7 changes which of the two lists is drawn, and nothing about what
+    either of them contains.
+
+    **Open and filtered are one arrangement, so they are one condition.** v3.6
+    had two rules because it had two different layouts; v3.7 has one layout for
+    both, so `[data-work]:has(details[open])` and `[data-work][data-filtered]`
+    hide the same thing in the same way. The v3.6 block's objection — that keying
+    off `details[open]` would hide the preview for a reader who opened the section
+    and touched nothing — was an objection to hiding the preview in that state,
+    which is now precisely the intent. `data-filtered` remains, and remains
+    `WorkArchive`'s to write, because a filter can be set while the disclosure is
+    open and the section has to render identically either way.
+
+    **The row reaches the top by collapsing what is above it.** Nothing is
+    re-parented and no `order` is set: the preview becomes `display: none`, so the
+    `<details>` is the first visible child of the section's column and the flex
+    column puts it at the top. That is also why the arrangement holds with no
+    transition running — the motion is what makes the change readable, not what
+    makes it true (R27.8).
+
+    **Two findings from building it, both recorded because both were invisible
+    from the outside.** The collapse is by `grid-template-rows: 1fr → 0fr` on a
+    wrapper, not by `height: auto → 0`. The latter needs
+    `interpolate-size: allow-keywords`, and a browser that parses that declaration
+    and does not honour it does not fall back to an instant change — it holds the
+    start value for the full duration and then snaps, which is a jump wearing a
+    transition's timing and looks correct in every screenshot.
+    `scripts/measure.mjs` samples the height across the transition and is what
+    caught it. And the hiding rules are written **outside any `@layer`**: Tailwind
+    puts `.grid` on the preview, utilities outrank `@layer components`, and a
+    `display: none` written in a layer loses that comparison and hides nothing —
+    the six tiles sit at zero height and stay in the tab order and the
+    accessibility tree. The same script reports the collapsed height as zero
+    either way; what distinguishes them is `display` in the computed style.
+
+    **What did not move.** R9.5's derivation, R9.6's field list, R9.7, R9.8, the
+    `dense` variant, R9.12, R9.13, the `<details>`/`<summary>` control, the
+    ordinals in §9.1, R10.1–R10.8, the prefilter's first-paint guarantee and
+    R25.1's two of three are all untouched. `WorkSection` is still a server
+    component; the pass added one wrapper `<div>` and no prop at all. `WorkArchive`
+    is unchanged below its comments.
 
 9.4 Trajectory
 ID Requirement
@@ -926,6 +1048,14 @@ AMENDED v3.6 (2026-09-20). The archive lists **all fifteen** entries in every
     `data-archive-item` / `data-type` / `data-year` attributes on the `<li>` and
     `CARD_SIZES` are untouched — the pass added one attribute to each `<li>` and
     left the ones the prefilter selects on exactly where they were.
+
+    STILL IN FORCE UNDER v3.7 — every sentence above about the collection. What
+    v3.7 changes is when this list is *drawn*, not what it holds: it is the only
+    list whenever the control is open or a filter is set, and the marked six are
+    hidden from it only while the preview is the list. `visible.length` and the
+    count line are still computed over all fifteen, R10.5's empty state is still
+    reachable from any filter, and the prefilter's attributes are still where
+    they were.
 
     R10.1–R10.8 are otherwise untouched. Everything the dense variant must still
     carry is unchanged — R9.6/R10.6's field list, R9.7's technologies, the badge,
@@ -1697,6 +1827,20 @@ AMENDED v3.6 (2026-09-20). **Still two of three, and the pass was designed aroun
     gate measured it at 12.2 KB of first-party JS on `/`, a tenth of a kilobyte
     above v3.5.
 
+AMENDED v3.7 (2026-09-20). **Still two of three, and this pass cost nothing
+    against the budget.** R9.15's arrangement is CSS and one wrapper `<div>`:
+    `:has()` reads the disclosure's own open state, a grid track does the
+    collapsing, and `WorkSection` gained no prop, no state and no component. The
+    naive implementation of R27.8's motion would have been a transition library
+    or an animation effect — see §27, which is where the reason it is neither
+    belongs. The budget gate's figure is unchanged from v3.6 at 12.2 KB of
+    first-party JS on `/`; the pass added no JavaScript at all.
+
+    **The v3.6 paragraph's writers are unchanged.** `data-filtered` is still
+    written by the prefilter before hydration and by `WorkArchive` after it, and
+    `WorkArchive`'s logic below its comments is untouched — v3.7 changed what
+    reads that attribute, not who writes it.
+
 26. Design System
     26.1 Tokens
     :root {
@@ -1845,6 +1989,7 @@ AMENDED v3.1 (2026-09-19). Three of the lines above were read more strictly than
     R27.5 Framer Motion MUST NOT appear in the / bundle. Enforced by bundle analysis in CI.
     R27.6 Above-the-fold content MUST NOT animate in.
     R27.7 (v3.0) Smooth scrolling to an in-page anchor MUST be permitted, and MUST be instant under prefers-reduced-motion.
+R27.8 (v3.7) A layout change on press MAY transition, inside R27.1's window and with the durations of the pieces offset so they read as one movement. It MUST NOT animate a position, MUST NOT be what makes the new layout correct, and MUST leave both states reachable with no transition at all.
 
 AMENDED v3.0 (Sept 2026). R27.2 was read in v1.1 as prohibiting
     `scroll-behavior: smooth`. That reading was written when the nav was route
@@ -1886,6 +2031,55 @@ AMENDED v3.4 (2026-09-20). Two things about the hero, and both of them are
 
     §5 records what the full-screen hero costs against two non-goals. Nothing in
     the table above changes: no new motion was introduced anywhere in this pass.
+
+AMENDED v3.7 (2026-09-20). R27.8 is new, and it is the only motion this pass
+    adds. §9.3's work section now rearranges itself when its control is pressed:
+    the preview collapses, the control row rises to the top of the section, and
+    the archive's grid arrives after it.
+
+    **The table above already covers it, and that is why it needed a requirement
+    rather than a paragraph.** The row reads "Layout / shared element → Framer
+    Motion — only here", which is an invitation to reach for a library. R27.8
+    says what the requirement actually wants from that row: a layout change may
+    transition, but it must not animate a position and it must not be load
+    bearing. Framer Motion would have done both — it animates by measuring two
+    positions and interpolating between them — and it would have spent R27.5's
+    ban, and `/`'s last client-component slot, on a movement CSS performs for
+    free.
+
+    **The motion is a collapse, not a move.** The row does not travel to the top;
+    it is already the section's first child once the preview is `display: none`,
+    and the flex column puts it there. What animates is a `grid-template-rows`
+    track going `1fr → 0fr` on the preview's block, and the row rides up on the
+    height that leaves behind. That is what makes the animation safe: the two
+    states are correct before it starts, and a browser that runs none of it — old,
+    reduced-motion, or with the whole block unsupported — gets the same two
+    states in the same order, instantly. A FLIP would have inverted that
+    dependency, and it would not have been available anyway: the preview and the
+    archive are different elements, in a different order, with different density,
+    so there is no shared element to morph.
+
+    **240ms, and the pieces are offset.** R27.1's window is 150–250ms, so every
+    transition here is 240ms — the track, and the opacity at 160ms so the tiles
+    are gone before the box finishes closing. The archive's own arrival is
+    delayed 60ms so the row is already moving when the grid below it appears,
+    which reads as one movement rather than two. R27.3 is not in play: nothing is
+    staggered, and the whole change completes in 300ms.
+
+    **R27.4 gets a stronger reading here than the global override gives it.** The
+    override forces transition durations to 0.01ms, which is enough for a fade and
+    is not obviously enough for a layout change — it leaves a reader with reduced
+    motion watching a 240ms collapse happen in one frame, which is the correct
+    outcome but a fragile way to reach it. The whole block is therefore behind
+    `@media (prefers-reduced-motion: no-preference)`, so under `reduce` the
+    transition declarations are not merely overridden but absent. `measure.mjs`
+    asserts both halves: that the collapse interpolates, and that the same
+    interaction under `reduce` is finished within one frame.
+
+    **What is not here.** No entrance animation (R27.6 — §9.3's preview can sit
+    above the fold, which is why `Reveal` was removed from this page in v3.1), no
+    scroll effect, no `order` swap, and no JavaScript. The label swap and the
+    chevron rotation from v3.5 are unchanged and still on their own 200ms clock.
 28. Responsive Behaviour
     Breakpoints: sm 640 · md 768 · lg 1024 · xl 1280.
 
@@ -2272,6 +2466,40 @@ included; `pnpm build`, `pnpm validate`, `pnpm typecheck`, `audit:html` and
     the behaviour is only visible in the states a static audit cannot see, which
     is why the manual list in §37 grew by four lines.
 
+M15 — The row leads the grid (v3.7, 0.5 day — delivered 2026-09-20, listed after
+its predecessors because it revises them rather than following them)
+Put the control row above the grid it governs: collapse the preview when the
+disclosure opens so the row rises to the top of the section, keep the archive as
+the only list in both the open and the filtered state, and transition the
+collapse inside §27's window without moving anything in the DOM. Exit: opening
+the control leaves the row at the top of the section under the heading, with all
+fifteen tiles below it and no preview above; the closed state is still six tiles
+and the row beneath them; the row's arrival interpolates rather than jumping, and
+is finished within one frame under `prefers-reduced-motion: reduce`; no project is
+drawn twice in any state; a filter narrows all fifteen and the count line agrees;
+closing the disclosure returns the section to its initial state, filter included;
+`/?year=2025#archive` and `/#archive` still paint correctly on first load, with
+JavaScript disabled included; `pnpm build`, `pnpm validate`, `pnpm typecheck`,
+`audit:html` and `check-prefilter` are green; R25.1 still holds at 2 of 3 on `/`.
+
+    M15 revises M14 exactly as M14 revised M13, and the same convention applies:
+    M14's exit criterion survives in every clause except the first, which is the
+    arrangement it was written to state. "No project is drawn twice in any state"
+    is kept verbatim, as is the filter clause, the count line, the reset on close,
+    both deep links, the JS-disabled path and the gates. Only "opening the control
+    leaves the six tiles in place and reveals the nine below them" is superseded,
+    and it is left standing as the record of what was true when it was met.
+
+    **It is the smallest of the five revisions, and the first that is motion.**
+    No component, no dependency, no route, no content, no prop and no new state:
+    one wrapper `<div>` in `WorkSection`, and CSS. What it costs is verification,
+    and of a kind the project had not needed before — the claim is about an
+    animation, and no screenshot can tell a transition from a jump. `measure.mjs`
+    grew the sampler that closes that gap, and what it found on the first run is
+    the reason M15's exit criterion names the interpolation explicitly: the
+    obvious implementation, `height: auto → 0`, passes every visual check and is
+    not an animation at all in the browser it was built in.
+
 Total: ~16–18 working days. M5 is where this project either ships or stalls; protect that time.
 
 34. Definition of Done — per entry
@@ -2390,6 +2618,11 @@ Chrome, Safari, Firefox (desktop); Safari iOS, Chrome Android; one real low-end 
     SUPERSEDED v3.6 — the six previews are not gone, they have not moved, and
     there is no second copy of them below: "fifteen tiles" is six plus nine now,
     not fifteen after six. The line below replaces it.
+    PARTLY RESTORED v3.7 — v3.7 goes back to "the six previews are gone" and
+    "fifteen tiles", for the reason v3.5 gave and v3.6 set aside: they are
+    genuinely gone, not appended past. What v3.6 was right about is the count
+    line, which reads 15 either way. Read this line's first two clauses as
+    describing v3.7 again; its middle clause describes only v3.6.
     /?year=2025#archive paints filtered AND open on first load, with no flash of
     the unfiltered list and no flash of the preview (§10, R10.4). Repeat at
     /?type=ai#archive and with both parameters at once.
@@ -2413,6 +2646,11 @@ Chrome, Safari, Firefox (desktop); Safari iOS, Chrome Android; one real low-end 
 
     v3.6 additions, all of them manual. Every one of them is a state a static
     audit cannot reach, which is why they are here rather than in a script:
+    SUPERSEDED v3.7 — the first line only. The six do not stay put any more;
+    v3.7 collapses them so the row reaches the top. The second line's "no project
+    twice", the filter lines, the reset, the cold-load line, the JS-disabled line
+    and the print line are all still in force under v3.7 and are not repeated
+    below.
     Open the section: the six tiles are exactly where they were, in the same
     order, at the same coordinates, and nine more appear underneath them. Scroll
     up — nothing above has moved (R9.14).
@@ -2433,6 +2671,41 @@ Chrome, Safari, Firefox (desktop); Safari iOS, Chrome Android; one real low-end 
     — fifteen distinct projects readable, none twice (R9.12, R29.8).
     Print preview or 200% zoom on the open section: no horizontal overflow, and
     the control row still wraps rather than clipping (R28.8).
+
+    v3.7 additions. Two of them are scripted, because they are the two that
+    cannot be seen; the rest are the states around them, and they stay manual:
+    R27.1 and R27.4 — `pnpm layout` and `pnpm layout:desktop` sample the
+    preview's height while the disclosure opens. The sample between the start
+    height and zero is the interpolation; the run under `reduce` must already be
+    at zero after 20ms. This is the check that catches a collapse that is a jump
+    wearing a transition's timing, which is what the obvious implementation is
+    (globals.css, scripts/measure.mjs).
+    Open the section and watch it: the six shrink and fade, the row rides up to
+    the top of the section under "01 Work", and the archive fades in beneath it,
+    arriving slightly after the row rather than with it. It reads as one
+    movement, not two (R27.8).
+    The row is above the grid in the open state and below it in the closed one,
+    and the closed state still shows six tiles with the row under them. Nothing
+    in the DOM changed order to make that happen — the list above the row
+    collapsed (R9.15).
+    On the frame the disclosure opens, the row's hairline is already going: the
+    rule above the archive fades out on the same condition and the same clock as
+    the collapse, so it does not cross the section as a second, slower thing
+    (§9.3, R15.2).
+    Tab through the open section: the six hidden preview tiles are not tab stops
+    and not in the accessibility tree — they are `display: none`, not merely
+    zero-height. This is the line that fails when the hiding rule loses the
+    cascade to Tailwind's `.grid` utility, and it fails silently: everything
+    looks right and six duplicate links are still reachable (R29.3, R9.12).
+    With `prefers-reduced-motion: reduce` set at the OS level: opening the
+    control moves the row to the top in one step, with no fade and no shrink,
+    and the section is otherwise identical (R27.4).
+    Focus a card in the closed preview and Tab to the next: the focus ring is
+    not clipped by the collapsing box. The ring on the outermost tiles is the
+    reason the collapse has an `overflow-clip-margin` at all (R29.3).
+    Open, filter, close, reopen, in that order, twice: the section lands back on
+    six tiles both times, with no residue of the previous filter or of a
+    half-finished transition (R9.13, §12).
 38. Maintenance
     Cadence Task
     Per project finished Add entry same week, while details are fresh

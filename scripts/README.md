@@ -64,15 +64,32 @@ listening port and a second process.
   it is not wired into `pnpm verify`. Needs a build.
 - `shoot.mjs` + `measure.mjs` — geometry that no HTML check can see: R28.8
   (horizontal overflow), R9.1/R28.1 (the hero above the fold at 375×667) and
-  R28.7 (44×44 targets). `shoot` rebases a built page onto `file://` and inlines
-  its stylesheet; `measure` drives headless Chrome over the DevTools Protocol and
-  reports exact pixels, naming the element that overflows. Run via `pnpm layout`.
+  R28.7 (44×44 targets), plus, since v3.7, two _motion_ claims: R27.1 (the work
+  preview interpolates as it collapses rather than snapping) and R27.4 (under
+  `prefers-reduced-motion: reduce` it is already collapsed at 20ms). `shoot`
+  rebases a built page onto `file://` and inlines its stylesheet; `measure`
+  drives headless Chrome over the DevTools Protocol and reports exact pixels,
+  naming the element that overflows. Run via `pnpm layout`.
   `measure` also accepts a `home#archive`-style fragment, so a section further
   down the page can be measured without a second route to land on. Since v3.5
   `#archive` is a `<details>`, and the harness opens it before scrolling — it
   scrolls by id rather than by setting `location.hash`, so the prefilter's own
   `#archive` clause never fires here and the fragment would otherwise capture a
-  collapsed summary row instead of the grid.
+  collapsed summary row instead of the grid. `home#archive` is part of both
+  `pnpm layout` scripts now; it is the only fragment this harness knows about.
+
+  **The motion check exists because a jump and a transition look identical in a
+  screenshot.** On a `<details>` anchor, `measure` closes the disclosure, opens
+  it, and samples the preview's height every 20ms across the 240ms the collapse
+  is specified to take, then once more past the end. A sample strictly between
+  the start height and zero is what "it interpolated" means, and it is precisely
+  what failed for v3.7's first implementation: `height: auto → 0` needs
+  `interpolate-size: allow-keywords`, and this Chrome parses the declaration
+  without honouring it, holds the start value for the full duration and then
+  snaps. The same probe re-runs under `Emulation.setEmulatedMedia` with
+  `prefers-reduced-motion: reduce`, where the first sample must already be zero.
+  Both return nothing on a non-`<details>` anchor, so `work-chiro` and `404`
+  behave as they always did.
 
   **`measure` reads `.shots/`; it does not rebuild it.** A bare
   `measure.mjs … home#archive` after a source change photographs the _previous_

@@ -340,6 +340,28 @@ the two effects and the `useRef` the new behaviour needed. The framework floor i
 131.2 KB, so the gate is failing on the conflict documented under "Performance
 budget", not on anything this pass did.
 
+**v3.7 (2026-09-20): every row re-run; the table is that run.** No row's *result*
+changed from v3.6. `pnpm typecheck` and `pnpm lint` clean. `pnpm build` succeeds,
+**53 prerendered pages**, unchanged. `pnpm run audit:html` reports **4 routes, no
+violations**, and all nine `check-prefilter` cases pass including the hostile
+`?type=` value. `pnpm run layout` and `layout:desktop` end in `layout checks
+passed`, and they now check more than layout: `measure.mjs` samples the preview's
+height while the disclosure opens, so the two claims this pass makes about motion
+are measured rather than asserted. It reports `R27.1 the preview interpolates 1059
+→ 939 → 720 → 619 → 523 → 433 → 273 → 204 → 142 → 89 → 17 → 1 → 0 → 0px` at
+1440×900 and the same shape from 3195px at 375×667, plus `R27.4 reduce collapses
+it at once 1059 → 0px in 20ms`. That check exists because the obvious
+implementation of the collapse is not an animation at all in the Chrome this was
+built in, and nothing else in the toolset can tell a 240ms transition from a
+240ms-timed jump: see the v3.7 section of `docs/status.md`. The arrangement itself
+was read off a screenshot: the open state has "01 Work", then the control row,
+then all fifteen tiles, with the preview gone. `pnpm budget` still fails on §30.1
+at **143.4 KB** on `/` against a 120 KB budget, **12.2 KB** of it this project's
+own JS — **unchanged from v3.6**, because v3.7 adds no client component, no prop
+and no JavaScript at all. The framework floor is 131.2 KB, so the gate is still
+failing on the conflict documented under "Performance budget", not on anything
+this pass did.
+
 Measured, not asserted: at 375×667 the hero's Email/CV/GitHub sit at 567px of
 667 (R9.1, with the portrait deliberately below the fold), no route overflows
 horizontally at 320, 375, 768 or 1440, and every control is at least 44×44
@@ -554,6 +576,15 @@ already mounted, which is why the cost is bytes rather than a component. The
 "expanded" in `WorkSection`, would have spent the third client slot and cost a
 component's worth of JS to express a boolean the browser already tracks. The
 conclusion and the three options below are unchanged.
+
+**v3.7 does not move it at all**, which is the whole reason it was built the way
+it was: **143.4 KB on `/`, 12.2 KB of it this project's own JS**, identical to
+v3.6 to the tenth. Moving the control row to the top is the behaviour most likely
+to attract a `useState` — an "expanded" boolean, the archive rendered
+conditionally — and that would have spent `/`'s third client slot for something
+the `<details>` element already tracks. `:has(details[open])` reads that state in
+CSS instead, so the preview collapses and the row rises with no JavaScript and no
+new component. The conclusion and the three options below are unchanged.
 
 Nothing has been leaked into the client bundles: no Zod, no `gray-matter`, no
 `next-mdx-remote`, no MDX bodies, no Framer Motion (which is not a dependency at
