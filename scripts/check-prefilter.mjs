@@ -11,6 +11,14 @@
  * this reads `index.html`. The prefilter itself is unchanged; only the file it
  * is read out of moved.
  *
+ * v3.5 — the archive sits behind a `<details id="archive">` and the script has
+ * to open it, or every `#archive` link on the site and every filtered deep link
+ * would apply a filter to a list nobody could see. So `run()` now also reports
+ * whether the disclosure was opened, and the sandbox has to carry
+ * `getElementById` and `location.hash` — without them the script throws on its
+ * first line and the `try/catch` swallows it, which would have looked like a
+ * pass.
+ *
  * Run after `pnpm build`.
  */
 import assert from "node:assert/strict";
@@ -39,11 +47,31 @@ const iCount = html.indexOf("data-archive-count");
 assert.ok(iScript < iList, "prefilter must be rendered before the list");
 assert.ok(iScript < iCount, "prefilter must be rendered before the count");
 
-/** Runs the shipped script for a given query string; returns the injected CSS. */
-function run(search) {
+/**
+ * The script is the only thing that opens the disclosure, so it has to find it.
+ * It sits inside the `<details>`, which means the element's start tag is already
+ * parsed when the script runs — but only if the two ids still agree. This is the
+ * check that would catch the section being renamed without the script following.
+ */
+assert.ok(
+  html.includes('id="archive"') && iScript > html.indexOf('id="archive"'),
+  "the prefilter must be inside the element it opens (id=\"archive\")",
+);
+
+/**
+ * Runs the shipped script for a given query string; returns the injected CSS and
+ * whether it opened the disclosure.
+ *
+ * `tagName` is a parameter because `WorkSection` renders a plain `<div
+ * id="archive">` when the archive is no larger than the preview — the script
+ * checks for a real `<details>` before touching `.open`, and that branch needs
+ * exercising too.
+ */
+function run(search, hash = "", tagName = "DETAILS") {
   const injected = [];
+  const disclosure = { tagName, open: false };
   const sandbox = {
-    location: { search },
+    location: { search, hash },
     URLSearchParams,
     CSS: {
       // Mirrors CSS.escape closely enough for this: everything outside the
@@ -53,12 +81,13 @@ function run(search) {
     document: {
       head: { appendChild: (node) => injected.push(node) },
       createElement: () => ({ id: "", textContent: "" }),
+      getElementById: (id) => (id === "archive" ? disclosure : null),
     },
   };
   sandbox.window = sandbox;
   vm.createContext(sandbox);
   new vm.Script(script).runInContext(sandbox);
-  return injected;
+  return { injected, open: disclosure.open };
 }
 
 const cases = [
@@ -66,21 +95,25 @@ const cases = [
     name: "no query — nothing injected, full archive visible (R29.8-equivalent)",
     search: "",
     expect: null,
+    open: false,
   },
   {
     name: "unrelated query — nothing injected",
     search: "?utm_source=linkedin",
     expect: null,
+    open: false,
   },
   {
-    name: "?type=ai — hides every item that is not ai",
+    name: "?type=ai — hides every item that is not ai, and opens the archive (v3.5)",
     search: "?type=ai",
     expect: ['[data-archive-item]:not([data-type="ai"]){display:none}'],
+    open: true,
   },
   {
     name: "?year=2025 — hides every item that is not 2025",
     search: "?year=2025",
     expect: ['[data-archive-item]:not([data-year="2025"]){display:none}'],
+    open: true,
   },
   {
     name: "?year=2025&type=ai — both rules, i.e. intersection (M3 exit criterion)",
@@ -89,14 +122,46 @@ const cases = [
       '[data-archive-item]:not([data-type="ai"]){display:none}',
       '[data-archive-item]:not([data-year="2025"]){display:none}',
     ],
+    open: true,
+  },
+  {
+    name: "#archive with no filter — unfiltered jump still opens it (Trajectory NOW)",
+    search: "",
+    hash: "#archive",
+    expect: null,
+    open: true,
+  },
+  {
+    name: "#about — a hash for another section must not open the archive",
+    search: "",
+    hash: "#about",
+    expect: null,
+    open: false,
+  },
+  {
+    name: "div fallback — no <details> to open, and no throw (small-archive branch)",
+    search: "",
+    hash: "#archive",
+    expect: null,
+    open: false,
+    tagName: "DIV",
   },
 ];
 
 let failures = 0;
 
-for (const { name, search, expect } of cases) {
-  const injected = run(search);
+for (const {
+  name,
+  search,
+  hash = "",
+  expect,
+  open,
+  tagName = "DETAILS",
+} of cases) {
+  const result = run(search, hash, tagName);
+  const injected = result.injected;
   try {
+    assert.equal(result.open, open, `disclosure open: expected ${open}`);
     if (expect === null) {
       assert.equal(injected.length, 0, "expected no stylesheet");
     } else {
@@ -135,8 +200,9 @@ const hostile = '"]{}html{display:none}[a="';
 const skeleton = (css) => css.replace(/"(?:\\.|[^"\\])*"/g, '"…"');
 
 try {
-  const benign = run("?type=ai")[0].textContent;
-  const attacked = run(`?type=${encodeURIComponent(hostile)}`)[0].textContent;
+  const benign = run("?type=ai").injected[0].textContent;
+  const attacked = run(`?type=${encodeURIComponent(hostile)}`).injected[0]
+    .textContent;
 
   assert.equal(
     skeleton(attacked),

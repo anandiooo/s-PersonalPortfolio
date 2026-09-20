@@ -334,6 +334,27 @@
 }
 
 /* ============================================================================
+   Work section — SRS §9.3 / §10, merged (v3.5)
+   The preview and the archive occupy the same slot: opening the disclosure
+   replaces the six tiles with the complete list rather than appending ten more
+   below them. Appending would show a project twice on the way to an archive
+   that is meant to be the whole body of work, and it would break filtering —
+   `WorkArchive` can only narrow the list it renders, so a filter would have
+   left the previewed entries on screen and the count line would have disagreed
+   with both lists.
+
+   `:has()` is what makes this one rule instead of a state lifted into React
+   (R25.1 — the section stays a server component). A flex `order` swap would
+   have put the summary ahead of the preview links in the tab order, which is
+   the one thing a visual reorder must not do (R28.4).
+   ========================================================================= */
+@layer components {
+  [data-work]:has(details[open]) [data-work-preview] {
+    display: none;
+  }
+}
+
+/* ============================================================================
    Scroll reveal — SRS §27
    Reveal only hides content when scripting is actually available. Without JS
    the media query does not match and everything is visible, which is what

@@ -1,33 +1,30 @@
 import { ContactSection } from "@/components/layout/ContactSection";
 import { AboutSection } from "@/components/home/AboutSection";
-import { FeaturedWork } from "@/components/home/FeaturedWork";
 import { Hero } from "@/components/home/Hero";
 import { Trajectory } from "@/components/home/Trajectory";
-import { ArchivePrefilter } from "@/components/work/ArchivePrefilter";
-import { WorkArchive } from "@/components/work/WorkArchive";
-import { SectionHeading } from "@/components/ui/SectionHeading";
-import {
-  getAllTypes,
-  getAllWork,
-  getAllYears,
-  toArchiveItem,
-} from "@/lib/content";
+import { WorkSection } from "@/components/home/WorkSection";
 import { buildMetadata, personJsonLd } from "@/lib/metadata";
 import { site } from "@site";
 
 /**
- * Home — the whole site, on one page. SRS §9.1 as amended v3.0, v3.4.
+ * Home — the whole site, on one page. SRS §9.1 as amended v3.0, v3.4, v3.5.
  *
  * Section order is fixed:
  *
- *   HERO → 01 LATEST WORK → 02 ALL OF MY WORK → 03 TRAJECTORY →
- *   04 ABOUT → 05 CONTACT
+ *   HERO → 01 WORK → 02 TRAJECTORY → 03 ABOUT → 04 CONTACT
+ *
+ * v3.5 merged the two work sections. They were `01 LATEST WORK` (three pinned
+ * entries) and `02 ALL OF MY WORK` (the same archive, all fifteen) — the same
+ * body of work, drawn twice, with the second section's only job being to say
+ * "and here is the rest of it". One section now: a six-entry preview, and the
+ * complete filterable archive behind a disclosure inside it. Trajectory, About
+ * and Contact each move down one ordinal, so the page has four numbered
+ * sections rather than five. The count in the headings is the contents list for
+ * this page, and a gap in it would be the one way a reader could tell a section
+ * had been deleted rather than moved.
  *
  * v3.4 removed Photography as a section: it is a paragraph inside About now
- * (see `AboutPhotography`), so Contact moves up from 06 to 05 and the page has
- * five numbered sections rather than six. The count in the headings is the
- * contents list for this page, and a gap in it would be the one way a reader
- * could tell a section had been deleted rather than moved.
+ * (see `AboutPhotography`), so Contact moved up from 06 to 05.
  *
  * Until v3.0 this page held five blocks and the rest of the site lived at
  * `/work`, `/photography` and `/about`. Those three are now sections here, and
@@ -37,16 +34,17 @@ import { site } from "@site";
  * previews (§6.2, R31.1).
  *
  * The hero is unnumbered and outside the wrapper below, because it is the block
- * the rest of the page reports to rather than a peer of the five sections under
+ * the rest of the page reports to rather than a peer of the four sections under
  * it. v3.4 makes it the full first screen; the break after it, `pb-s-24`, is
  * what separates the viewport-filling lead from the first numbered section.
  *
  * Server component, with one exception. R25.1 budgets three client components
  * on this route and two are spent: the Header (in the layout) and `WorkArchive`,
- * which arrived with the archive section. v3.4 frees nothing and spends
- * nothing — the photography subsection is inert markup, and the retired
- * `/photography` route took `PhotoGrid` and `Lightbox` out of the build with it.
- * Anything that takes the third slot still wants a milestone note.
+ * which arrived with the archive. v3.5 frees nothing and spends nothing — the
+ * merged section's disclosure is a native `<details>`, so it needs no state of
+ * its own. v3.4 likewise: the photography subsection is inert markup, and the
+ * retired `/photography` route took `PhotoGrid` and `Lightbox` out of the build
+ * with it. Anything that takes the third slot still wants a milestone note.
  */
 
 export const metadata = buildMetadata({
@@ -62,11 +60,6 @@ export const metadata = buildMetadata({
 });
 
 export default function Home() {
-  // All of this is computed at build time (§24.1); the browser only filters.
-  const entries = getAllWork().map(toArchiveItem);
-  const types = getAllTypes();
-  const years = getAllYears();
-
   return (
     <main id="main" className="mx-auto w-full max-w-[var(--page)] flex-1 px-s-6">
       {/*
@@ -92,46 +85,32 @@ export default function Home() {
       </div>
 
       {/*
-        The five numbered sections, one container each.
+        The four numbered sections, one container each.
 
         One wrapper and one gap (v2.2, unchanged by v3.0). These are peers a
-        reader may take in any order, so the gap separates them and the 01–05
+        reader may take in any order, so the gap separates them and the 01–04
         ordinals say which is which (R26.2 — hierarchy carried by type scale and
         spacing). Each container is the `<section>` its component already
         renders, so there is no per-section wrapper div to keep in step with it.
       */}
       <div className="flex flex-col gap-s-40 pb-s-24">
-        {/* 01 — the work, closing with the exit to the archive below. */}
-        <FeaturedWork />
+        {/* 01 — the work. Six entries, and the whole archive one disclosure
+            below them (v3.5). It reads the content layer itself now: the page
+            no longer projects the archive for it, because the archive lives
+            inside this section and is not a sibling of it. */}
+        <WorkSection index="01" />
 
-        {/* 02 — everything else. Same archive the old `/work` route rendered:
-            `ArchivePrefilter` still comes first so R10.4's deep link paints
-            correctly, and the list is still fully present without JavaScript
-            (R29.8). */}
-        <section
-          id="archive"
-          aria-labelledby="archive-heading"
-          className="flex flex-col gap-s-8"
-        >
-          <SectionHeading id="archive-heading" index="02">
-            All of My Work
-          </SectionHeading>
-
-          <div>
-            <ArchivePrefilter />
-            <WorkArchive entries={entries} types={types} years={years} />
-          </div>
-        </section>
-
-        {/* 03 — the trajectory strip, one screen or less (R9.9). */}
+        {/* 02 — the trajectory strip, one screen or less (R9.9). Its year links
+            point at `#archive`, which now opens the disclosure above rather
+            than landing on a heading: see `ArchivePrefilter`. */}
         <Trajectory />
 
-        {/* 04 — who is behind it. §9.5's Short About, §13's body, and v3.4's
+        {/* 03 — who is behind it. §9.5's Short About, §13's body, and v3.4's
             photography subsection, all in one section. */}
-        <AboutSection index="04" />
+        <AboutSection index="03" />
 
-        {/* 05 — the conversion path the whole page exists for (§2.1). */}
-        <ContactSection id="home-contact-heading" index="05" />
+        {/* 04 — the conversion path the whole page exists for (§2.1). */}
+        <ContactSection id="home-contact-heading" index="04" />
       </div>
     </main>
   );

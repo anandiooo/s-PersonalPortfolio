@@ -313,31 +313,66 @@ if (!check("/", "R31.4 JSON-LD present", Boolean(ld))) {
   }
 }
 
-// R9.5 — exactly three featured entries in the "Latest Work" section.
+// §9.3 (v3.5) — the work section opens on a six-entry preview, and every project
+// it shows also lives in the archive below it.
 //
-// Scoped to that section on purpose: R9.5 is about the featured section — the
-// one labelled by `featured-heading` — not about how many work links the
-// document contains. (Both readings give 3 now that the homepage's collapsible
-// "More work" disclosure is gone, but the slice keeps the check measuring the
-// thing the requirement names.) The slice runs from that section to the next
-// <section>.
-const featuredSection = (() => {
-  const start = home.indexOf('aria-labelledby="featured-heading"');
+// The counts below read `markup`, not `home`. R10.4's prefilter is an inline
+// script that builds a rule *from* `data-archive-item` and `data-archive-count`,
+// so the attributes appear twice more inside `home` than they do as markup, and a
+// raw count would read seventeen archive items where there are fifteen.
+const markup = home.replace(/<script\b[\s\S]*?<\/script>/g, "");
+
+// The preview is sliced by its own attribute rather than by section bounds: the
+// section now holds both lists, so a bounds-based slice would count all fifteen
+// and assert nothing. The disclosure is the exact end of the preview, because
+// `WorkSection` renders it as the preview's next sibling — and it is the one
+// marker on the page that the prefilter already depends on, so it cannot drift.
+//
+// Not `</ul>`: every card nests its own `<ul>` of evidence links, so the first
+// closing tag after the preview's own belongs to card two.
+const previewSection = (() => {
+  const start = markup.indexOf("data-work-preview");
   if (start === -1) return "";
-  const from = home.lastIndexOf("<section", start);
-  const next = home.indexOf("<section", start + 1);
-  return home.slice(from, next === -1 ? undefined : next);
+  const end = markup.indexOf("<details", start);
+  return markup.slice(start, end === -1 ? undefined : end);
 })();
-const featured = new Set(
-  [...featuredSection.matchAll(/href="\/work\/([a-z0-9-]+)"/g)].map(
-    (m) => m[1],
-  ),
+const preview = new Set(
+  [...previewSection.matchAll(/href="\/work\/([a-z0-9-]+)"/g)].map((m) => m[1]),
 );
 check(
   "/",
-  "R9.5 exactly 3 featured entries (in Latest Work)",
-  featured.size === 3,
-  `${featured.size} distinct: ${[...featured].join(", ")}`,
+  "§9.3 exactly 6 preview entries",
+  preview.size === 6,
+  `${preview.size} distinct: ${[...preview].join(", ")}`,
+);
+
+// Every work link on `/` must be a project the archive also lists. This is the
+// check that fails if the preview is ever built from a different source than the
+// archive — the two lists are drawn from one read (§24.2), and this is what says
+// so. `site.currentBuild` links to a case study too, and dedupes into the set.
+const archiveCount = [...markup.matchAll(/data-archive-item/g)].length;
+const allWork = new Set(
+  [...markup.matchAll(/href="\/work\/([a-z0-9-]+)"/g)].map((m) => m[1]),
+);
+check(
+  "/",
+  "§9.4 archive holds every project linked from /",
+  archiveCount > 0 && allWork.size === archiveCount,
+  `${allWork.size} distinct work links vs ${archiveCount} archive items`,
+);
+check(
+  "/",
+  "§9.3 every previewed project is in the archive",
+  [...preview].every((slug) => allWork.has(slug)),
+);
+
+// §9.1 (v3.5) — one work section, not two. The duplicate this replaces was the
+// second `All of My Work` section; its heading string is the marker for it, and
+// nothing else on the page may reintroduce it.
+check(
+  "/",
+  "§9.1 one work section (no second work heading)",
+  !home.includes("All of My Work"),
 );
 
 // R12.12 — the lightbox must not be in the initial paint. It was a code-split

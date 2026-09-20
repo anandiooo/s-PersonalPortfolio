@@ -57,8 +57,8 @@ export function SectionHeading({
   return (
     <div className="flex flex-wrap items-baseline gap-s-4">
       {index ? (
-        // aria-hidden so the heading is announced as "Latest Work", not
-        // "01 Latest Work" — the ordinal is a visual device, not content.
+        // aria-hidden so the heading is announced as "Work", not
+        // "01 Work" — the ordinal is a visual device, not content.
         <span
           aria-hidden="true"
           className="text-text-muted font-mono text-step-n1 tabular-nums"

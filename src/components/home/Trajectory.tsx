@@ -11,6 +11,9 @@ import { site } from "@site";
  *         is a plain ordered list with a border doing the work of the timeline;
  *         there is no scroll listener anywhere near it.
  *
+ * v3.5 — the ordinal is `02` rather than `03`, because the two work sections
+ * above it merged into one (§9.1).
+ *
  * The `NOW` stage has no year behind it, so it points at the unfiltered archive
  * rather than inventing a year that would match nothing (R10.2 keeps chips to
  * values that exist — the same principle applies to these links).
@@ -27,6 +30,12 @@ import { site } from "@site";
  *   A real navigation re-runs the script. On a statically generated page that
  *   costs one cached document, and it buys a URL that is genuinely shareable,
  *   which is what R10.2 is for.
+ *
+ * v3.5 — every link here now also opens the archive's disclosure, since the
+ * archive sits behind one on `/`. Every stage carries a filter except `NOW`,
+ * which carries none and is opened by the `#archive` hash instead; both paths go
+ * through the same script, so the strip lands on the filtered list in either
+ * case rather than on a collapsed "View all work".
  */
 export function Trajectory() {
   return (
@@ -35,7 +44,7 @@ export function Trajectory() {
       aria-labelledby="trajectory-heading"
       className="flex flex-col gap-s-8"
     >
-      <SectionHeading id="trajectory-heading" index="03">
+      <SectionHeading id="trajectory-heading" index="02">
         Trajectory
       </SectionHeading>
 

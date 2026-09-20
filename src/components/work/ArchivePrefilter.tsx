@@ -21,11 +21,11 @@
  * need `<head>` — it needs the script to precede what it hides, which is what
  * rendering it as the first child of `<main>` gives.
  *
- * This is ~300 bytes of inline script and no bundle cost (§30.1). It is exempt
+ * This is ~400 bytes of inline script and no bundle cost (§30.1). It is exempt
  * from the client-component budget in R25.1 because it is not a component and
  * ships no React.
  *
- * The three requirements it has to leave intact:
+ * The requirements it has to leave intact:
  *
  *   R7.1   the route stays statically generated — nothing here reads
  *          `searchParams` on the server.
@@ -33,12 +33,27 @@
  *          the full archive is readable. Correct degradation for a filter.
  *   R10.3  once hydrated, `WorkArchive` removes the rule and owns visibility, so
  *          a stale rule can never fight a chip press.
+ *
+ * v3.5 — the archive is behind a `<details>`, so the script has a second job:
+ * open it. Without that, every `#archive` link on the site (the Trajectory
+ * strip, the 404's Work link, a case study's back link) and every filtered deep
+ * link would land on a *closed* summary — the filter would be applied to a list
+ * nobody could see, which is R10.4 failing in a new way. The script still runs
+ * with JavaScript off, in which case the disclosure is closed by default and the
+ * reader opens it with the summary, which is the honest degradation.
+ *
+ * The open happens on `#archive` as well as on a filter, so an unfiltered jump
+ * — `NOW` in the Trajectory strip is the one the site publishes — still arrives
+ * at the archive rather than at a control labelled "View all work".
  */
 
 /** Marks the elements the rule targets. Kept here so both files agree. */
 export const ARCHIVE_ITEM_ATTR = "data-archive-item";
 export const ARCHIVE_COUNT_ATTR = "data-archive-count";
 export const PREFILTER_STYLE_ID = "archive-prefilter";
+
+/** The `<details>` this script may open. Must match `WorkSection`'s id. */
+export const ARCHIVE_DISCLOSURE_ID = "archive";
 
 /**
  * Minified by hand rather than by the bundler: an inline script in `<head>` is
@@ -47,9 +62,17 @@ export const PREFILTER_STYLE_ID = "archive-prefilter";
  * `CSS.escape` is used on the query values — they are attacker-controlled (a
  * link can carry anything) and are interpolated into a stylesheet. Escaping is
  * what keeps `?type="]{}html{display:none}` from being a defacement vector.
+ *
+ * The disclosure is opened before the early return, because an unfiltered
+ * `#archive` jump must open it too. `tagName` is checked rather than assumed:
+ * `WorkSection` renders a plain `<div id="archive">` in its small-archive
+ * branch, and setting `.open` on a div would be a silent no-op that reads like
+ * a bug the next time someone looks.
  */
 const PREFILTER_SCRIPT = `(function(){try{
 var p=new URLSearchParams(location.search),t=p.get("type"),y=p.get("year");
+var d=document.getElementById("${ARCHIVE_DISCLOSURE_ID}");
+if(d&&d.tagName==="DETAILS"&&(t||y||location.hash==="#${ARCHIVE_DISCLOSURE_ID}"))d.open=true;
 if(!t&&!y)return;
 var e=function(v){return window.CSS&&CSS.escape?CSS.escape(v):v.replace(/[^a-zA-Z0-9_-]/g,"")};
 var r="";

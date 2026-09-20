@@ -323,8 +323,18 @@ try {
       // (globals.css) and Chrome scales a smooth scroll's duration with the
       // distance — from the top of `/` to the About section that animation is
       // still running when the capture fires, and the shot lands mid-flight.
+      //
+      // v3.5 — `#archive` is a `<details>` now, and scrolling to a collapsed one
+      // captures its summary row rather than the grid. The anchor is opened
+      // explicitly here instead of relying on the prefilter's `#archive` clause,
+      // because this harness never sets `location.hash`: it scrolls by id, so
+      // there is no hash for the script to read.
       await page.send("Runtime.evaluate", {
-        expression: `document.getElementById(${JSON.stringify(anchor)})?.scrollIntoView({ behavior: "instant", block: "start" })`,
+        expression: `(() => {
+          const el = document.getElementById(${JSON.stringify(anchor)});
+          if (el && el.tagName === "DETAILS") el.open = true;
+          el?.scrollIntoView({ behavior: "instant", block: "start" });
+        })()`,
       });
       await sleep(250);
     }

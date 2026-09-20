@@ -175,14 +175,17 @@ function loadWork(): WorkEntry[] {
     }
   }
 
-  // R9.5 / R17.2 — at most three entries may claim a homepage slot, and two
-  // entries may not claim the same one.
+  // R9.5 (amended v3.5) / R17.2 — `priority` pins the top of the work preview.
+  // At most three entries may claim a pinned slot, and two entries may not claim
+  // the same one. The count is no longer required to *be* three: the preview
+  // fills its remaining places from the archive (§9.3), so an entry that sets no
+  // priority is still on the page.
   const featured = entries.filter(
     (entry) => entry.priority !== null && entry.priority !== undefined,
   );
   if (featured.length > 3) {
     problems.push(
-      `content/work → priority: ${featured.length} entries set a priority, but the homepage shows exactly 3 (${featured
+      `content/work → priority: ${featured.length} entries set a priority, but the preview pins at most 3 (${featured
         .map((entry) => `${entry.slug}=${entry.priority}`)
         .join(", ")})`,
     );
@@ -237,26 +240,59 @@ export function getWorkBySlug(slug: string): WorkEntry | null {
 }
 
 /**
- * §24.1 / R9.5 — the three homepage entries, in priority order.
+ * §9.3 / R9.5 (amended v3.5) — how many entries the work preview shows.
  *
- * Throws if the count is not exactly 3. Note that before M5 the archive may hold
- * fewer than three entries in total, which is why `scripts/validate-content.ts`
- * only enforces the "exactly three" rule once at least three entries exist —
- * otherwise no milestone between M1 and M5 could build. The count is always
- * bounded above by three at load time, and this function is strict regardless.
+ * Exported because two callers need to agree on it: the section renders this
+ * many, and `scripts/validate-content.ts` reports which entries they are. It is
+ * not a filter value — there is nothing to configure.
  */
-export function getFeaturedWork(): WorkEntry[] {
-  const featured = loadWork()
-    .filter((entry) => entry.priority !== null && entry.priority !== undefined)
-    .sort((a, b) => (a.priority as number) - (b.priority as number));
+export const PREVIEW_SIZE = 6;
 
-  if (featured.length !== 3) {
-    throw new Error(
-      `getFeaturedWork() expected exactly 3 entries with a priority, found ${featured.length}. ` +
-        `Set priority: 1..3 on exactly three entries in content/work/.`,
-    );
-  }
-  return featured;
+/**
+ * §9.3 / R9.5 (amended v3.5) — the preview entries, in the order they render.
+ *
+ * Until v3.5 this was `getFeaturedWork()`, which returned exactly the three
+ * entries carrying `priority: 1..3` and threw if there were not exactly three.
+ * The preview is six now, and six pinned slots would have made the section a
+ * second, hand-maintained list to keep in step with the archive — the thing
+ * R21.1 exists to prevent. So the pin keeps the top of the preview and the rest
+ * is derived:
+ *
+ *   1. a `priority` (1..3), in that order — the editorial pin, unchanged
+ *   2. then anything still `in-progress`, because a thing being built now says
+ *      more about current capability than a thing finished last year
+ *   3. then newest `startDate`
+ *   4. then newest `endDate`, which only separates entries that began in the
+ *      same month
+ *   5. then slug, so the order never depends on directory read order
+ *
+ * What that produces on the current archive is chiro, MOOKS, Weruh, Tetani,
+ * BeeSports, Implikasi — the five projects in the 2026-02 group tie on steps 3
+ * and 4, so step 5 picks two of them. That tie is the one place this is
+ * arbitrary rather than editorial, and the lever for it is `priority`: pinning
+ * a different entry moves it to the top and pushes one out. A diversity rule
+ * ("no more than N of one type") was considered and not written — the natural
+ * order already yields three types and both in-progress entries, which is what
+ * §6 of the brief asked for, and a rule that reshuffles a six-item list to
+ * defend a property it already has is a rule that will misfire later.
+ *
+ * `loadWork()` hands back the cached array, so this sorts a copy. Sorting it in
+ * place would silently reorder it for every other caller, including the archive
+ * (§24.2 — one read, one array).
+ */
+export function getPreviewWork(n: number = PREVIEW_SIZE): WorkEntry[] {
+  return [...loadWork()]
+    .sort(
+      (a, b) =>
+        Number(b.priority != null) - Number(a.priority != null) ||
+        (a.priority ?? 0) - (b.priority ?? 0) ||
+        Number(b.status === "in-progress") - Number(a.status === "in-progress") ||
+        monthIndex(b.startDate) - monthIndex(a.startDate) ||
+        monthIndex(b.endDate ?? b.startDate) -
+          monthIndex(a.endDate ?? a.startDate) ||
+        a.slug.localeCompare(b.slug),
+    )
+    .slice(0, n);
 }
 
 /** §9.4 / R9.10 — backs the `/?year=YYYY#archive` links from the Trajectory strip. */

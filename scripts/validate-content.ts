@@ -13,11 +13,13 @@
  */
 import {
   ContentValidationError,
+  PREVIEW_SIZE,
   getAbout,
   getAllTypes,
   getAllWork,
   getAllYears,
   getPhotos,
+  getPreviewWork,
 } from "../src/lib/content.ts";
 
 /** R13.1 — the About page's word range. */
@@ -57,19 +59,25 @@ const warnings: string[] = [];
 try {
   const entries = getAllWork();
 
-  // R9.5 — "exactly three" is only meaningful once three entries exist. Before
-  // that (M1–M4) there is nothing to choose from, so it is reported as a warning
-  // rather than blocking every intermediate build.
-  const featured = entries.filter(
-    (entry) => entry.priority !== null && entry.priority !== undefined,
-  );
-  if (entries.length >= 3 && featured.length !== 3) {
-    problems.push(
-      `content/work → priority: the homepage needs exactly 3 featured entries, found ${featured.length}`,
-    );
-  } else if (entries.length < 3) {
+  // §9.3 / R9.5 (amended v3.5) — the homepage preview is no longer "the three
+  // entries with a priority". It is six entries: the pinned ones first, then the
+  // rest derived from status and dates (`getPreviewWork`). So there is no longer
+  // a count to satisfy — the preview fills itself from the archive — and nothing
+  // here can fail on it. What is still worth saying is when the archive is too
+  // small to fill the preview at all, because that is the state where the
+  // section renders the archive alone (see `WorkSection`'s `hasMore` branch).
+  const preview = getPreviewWork();
+  if (preview.length < PREVIEW_SIZE) {
     warnings.push(
-      `only ${entries.length} entr${entries.length === 1 ? "y" : "ies"} so far; the homepage needs 3 featured (M5)`,
+      `only ${entries.length} entr${entries.length === 1 ? "y" : "ies"} so far; §9.3's preview shows ${PREVIEW_SIZE}`,
+    );
+  }
+  const unpinned = entries.filter(
+    (entry) => entry.priority === null || entry.priority === undefined,
+  );
+  if (unpinned.length > 0) {
+    warnings.push(
+      `${unpinned.length} of ${entries.length} entries set no priority — they reach the preview by date, not by choice; \`priority: 1\` pins one to the top`,
     );
   }
 
@@ -179,12 +187,22 @@ try {
   console.log(
     `\ncontent/work — ${entries.length} entr${entries.length === 1 ? "y" : "ies"}`,
   );
+  const previewSlugs = new Set(preview.map((entry) => entry.slug));
   for (const entry of entries) {
-    const slot = entry.priority ? `priority ${entry.priority}` : "archive";
+    const slot = entry.priority
+      ? `priority ${entry.priority}`
+      : previewSlugs.has(entry.slug)
+        ? "preview"
+        : "archive only";
     console.log(
       `  ${entry.slug.padEnd(12)} ${entry.type.padEnd(10)} ${entry.startDate}  ${slot}`,
     );
   }
+  // The preview's order is the selection algorithm's output, not a re-listing of
+  // it — this is the line to read when a project lands somewhere unexpected, and
+  // the only place the result of §9.3's five sort steps is visible without
+  // building the site.
+  console.log(`  preview: ${preview.map((entry) => entry.slug).join(" → ")}`);
   console.log(`  years: ${getAllYears().join(", ") || "—"}`);
   console.log(`  types: ${getAllTypes().join(", ") || "—"}`);
   console.log(`content/photography — ${photos.length} image(s)`);
