@@ -1,6 +1,6 @@
 Portfolio Website — Software Requirements Specification
 Version: 2.0 (full build spec) Supersedes: v1.1, v1.2 Date: September 2026 Status: Approved for implementation
-Amendments: v2.1, v2.2 (2026-09-17), v3.0 (2026-09-19), v3.1 (2026-09-19), v3.2 (2026-09-19), v3.3 (2026-09-19), v3.4 (2026-09-20), v3.5 (2026-09-20), v3.6 (2026-09-20), v3.7 (2026-09-20) — each marked in place where it applies.
+Amendments: v2.1, v2.2 (2026-09-17), v3.0 (2026-09-19), v3.1 (2026-09-19), v3.2 (2026-09-19), v3.3 (2026-09-19), v3.4 (2026-09-20), v3.5 (2026-09-20), v3.6 (2026-09-20), v3.7 (2026-09-20), v3.8 (2026-09-20) — each marked in place where it applies.
 
 v3.0 is the one-page restructure. The site is now a single page whose navbar
 scrolls between sections, and a case study opens as a modal over that page
@@ -126,6 +126,49 @@ row's arrival MUST be a transition inside §27's existing window, MUST not anima
 a position, and MUST NOT be the only thing that hides the preview — with
 reduced motion the same two states must be reachable with no transition at all.
 §9.3, §10, §25, §27, §33 and §37 carry the changes.
+
+v3.8 stops rearranging and changes the shape. **`/` shows three recent projects
+and a link; the archive is a route again.** v3.5, v3.6 and v3.7 each refined
+where the control sat and which list was on screen — three passes at the same
+question, because the archive and the preview were both on `/` and something had
+to decide between them. Take the archive off `/` and the question does not exist:
+there is no disclosure, no collapse, no preview/archive switch, and no motion to
+specify. The section is three tiles and one `<Link href="/work">`.
+
+Two decisions are worth recording because each is a loss as well as a change.
+
+**R9.5 is amended, and `priority` retires with it.** The preview is the three
+newest entries by `startDate` — the archive's own head, so the two can no longer
+disagree. What that costs is the pin: there is no longer any way to lead with a
+project the dates do not favour. The field is removed from `workSchema` rather
+than left validated-and-unread, because `.strict()` would have gone on checking a
+value nothing consumed, which is a trap for whoever writes the sixteenth entry.
+(`photoSchema.priority` is a different field that happens to share the name —
+`next/image`'s eager-load flag — and it stays.)
+
+**`/work` is un-retired.** v3.0 gave it a 308 to `/#work`; that redirect is
+deleted, because it would now shadow the page it forwards to. The archive needs a
+URL for three reasons, and only the first is about this pass: it is what a reader
+without JavaScript gets (R9.12, R29.8 — satisfied by a route existing rather than
+by a disclosure that worked without a script), it is what a shared deep link gets
+(R10.2), and it is where "View all work" can point without a dialog being the only
+way to reach the list.
+
+The dialog is still the dialog. `@modal/(.)work` renders the same archive body
+inside `Modal`, wider — 1200px against the case study's 900px, with the extra
+width spent on a fourth tile column rather than on larger tiles. Because the
+`@modal` slot holds one route at a time, tapping a project inside it swaps the
+dialog for the case study rather than stacking a second one, and Back unwinds one
+step at a time with no history handling of ours. R11.9's shared-body principle is
+extended to the archive: `ArchiveBody` is the one implementation both shells
+render, for the same reason `CaseStudyContent` is.
+
+Three requirements retire outright — **R9.14** and **R9.15** described a
+disclosure that no longer exists, and **R27.8** specified the motion of a
+collapse that no longer happens. **R10.8 is inverted** rather than retired: it
+forbade the archive from being a route of its own, and that is now what it must
+be. §7, §9.1, §9.3, §9.4, §10, §11, §17, §24.1, §25, §27, §28, §30.1, §31, §33
+and §37 carry the changes; everything else stands.
 
 Table of Contents
 Part I — Product
@@ -278,7 +321,8 @@ AMENDED v3.4 (2026-09-20). The hero is now a full screen — `min-h-[calc(100dvh
 
 7. Site Map & Routes
    / Home — every section, in page order
-   #home #work #archive #trajectory #about (addressable sections of /)
+   #home #work #trajectory #about (addressable sections of /)
+   /work All work — full page on a direct visit or reload; a modal over / when opened from /
    /work/[slug] Case study — full page on a direct visit or reload; a modal over / when opened from /
    /cv.pdf Static file
    /404 Not found
@@ -289,6 +333,7 @@ AMENDED v3.4 (2026-09-20). The hero is now a full screen — `min-h-[calc(100dvh
    Removed relative to earlier drafts: /projects, /experiences, /activities, /timeline, /writing.
    Removed in v3.0: /work, /about — both 301 to /#work and /#about.
    Removed in v3.4: /photography — 308 to /#about.
+   Restored in v3.8: /work — un-retired, redirect deleted (§10, R10.1).
 
 AMENDED v3.0 (2026-09-19). The site is one page. `/` carries every section the
     seven route types used to spread across four of them, and the navbar scrolls
@@ -368,6 +413,31 @@ AMENDED v3.4 (2026-09-20). Two changes to this section, and the second is the
     of the switch. `scripts/check-maintenance.sh` is the smoke test: it runs
     `next start` once per mode and prints the status and `Location` for every
     route above.
+
+AMENDED v3.8 (2026-09-20). **`/work` is a route again**, and its v3.0 redirect
+    is deleted rather than amended. It was 308'ing to `/#work`, which is now the
+    link that opens it — a redirect that shadows its own destination. `/about`
+    and `/photography` keep theirs and are untouched; the exact-match rule above
+    still applies to both, and to them alone.
+
+    The route is the archive (§10), and it is the same archive the dialog over
+    `/` shows. Two shells, one body: `@modal/(.)work` is the intercepted
+    presentation and `(site)/work/page.tsx` is the real one. Which one a reader
+    gets is decided by how they arrived, not by a flag — a soft navigation from
+    `/` is intercepted into the dialog, and a reload, a shared link, a crawler or
+    a browser without JavaScript gets the page.
+
+    That second case is why this is a route and not a fallback. R9.12 and R29.8
+    require the archive to be reachable without JavaScript, and a `<Link>` to a
+    real route satisfies both by existing — where the disclosure it replaces
+    satisfied them by being a native `<details>`, a mechanism that is now gone.
+
+    The section list above loses `#archive`: the anchor is gone, and every link
+    that used to point at it now points here. `#work` stays — it is still the
+    navbar's second target and the landing point of `/work`'s own "← Work" lead.
+
+    R7.4's scope narrows to the two routes that still retire. It is unchanged in
+    wording and unchanged in force where it applies.
 
 ID Requirement
 R7.1 All routes MUST be statically generated (generateStaticParams, no ISR, no runtime fetch).
@@ -470,11 +540,26 @@ All identity strings (name, email, socials, hero copy) MUST live in site.config.
 9. Home
    9.1 Structure
    HERO (full screen; portrait + contact + CV — anchor #home, unnumbered)
-   01 WORK (six-entry preview — anchor #work)
-     └ #archive (the complete, filterable archive — a disclosure, not a section)
+   01 WORK (three newest — anchor #work)
+     └ "View all work" → /work (§10; a route, not an anchor)
    02 TRAJECTORY (one screen)
    03 ABOUT (body + education + activities + photography — anchor #about)
    04 CONTACT
+   AMENDED v3.8 (2026-09-20). The shape above is unchanged — four numbered
+   sections, the same four, in the same order — and the two lines under WORK are
+   restated. The preview is three entries rather than six, and the `└` line is a
+   link to another route rather than an anchor into this one.
+
+   Nothing else in §9.1 moves, including the ordinals: 01–04 are still 01–04,
+   and About is still `#about`. The v3.5 amendment above that renumbered them
+   down one from five is still the record of why there are four.
+
+   **The diagram's `└` is the load-bearing part and always was.** It says the
+   archive belongs to WORK rather than sitting beside it as a fifth section, and
+   that is still true: `/work` is reached from WORK's foot, it is the same
+   collection WORK previews the head of, and it is linked from nowhere on `/`
+   except that one row. Moving the list to its own URL changes what `└` points
+   at; it does not change the relationship the symbol drew.
    AMENDED v2.2 (Sept 2026). The archive link was a block of its own between
    TRAJECTORY and SHORT ABOUT, which read as a heading-less sixth section: the
    reader met "All work" after a section it has nothing to do with. It is now
@@ -544,6 +629,14 @@ All identity strings (name, email, socials, hero copy) MUST live in site.config.
    stay a complete contents list — 01–04 with no gap — for the reason v3.4 gives
    about CONTACT.
 
+   SUPERSEDED v3.8 — the paragraph above, in both halves. There is no disclosure,
+   so there is no `#archive` for a published link to resolve; those links are
+   broken by design and the route is the fix (see §7 v3.8 on R7.4, and §10 v3.8).
+   The second half survives in a different form: the archive has no ordinal of its
+   own and is still not a peer of the numbered sections, because it is not on this
+   page at all. `/work` is reached from section 01's foot and from nowhere else on
+   `/`, which is the same relationship the `└` glyph in §9.1 draws.
+
    **The order is otherwise unchanged.** Work still comes first, which is what
    metric M2 ("time to first concrete work item < 1 scroll on desktop") and
    §2.1's contact-first principle both require; the merge moves the archive
@@ -603,15 +696,17 @@ through to say the same thing; and a bouncing arrow is precisely what R9.4 and
 R27.6 forbid on first paint. Its one literal string, "Scroll", is interface copy
 rather than an identity string, so R8.4 does not reach it.
 
-9.3 Work (section 01 of /, anchor #work; archive at #archive)
+9.3 Work (section 01 of /, anchor #work)
 ID Requirement
-R9.5 (v3.5) The section MUST open on a 6-entry preview, then the complete archive behind one control. At most 3 entries MAY set a `priority` (1..3), distinct; the remaining places MUST be derived, never hand-listed. Build MUST fail if more than 3 entries set one, or if two claim the same.
+R9.5 (v3.5, amended v3.8) The section MUST open on a 3-entry preview, then one link to the complete archive at /work. The preview MUST be the three newest entries by `startDate` — the archive's own head, derived rather than hand-listed.
 R9.6 Each card MUST show: title, one-line description, technologies, cover, and at least one of live/repo link.
 R9.7 Technologies MUST render as secondary metadata, never as the card headline.
 R9.8 Cards MUST be stacked vertically on mobile, not a horizontal scroller.
-R9.12 (v3.5, amended v3.6) The archive MUST be reachable with JavaScript disabled, and no project MUST be drawn twice in any state of the section.
-R9.13 (v3.5) The control that opens the archive MUST have an accessible name that says what it does, and MUST NOT be a duplicate of the section heading.
-R9.14 (v3.6) Opening the control MUST leave the six previewed entries where they are and reveal the remaining entries beneath them. The archive MUST list every entry, and a filter MUST narrow that whole collection — never the subset the preview happened not to draw.
+R9.12 (v3.5, amended v3.6, restated v3.8) The archive MUST be reachable with JavaScript disabled, and no project MUST be drawn twice on /.
+    v3.8 restates rather than amends: the second clause is now true by construction, because `/` renders one list and the archive renders on another route. The first clause is met by `/work` being a real route — a reader with no JavaScript follows an ordinary `<a href="/work">` and lands on prerendered HTML with working filters.
+R9.13 (v3.5, restated v3.8) The link that opens the archive MUST have an accessible name that says what it does, and MUST NOT be a duplicate of the section heading. It reads "View all work" and the heading reads "Work".
+R9.14 (v3.6) SUPERSEDED v3.8 — it described a disclosure that no longer exists. Its second sentence, which required the archive to list every entry and a filter to narrow that whole collection, is restated in R10.1 and R10.3, where it always belonged.
+R9.15 (v3.7) SUPERSEDED v3.8 — it specified the arrangement of a control row and a collapsing preview, neither of which is rendered.
     R9.12 and R9.13 are numbered after §9.4's R9.11 rather than after R9.8 on
     purpose: R9.9–R9.11 are cited by §9.4 and by `scripts/`, and renumbering a
     requirement that is already referenced is how a spec starts lying to its own
@@ -624,16 +719,9 @@ R9.14 (v3.6) Opening the control MUST leave the six previewed entries where they
     v3.6 it would fail on a page that is behaving correctly. What the clause is
     actually for — and what it still enforces — is that no project appears twice,
     which is a property of the render rather than of the disclosure's state.
-    R9.12 and R9.14 are **both still in force under v3.7**, and R9.12 is the one
-    that matters: v3.7 draws the archive instead of the preview rather than as
-    well as it, so no project appears twice in any state, and the second
-    sentence of R9.14 — the archive lists every entry and a filter narrows the
-    whole collection — is exactly what v3.7 kept. Only R9.14's first sentence,
-    which named v3.6's arrangement specifically, is superseded.
-R9.15 (v3.7) Opening the control MUST leave the section with the control row at the top, above every tile, and the preview MUST NOT still be drawn. The section MUST hold one collection in one arrangement per state: closed shows the six and no controls; open and filtered show the controls and all entries filtered together.
-    R9.15 is the arrangement requirement and R27.8 is the motion one; they are
-    separate because the arrangement has to hold with no transition running at
-    all, which is the state a reader with reduced motion sees.
+    R9.14 and R9.15 described the disclosure's arrangement, and there is no
+    disclosure: v3.7's arrangement is not superseded by a better arrangement, it
+    is void because the two lists are no longer on one page.
 
 AMENDED v3.1 (2026-09-19). The cards are tiles: eyebrow (type, year), title,
 one-liner, role · team · duration, outcome, technologies, cover, then the corner
@@ -913,10 +1001,72 @@ AMENDED v3.7 (2026-09-20). R9.14 is superseded and R9.15 is new. The control row
     component; the pass added one wrapper `<div>` and no prop at all. `WorkArchive`
     is unchanged below its comments.
 
+AMENDED v3.8 (2026-09-20). **The section ends at three tiles and a link.** The
+    v3.5, v3.6 and v3.7 blocks above are three arrangements of a page that held
+    both lists, and each one argued about which of the two the reader should be
+    looking at. v3.8 removes the question: the preview is three entries, the
+    archive is another route, and there is nothing on `/` to open, collapse,
+    append or swap.
+
+    ```
+    /                     01 Work · three tiles · "View all work"
+       "View all work" →  <Link href="/work">   (intercepted → archive dialog)
+    /work                 count · type ▼ · year ▼ · 15 tiles, 4-up, dense
+       tap a tile →       <Link href="/work/x"> (intercepted → detail dialog)
+    /work/x               ← All work  + the case study body, unchanged
+    ```
+
+    **R9.5 loses `priority`, and this is the pass's one editorial cost.** The
+    three newest by `startDate` are whatever the dates say; there is no longer a
+    way to lead with a project the dates do not favour. The field is out of
+    `workSchema`, out of all fifteen entries in `content/work/`, and out of
+    `scripts/validate-content.ts`. The user chose this explicitly and it is what
+    "3 recent" means literally — but it is a capability removed, not a bug fixed,
+    and if it turns out to matter the fix is one tier in `getPreviewWork` and the
+    field back in the schema, which is cheap to add and was expensive to remove.
+
+    **The preview is the archive's head, not a second sort.** §24.1 already sorts
+    newest-first, so `getPreviewWork` reduces to `loadWork().slice(0, 3)`. v3.5
+    through v3.7 derived the preview from the archive *plus* a tier on top of it;
+    there is no tier now, so `preview[i] === archive[i]` for the first three by
+    construction rather than by two orderings happening to agree. `PREVIEW_SIZE`
+    is 3 and the three are not marked in the archive — there is no second copy of
+    them anywhere for a marker to distinguish.
+
+    **R9.12 gets stronger by getting simpler.** Its old second clause was a claim
+    about a render state ("no project twice in any state of the section"); `/`
+    now draws one list and `/work` draws another, so the clause is true by
+    construction and the section has no states. Its first clause — reachable with
+    JavaScript disabled — was the reason the `<details>` was native and is now
+    met by the archive being a prerendered route a reader can reach with an
+    ordinary link.
+
+    **R9.13 keeps its wording and changes its spelling.** The control was a
+    `<summary>` reading "All of My Work"; it is now a `<Link>` reading "View all
+    work", with the count line beside it as the summary's supporting text was.
+    The requirement was always that the accessible name says what it does and is
+    not the heading again — the heading reads "Work" and the link reads "View all
+    work", so both halves still hold. It is the same class of change v3.5 made in
+    the other direction.
+
+    **R9.14 and R9.15 retire.** R9.14 named an append and R9.15 named a collapse
+    and a control row; neither has a subject. They are marked SUPERSEDED rather
+    than deleted because the reasoning inside R9.14's second sentence — the
+    archive lists every entry, a filter narrows the whole collection — is real and
+    is now stated where it belongs, in R10.1 and R10.3. See §10 v3.8.
+
+    **What did not move.** R9.6's field list, R9.7, R9.8, the `dense` variant
+    (which the archive still uses, now 4-up), R9.9–R9.11, the ordinals in §9.1,
+    and the whole of R10.1–R10.7. `WorkSection` is still a server component. It
+    lost the `<details>`, the `<summary>`, the `data-work-preview` wrapper and the
+    `hasMore` toggle; it gained no state, no prop and no client component. `/`
+    drops from two client components to one (§25).
+
+
 9.4 Trajectory
 ID Requirement
 R9.9 Trajectory MUST occupy one screen or less and MUST NOT be a separate route.
-R9.10 Four stages with manually authored labels; each links to /?year=YYYY#archive.
+R9.10 Four stages with manually authored labels; each links to /work?year=YYYY.
 R9.11 MUST NOT use scroll hijacking, pinning, or horizontal scroll capture.
 2024 ————— 2025 ————— 2026 ————— NOW
 Learning Building AI systems Independent
@@ -928,6 +1078,16 @@ AMENDED v3.0 (Sept 2026). R9.10's link target moved with the archive. It is a
     from a parser-blocking script that runs on document load, and a soft
     navigation would change the query string without re-running it — a filter
     that silently does nothing.
+
+    SUPERSEDED v3.8 — both sentences. v3.8 restores R9.10's original target:
+    the archive is a route again, so the link is `/work?year=YYYY` and there is
+    no anchor. The `<a>`-over-`<Link>` argument above inverts with it. R10.4's
+    guarantee still comes from a parser-blocking script, and that is now the
+    reason a `<Link>` is *worse* rather than better: a soft navigation renders
+    the target's markup through React, and a `<script>` that arrives as
+    React-rendered markup does not execute. The script tag would be in the
+    HTML and the filter would not run — the same silent no-op, reached from the
+    other direction. See `Trajectory.tsx`.
 
 9.5 Short About
 One paragraph, portrait photo, and one text line linking to photography: "I also shoot. →" — text only, no image preview.
@@ -942,16 +1102,16 @@ AMENDED v3.0 (Sept 2026). Short About and §13's About were two descriptions of
     The photography line R9.5 describes is R12.4's link, and it now points at
     §12's own teaser section on the same page rather than at another route.
 
-10. Work Archive (the disclosure inside section 01 of /, anchor #archive)
+10. Work Archive (/work)
     ID Requirement
     R10.1 Single page listing all entries, newest first.
     R10.2 Filter controls for year and type. State MUST be reflected in the URL query string.
     R10.3 Filtering MUST be client-side over pre-rendered items (no route change, no refetch).
-    R10.4 Deep links (/?year=2025&type=ai#archive) MUST render correctly on first paint.
+    R10.4 Deep links (/work?year=2025&type=ai) MUST render correctly on first paint.
     R10.5 Empty filter result MUST show a message and a reset action.
     R10.6 Each row/card MUST show: title, one-liner, year, type, technologies, cover thumbnail.
     R10.7 Entries MUST NOT be paginated in V1.
-    R10.8 (v3.0) The archive MUST NOT be a route of its own.
+    R10.8 (v3.0, INVERTED v3.8) The archive MUST be a route of its own, and MUST NOT be a section of `/`.
 
 AMENDED v2.2 (Sept 2026). The page now follows the same frame as every
     other content route (see §26.1): title and one sentence, then the list under
@@ -1094,6 +1254,58 @@ AMENDED v3.5 (2026-09-20). **Every R10.# requirement is unchanged.** The archive
     disclosure was opened. Without the stubs the script would have thrown on its
     first line and been swallowed by its own `try/catch`, which would have read
     as a pass.
+
+AMENDED v3.8 (2026-09-20). **R10.8 is inverted, and every other requirement in
+    this section is unchanged.** The archive is a route of its own again —
+    `/work` — for the first time since v3.0 retired it. The v3.0 308 is out of
+    `next.config.ts`, `/work` is in `sitemap.ts` at 0.9, and the 404's Work link
+    and every case study's lead point at it.
+
+    R10.8's inversion is worth writing down rather than quietly deleting,
+    because v3.0 had a real reason for it and v3.8 does not overturn that
+    reason — it removes its premise. v3.0 said the archive must not be a route
+    because the site was becoming one page, and a route would have been a second
+    place the same list lived. Under v3.8 the list lives in exactly one place
+    and that place is `/work`; `/` draws three tiles and a link. There is no
+    second copy for the requirement to protect against, so "must not be a route"
+    would now forbid the only arrangement that satisfies it.
+
+    **The anchor goes with it.** `#archive` is gone from every link, the
+    prefilter's hash clause is gone from the script and from
+    `check-prefilter.mjs`, and `/?year=2025#archive` becomes `/work?year=2025`.
+    R10.2 and R10.4 keep their meaning with the new spelling; R10.4's guarantee
+    is still the parser-blocking prefilter, and it is still the reason R9.10's
+    stage links are plain `<a>` elements.
+
+    **What the route buys that the anchor could not.** A reader with JavaScript
+    disabled now reaches the whole archive by following an ordinary link, which
+    is what R9.12 asks for and what a `<details>` inside `/` could only satisfy
+    by rendering the list closed and unreachable. `/work` is prerendered, so the
+    no-JS reader gets fifteen entries and working `<select>`s.
+
+    **The HTML `title` and the frame.** The route renders a `← Work` lead (to
+    `/#work`) and an `h1` of "All work", the same as any content route (§26.1).
+    Reached from `/`, it is intercepted into the `@modal` slot instead and
+    renders as a dialog — R10.8 is satisfied either way, because the
+    interception is a rendering of the route rather than a second route. Which
+    one a reader gets is a fact about how they navigated, not about what they
+    asked for.
+
+    **`getAllWork()` is the single source.** R10.1's "newest first" is §24.1's
+    sort, and §9.3's three-tile preview is `loadWork().slice(0, 3)` — the head
+    of this same list. Before v3.8 the preview had its own tier on top of the
+    sort (the retired `priority` field); now the two agree by construction
+    rather than by two orderings happening to match.
+
+    **`WorkArchive` lost its state machine.** v3.5–v3.7 gave it a `previewSlugs`
+    prop, a `data-filtered` attribute, a `toggle` listener and a filter reset on
+    collapse, because it had to decide whether it was the preview or the archive.
+    On its own route it is only ever the list, and all of that is gone. The
+    filter, the count line, the empty state (R10.5), the `<li>` attributes and
+    `CARD_SIZES` keep working exactly as §10 has described them since v3.3 —
+    except `CARD_SIZES` and the grid, which move to 4-up (§10 v3.4's paragraph
+    describes a 3-up that no longer exists in this frame).
+
 11. Case Study (/work/[slug])
     11.1 Page frame
     HERO title · one-liner · role · team size · dates · context badge · links
@@ -1114,7 +1326,7 @@ AMENDED v3.5 (2026-09-20). **Every R10.# requirement is unchanged.** The archive
     R11.9 (v3.0) The route and the modal MUST render the same content from one component; the route MUST remain, for direct links, reloads, crawlers and OG previews.
     R11.10 (v3.0) The modal MUST trap focus, close on Esc, on a backdrop click and on browser Back, and restore focus to the card that opened it.
     R11.11 (v3.0) The modal MUST lock page scroll while open; the page MUST NOT scroll behind it.
-    R11.12 (v3.0) Modal and page MUST differ only in frame: heading level, opening break, and the absence of the back link. No content may be dropped from either.
+    R11.12 (v3.0, amended v3.8) Modal and page MUST differ only in frame: heading level, opening break, and the back link. No content may be dropped from either.
     R11.13 (v3.0) The modal renderer MUST NOT be mounted on a hard load of /.
     R11.14 (v3.1) The modal MUST be a centred panel over a blurred page, and MUST close on a click anywhere outside that panel. The close control MUST remain reachable however far the case study is scrolled.
     AMENDED v2.2 (Sept 2026). The frame is §11.1's order, unchanged; what changed
@@ -1143,8 +1355,9 @@ AMENDED v3.5 (2026-09-20). **Every R10.# requirement is unchanged.** The archive
       R11.12  the differences are deliberate and are the complete list. The
               modal states the title as an h2 — the page's title is the only h1
               on its route (R29.2) — uses a smaller opening break because it is
-              a panel rather than a document, and omits the "← All work" link,
-              which would navigate out from under the dialog.
+              a panel rather than a document, and (v3.0) omits the "← All work"
+              link, which would navigate out from under the dialog.
+              (v3.8: both frames carry it now — see the v3.8 block below.)
 
     R11.13 is what keeps R25.1 honest: the `@modal` slot's `default.tsx` is a
     server component returning null, so the modal's client component is never
@@ -1164,6 +1377,43 @@ AMENDED v3.5 (2026-09-20). **Every R10.# requirement is unchanged.** The archive
     a dead margin around the panel. And because the panel scrolls away with the
     content, the close control is `sticky` inside a zero-height row rather than
     sitting in a header bar.
+
+AMENDED v3.8 (2026-09-20). **R11.12's third difference reverses: the modal now
+    carries the back link too, and the two frames differ in two things, not
+    three.** The link reads `← All work` and points at `/work` — a real
+    destination again (§10), so it means something in both frames.
+
+    Why the v3.0 reasoning no longer applies: it said the link "would navigate
+    out from under the dialog", which was true when the archive was a section of
+    `/` and the link was `/#archive`. Navigating to a fragment leaves the dialog
+    mounted over a page that has scrolled behind it, and `router.back()` would
+    then have to unwind two things at once. `/work` is not a fragment. From the
+    detail modal it closes one dialog and opens another, which is exactly what
+    the `@modal` slot is built to do — the slot holds one route at a time, so
+    the archive modal replaces the detail modal rather than stacking over it.
+    There is still one dialog and still one focus trap. See §10 v3.8 and
+    `Modal.tsx`.
+
+    **The lead is unconditional, and that is a deliberate limit.** Nobody inside
+    the modal can tell whether the reader arrived from the archive or from `/`'s
+    three tiles — the route is `/work/[slug]` either way, and the interception
+    does not say which link was followed. So the link is always drawn. For a
+    reader who came from `/` it reads as "see the whole list", which is true and
+    useful, rather than as "back". Detecting arrival would cost a client-side
+    check and a wrong guess is worse than no guess.
+
+    **What this costs.** A reader on `/work/[slug]` who arrived from `/` and
+    clicks `← All work` lands on the archive modal over `/` — one step sideways
+    rather than back. The browser's Back button is unaffected and still unwinds
+    correctly, so the two controls do different things rather than one of them
+    doing the wrong thing.
+
+    R11.9 is what makes this a one-line change: `CaseStudyContent` takes the
+    lead as a prop and both callers pass the same `<BackLink>`, so the frames
+    cannot drift apart on it. R11.10–R11.14 are untouched.
+
+    **§11.1's frame gains nothing.** No section was added to the page frame; the
+    lead is part of the opening block §26.1 already describes.
 12. Photography (subsection of About, §13)
     Photography is a personal detail inside About, not a destination.
 
@@ -1433,7 +1683,11 @@ from the executor now."
 
 # presentation
 
-priority: 1 # 1-3 = pins a slot in §9.3's six; null = derived from status + date
+# (v3.8) `priority` is gone. It pinned a slot in §9.3's preview, and the preview
+# is the three newest by startDate now — the archive's own head, derived rather
+# than hand-listed. The line is not commented out below; it is deleted from all
+# fifteen entries, and `workSchema` is `.strict()`, so leaving one in fails the
+# build (R17.4). `photoSchema.priority` is a different field — §17.3.
 cover: "/work/chiro/cover.webp"
 coverAlt: "Chiro terminal interface running a task"
 technologies: [Python, LLM, MCP]
@@ -1449,7 +1703,7 @@ paper: ""
 17.2 Validation
 ID Requirement
 R17.1 Frontmatter MUST be validated with Zod at content-load time.
-R17.2 Build MUST fail on: missing title/slug/type/shortDescription/role/contribution; teamSize > 1 without contribution; duplicate slug; priority set on more than 3 entries; cover without coverAlt; context.event without context.eventNote; a cover path that does not exist on disk.
+R17.2 Build MUST fail on: missing title/slug/type/shortDescription/role/contribution; teamSize > 1 without contribution; duplicate slug; cover without coverAlt; context.event without context.eventNote; a cover path that does not exist on disk. (v3.8: the `priority set on more than 3 entries` clause is retired with the field — §9.3, §10.)
 R17.3 shortDescription MUST be ≤ 120 characters.
 R17.4 Unknown frontmatter keys MUST fail the build (strict schema) to catch typos.
 17.3 Photograph object
@@ -1574,10 +1828,12 @@ No backend. No database. No auth. No CMS.
     │ ├── app/
     │ │ ├── (site)/ every content route, inside one group carrying the chrome
     │ │ │ ├── layout.tsx Header + {children} + Footer + {modal}
-    │ │ │ ├── page.tsx the whole site: #home #work #archive
+    │ │ │ ├── page.tsx the whole site: #home #work
     │ │ │ │ #trajectory #about
-    │ │ │ ├── @modal/ the case-study dialog
+    │ │ │ ├── work/page.tsx the archive, full page (v3.8)
+    │ │ │ ├── @modal/ the two dialogs
     │ │ │ │ ├── default.tsx returns null
+    │ │ │ │ ├── (.)work/page.tsx intercepts the archive from / (v3.8)
     │ │ │ │ ├── (.)work/[slug]/page.tsx intercepts a soft nav from /
     │ │ │ │ └── [...catchAll]/page.tsx returns null
     │ │ │ └── work/[slug]/page.tsx case study, full page
@@ -1664,6 +1920,8 @@ AMENDED v3.4 (2026-09-20). Four entries moved, and each one is a place someone
     getAllWork(): WorkEntry[] // sorted desc by startDate, validated
     getWorkBySlug(slug: string): WorkEntry | null
     getPreviewWork(n = PREVIEW_SIZE): WorkEntry[] // §9.3's order, at most n; never throws
+    // v3.8 — `PREVIEW_SIZE` is 3 and this is `loadWork().slice(0, n)`: §9.3's
+    // preview is the archive's own head (§24.1's sort), not a second ordering.
     getWorkByYear(year: number): WorkEntry[]
     getRelatedWork(slug: string, n = 2): WorkEntry[]
     getAllSlugs(): string[]
@@ -1683,13 +1941,14 @@ AMENDED v3.4 (2026-09-20). Four entries moved, and each one is a place someone
     ContactSection Layout No Wraps ContactActions; used by / and the case study
     Footer Layout No
     Hero Home No LCP element; no animation
-    WorkSection Home No §9.3 merged preview + archive; `<details>`, no state
+    WorkSection Home No §9.3 three newest, then one link; no state
     Trajectory Home No CSS only
     AboutSection Home No MDX body + education + activities + photography
     AboutPhotography Home No Inert images; NOT PhotoGrid (R12.14)
-    WorkArchive Work Yes Filtering + URL sync, ~2KB; owns `data-filtered` (§9.3)
-    ArchivePrefilter Work No Inline script, no React (§10 R10.4; opens §9.3's disclosure; marks the section filtered)
-    WorkCard Work No Shared by home + archive; `dense` variant (§10)
+    WorkArchive Work Yes Filtering + URL sync, ~2KB (§10)
+    ArchivePrefilter Work No Inline script, no React (§10 R10.4)
+    WorkCard Work No Shared by the preview + archive; `dense` variant (§10)
+    BackLink Work No `← Label` lead; one class string, three callers (§11.12)
     CaseStudyContent Work No One body, two frames (R11.9)
     CaseStudyHero Work No
     ContributionBlock Work No Visually distinct
@@ -1697,11 +1956,11 @@ AMENDED v3.4 (2026-09-20). Four entries moved, and each one is a place someone
     Retrospective Work No Distinct treatment
     RelatedWork Work No
     Lightbox Photo Yes, lazy Unreferenced — nothing imports it (v3.4)
-    Modal UI Yes, case-study chunk Dialog shell; focus trap; R11.10–R11.12
+    Modal UI Yes, case-study + archive chunks Dialog shell; focus trap; R11.10–R11.12
     Reveal UI Yes IntersectionObserver, ~1KB
     Button / Badge UI No
     SectionHeading UI No
-    R25.1 Total client components on / MUST be ≤ 3 (Header, WorkArchive).
+    R25.1 Total client components on / MUST be ≤ 3 (Header, Reveal).
 
 AMENDED v3.0 (Sept 2026). The budget is unchanged and now exactly spent:
     `/` mounts Header, Reveal and WorkArchive — three of three, no contingency
@@ -1840,6 +2099,34 @@ AMENDED v3.7 (2026-09-20). **Still two of three, and this pass cost nothing
     written by the prefilter before hydration and by `WorkArchive` after it, and
     `WorkArchive`'s logic below its comments is untouched — v3.7 changed what
     reads that attribute, not who writes it.
+
+AMENDED v3.8 (2026-09-20). **The budget goes from two of three to one of three
+    on `/`, and the pass is a deletion rather than a saving.** `WorkArchive`
+    moves to `/work`, so the only client component left on `/` is the `Header`
+    (§8.5 — the mobile nav). The v3.5, v3.6 and v3.7 paragraphs above are all
+    about the two-of-three accounting and are superseded as accounting; their
+    reasoning about *why* the archive was a client component survives, because
+    it is the archive's own requirements (R7.1, R10.3, R10.4, R29.8) and not the
+    page it sat on.
+
+    Measured: `/`'s first-party JS goes 12.2 KB → 9.7 KB, and `/work` carries
+    12.0 KB of its own. The gate reports both; the second figure is the same
+    component it always was.
+
+    **`WorkArchive` lost state and gained none.** The `previewSlugs` prop, the
+    `data-filtered` write, the `toggle` listener and the reset-on-collapse are
+    all gone — the two writers of `data-filtered` that the v3.6 paragraph calls
+    "the interesting part" are both retired, because there is no second view for
+    the attribute to distinguish. What remains is the filter state, the popstate
+    listener and the R10.4 handover, which is what the component was before
+    v3.5.
+
+    **The two dialogs are not in this budget, and that is not a loophole.** The
+    archive modal is a route in the `@modal` slot (§10 v3.8), so it is never
+    mounted on a hard load of `/` — R11.13's mechanism, applied to a second
+    dialog. It ships in the `/work` chunk, exactly as the case-study modal ships
+    off `/` and the lightbox ships off §12. `Modal` is shared by both and is
+    still counted once.
 
 26. Design System
     26.1 Tokens
@@ -1989,7 +2276,7 @@ AMENDED v3.1 (2026-09-19). Three of the lines above were read more strictly than
     R27.5 Framer Motion MUST NOT appear in the / bundle. Enforced by bundle analysis in CI.
     R27.6 Above-the-fold content MUST NOT animate in.
     R27.7 (v3.0) Smooth scrolling to an in-page anchor MUST be permitted, and MUST be instant under prefers-reduced-motion.
-R27.8 (v3.7) A layout change on press MAY transition, inside R27.1's window and with the durations of the pieces offset so they read as one movement. It MUST NOT animate a position, MUST NOT be what makes the new layout correct, and MUST leave both states reachable with no transition at all.
+R27.8 (v3.7) SUPERSEDED v3.8 — it licensed the v3.7 collapse, which no longer exists. Nothing replaces it: the archive is another document rather than a layout change in place.
 
 AMENDED v3.0 (Sept 2026). R27.2 was read in v1.1 as prohibiting
     `scroll-behavior: smooth`. That reading was written when the nav was route
@@ -2080,6 +2367,35 @@ AMENDED v3.7 (2026-09-20). R27.8 is new, and it is the only motion this pass
     above the fold, which is why `Reveal` was removed from this page in v3.1), no
     scroll effect, no `order` swap, and no JavaScript. The label swap and the
     chevron rotation from v3.5 are unchanged and still on their own 200ms clock.
+
+AMENDED v3.8 (2026-09-20). **R27.8 is superseded, and nothing replaces it.**
+    The requirement existed for one thing — the v3.7 collapse, in which the
+    preview stopped being drawn and the grid reflowed from six tiles to fifteen
+    in place. There is no collapse. `/` draws three tiles and stops; the archive
+    is another document, and arriving at another document is not a layout
+    change.
+
+    **The two dialogs still have no entrance animation**, which is not a new
+    decision: it is what R27.6 already required of the case-study modal in v3.1
+    and what §11 has stated since. The archive modal inherits it, and inheriting
+    it is the point — a second dialog that animated in would make the first one
+    look like an oversight, and consistency here costs nothing.
+
+    **The retire list, for the record.** `measure.mjs`'s collapse probe, its two
+    assertions (that the collapse interpolates, and that it is finished within a
+    frame under `reduce`), the `[data-work-preview]` grid-track transition, the
+    `details#archive` motion block in `globals.css`, the `group-open/archive`
+    label swap and the chevron rotation. All of them are gone rather than
+    disabled: there is no interaction left for them to describe, and a
+    transition on an element that is never in two states is dead CSS that reads
+    as live.
+
+    **R27.1–R27.7 are untouched and each still has work to do.** R27.4 in
+    particular keeps its stronger reading from v3.7 — the modal's own motion is
+    the global override's business, and there is none to override. R27.5 (no
+    Framer Motion) was never in play and the pass adds no dependency; the
+    bundle gate confirms it. R27.7 is unaffected: no smooth scroll was added to
+    `/work`, and the anchor it was written for is gone.
 28. Responsive Behaviour
     Breakpoints: sm 640 · md 768 · lg 1024 · xl 1280.
 
@@ -2117,6 +2433,23 @@ AMENDED v3.4 (2026-09-20). Two of these moved with the pass, and one of them is
     Nothing else here changes. §10's archive grid is 2-up from `sm` and 3-up from
     `lg` since this pass, which R28.3 does not name — R28.3 is about the featured
     section, and that one has been 2-up from `sm` since v3.1.
+
+AMENDED v3.8 (2026-09-20). The paragraph above describes a grid that is now
+    4-up and now lives on `/work` (§10 v3.8). R28.3 is unaffected: `/`'s work
+    section is a three-tile grid — 1 col below `sm`, 2-up from `sm`, 3-up from
+    `lg` — and it keeps the v3.1 arrangement exactly, because three tiles are
+    what §9.3 draws.
+
+    **R28.8 is the one to watch, and it is why this pass added a width.** The
+    archive modal's card is 1200px wide (stage `max-w-[1248px]`), which is
+    wider than `--page` (950px) and much wider than 375px. `pnpm layout` checks
+    it at both ends: the 4-up grid resolves to one column at 375px, and the
+    stage's own `px-s-6` is what keeps the card inside the viewport. No
+    horizontal overflow at either width — the gate asserts it.
+
+    R28.7 is met by the filter controls, which carry `min-h-11` for the reason
+    §10 gives, and by the tiles' stretched title link, which `measure.mjs`
+    measures on its own box.
 
 29. Accessibility
     Target: WCAG 2.1 AA.
@@ -2204,6 +2537,7 @@ AMENDED v3.5 (2026-09-20). **`/` has four numbered sections, not five**, and the
 30.1 Budgets
 Route JS (gzip) LCP (4G mobile) CLS Lighthouse Perf
 / < 120KB < 2.0s < 0.05 ≥ 95
+/work < 120KB < 2.0s < 0.05 ≥ 95
 /work/[slug] < 140KB < 2.5s < 0.05 ≥ 95
 
 AMENDED v3.0 (Sept 2026). Two changes, both consequences of §7.
@@ -2239,6 +2573,32 @@ AMENDED v3.4 (2026-09-20). The `/photography < 160KB` row is gone: the route is
     `/` and `/work/[slug]` are now the whole table, and `scripts/budget.mjs`
     matches. See the Blocked section of docs/status.md for the standing note
     about `/`'s own row, which is unaffected by this pass.
+
+AMENDED v3.8 (2026-09-20). **The `/work` row returns**, at the same 120KB as
+    `/`, and the v3.0 paragraph above that deleted it is superseded. The
+    reasoning for deleting it then — "one page is one route, and the budget is
+    per route" — is the reasoning for restoring it now: `/work` is a route
+    again, so it is measured as one. Its own first-party JS is 12.0 KB, which
+    is `WorkArchive` and the `Modal` shell it pulls when intercepted.
+
+    **`/`'s row is unchanged at 120KB and its figure is lower.** First-party JS
+    goes 12.2 KB → 9.7 KB with `WorkArchive` off the route (R25.1's accounting,
+    §25).
+
+    **No row passes, and the two that were here before did not either.** The
+    framework floor — React, Next's runtime and the router, measured at 131.2 KB
+    before any first-party code — already exceeds 120KB on its own, so `/` and
+    `/work` are over by construction and `/work/[slug]` (141.2 KB against its
+    140 KB) is over by less than the floor is. This is the standing Blocked item
+    docs/status.md records; it predates v3.8, and this pass neither caused nor
+    worsened it — `/`'s total fell 2.5 KB, because its own JS fell by a fifth.
+    Recording it here rather than silently letting a failing gate sit is the point
+    of having the gate.
+
+    **The modal still gets no row.** The archive modal is a route in the
+    `@modal` slot, so it is not fetched by a load of `/` or of `/work`; it is
+    pulled on the soft navigation that opens it, out of the `/work` chunk. The
+    v3.0 paragraph's argument for `/work/[slug]` applies to it word for word.
 
 30.2 Techniques
 Static generation everywhere; server components by default; next/font self-hosted; explicit image dimensions; lazy-load below fold; dynamic import for the case-study modal; no polyfills for evergreen browsers; no analytics script in V1.
@@ -2301,6 +2661,31 @@ AMENDED v3.4 (2026-09-20). **`SITE_SECTIONS` is deleted**, and the `/og` route
     `/work` and `/about`: it 308s to an anchor on a URL that is already listed
     (§7). `not-found.tsx`'s recovery list loses it too. Nothing else in §31
     changes — R31.1–R31.5 are per-route, and there are fewer routes.
+
+AMENDED v3.8 (2026-09-20). **`/work` comes back to the sitemap**, at priority
+    0.9 — ahead of the case studies and behind `/`. It is the second-most
+    important URL on the site by the measure that matters here: it is the page
+    that lists everything, and it is the one a crawler should reach to find the
+    fifteen case studies from a single hop.
+
+    `/about`, `/photography` and the retired `/work` reason do not come back
+    with it. The v3.0 and v3.4 paragraphs are right that a URL which 308s to an
+    anchor already listed does not belong in a sitemap; `/work` is not one of
+    those any more, because the 308 is deleted (§7 v3.8).
+
+    **R31.6 is unaffected, and the archive modal does not change it.** The modal
+    is a rendering of `/work`, not a URL of its own, so there is no second page
+    to canonicalize and no OG card to generate for it. What R31.6 protects is
+    `/work/[slug]` — a pasted case-study link — and that is exactly the route
+    §7 has kept since v3.0 for this reason.
+
+    **`buildMetadata({ path: "/work" })`** supplies the title, description,
+    canonical and OG tags from `site.config.ts` (R23.1). No per-page SEO
+    configuration is written by hand (R31.5) and the OG card is the home card
+    plus the fifteen case-study cards, unchanged (R31.2).
+
+    `audit-html.mjs` asserts `/work`'s presence in `sitemap.xml` alongside the
+    other routes, so the row cannot be dropped without the gate noticing.
 
 32. Privacy & Security
     ID Requirement
@@ -2500,6 +2885,58 @@ JavaScript disabled included; `pnpm build`, `pnpm validate`, `pnpm typecheck`,
     obvious implementation, `height: auto → 0`, passes every visual check and is
     not an animation at all in the browser it was built in.
 
+M16 — Three recent, and the archive becomes a modal (v3.8, 1 day — delivered
+2026-09-20, listed after its predecessors because it revises them rather than
+following them)
+Cut `/` back to the three newest entries and one "View all work" link, retire the
+`priority` frontmatter field, delete the `<details>` disclosure and the v3.7
+collapse, restore `/work` as a real route (removing the v3.0 308), render it as a
+dialog when reached from `/` and as a full page otherwise, and give the case-study
+modal a `← All work` lead pointing at it. Exit: `/` renders exactly three tiles and
+one link and nothing else from the archive; `/work` renders all fifteen with the
+two filter selects and a `← Home` lead, as a static route reachable with
+JavaScript disabled; "View all work" from `/` opens the archive as a dialog over
+`/`; a tile in that dialog opens the case-study dialog and `← All work` returns to
+the archive dialog; the browser Back button unwinds it the same way; `/work` is in
+`sitemap.xml`; the 308 is gone and `/work` no longer redirects; R25.1 drops to 1 of
+3 on `/`; `pnpm build`, `pnpm validate`, `pnpm typecheck`, `pnpm lint`,
+`audit:html`, `check-prefilter`, `pnpm layout` and `pnpm layout:desktop` are green.
+
+    M16 revises M13, M14 and M15 — it deletes the disclosure all three were
+    built around — and it revises M12's archive grid (3-up becomes 4-up, in a
+    wider frame) and M10/M11's R25.1 accounting (3 of 3, then 2 of 3, now 1 of 3).
+    Where two disagree the later one wins, and every earlier exit criterion is
+    left standing as the record of what was true when it was met.
+
+    **What survives from M13–M15, and it is most of it.** The four milestones
+    together established: the archive lists every entry in every state, no project
+    is drawn twice, a filter narrows the whole collection and the count line agrees
+    with what is on screen, `/?year=YYYY` paints correctly on first load with
+    JavaScript disabled included, and the prefilter's attributes stay on the `<li>`.
+    Every one of those is re-verified here rather than re-argued, with one
+    spelling change — the deep link is `/work?year=YYYY`, because `/work` is a
+    route again. What is superseded is the *arrangement* each milestone specified:
+    M13's swap, M14's append, M15's collapse and its control row. There is no
+    preview behind a control any more, so there is nothing for them to arrange.
+
+    **R27.8 retires with M15's collapse** (§27 v3.8). It is the only requirement
+    this project has retired for having no subject rather than for being wrong, and
+    that is worth separating from R9.14 and R9.15, which described an arrangement
+    that a later arrangement replaced. R27.8 described motion, and the motion is
+    gone because the thing that moved is gone.
+
+    **`pnpm budget` is not in the exit criteria**, for the reason M13 records: the
+    gate is red on a pre-existing framework-floor conflict, unchanged by this pass.
+    v3.8 adds a `/work` row to that gate (§30.1) and the row is red for the same
+    reason `/`'s is. docs/status.md carries the owner's decision.
+
+    **This is the fifth pass over the same section in five days** (v3.5 merge,
+    v3.6 append, v3.7 collapse, v3.8 reshape). The first three were arrangements of
+    one page; this one changes the shape, which is why it is a day rather than a
+    half-day and why it moves files rather than CSS. It should also be the last:
+    there is no arrangement left to argue about when the list is on a page of its
+    own.
+
 Total: ~16–18 working days. M5 is where this project either ships or stalls; protect that time.
 
 34. Definition of Done — per entry
@@ -2609,6 +3046,11 @@ Chrome, Safari, Firefox (desktop); Safari iOS, Chrome Android; one real low-end 
     (§8.3).
 
     v3.5 additions, all of them manual:
+    SUPERSEDED v3.8, the whole block — there is no disclosure, no summary, no
+    chevron and no `#archive`, so none of these steps can be performed. The two
+    whose *claim* still holds under a new spelling are the deep link and the
+    JavaScript-disabled line, and both are restated in the v3.8 block below.
+    Left standing as the record of what was true when it was met.
     / opens on six work tiles and the archive is not on screen — one row of
     "View all work" under them, and nothing below it but Trajectory (§9.1).
     The summary is reachable by Tab and toggles on Enter and Space; the chevron
@@ -2651,6 +3093,11 @@ Chrome, Safari, Firefox (desktop); Safari iOS, Chrome Android; one real low-end 
     twice", the filter lines, the reset, the cold-load line, the JS-disabled line
     and the print line are all still in force under v3.7 and are not repeated
     below.
+    SUPERSEDED v3.8, the whole block. Every step here happens inside the
+    disclosure, which is deleted. "No project twice" is now trivially true
+    (one list per page), the filter lines move to `/work`, and the reset-on-close
+    line describes a close that no longer exists. Left standing as the record of
+    what was true when it was met.
     Open the section: the six tiles are exactly where they were, in the same
     order, at the same coordinates, and nine more appear underneath them. Scroll
     up — nothing above has moved (R9.14).
@@ -2674,6 +3121,10 @@ Chrome, Safari, Firefox (desktop); Safari iOS, Chrome Android; one real low-end 
 
     v3.7 additions. Two of them are scripted, because they are the two that
     cannot be seen; the rest are the states around them, and they stay manual:
+    SUPERSEDED v3.8, the whole block — the two scripted lines with it. The
+    collapse they sampled is gone from `measure.mjs` as well as from
+    `globals.css`, so the sampler has nothing to sample and R27.8 retires with
+    it (§27). Left standing as the record of what was true when it was met.
     R27.1 and R27.4 — `pnpm layout` and `pnpm layout:desktop` sample the
     preview's height while the disclosure opens. The sample between the start
     height and zero is the interpolation; the run under `reduce` must already be
@@ -2706,6 +3157,46 @@ Chrome, Safari, Firefox (desktop); Safari iOS, Chrome Android; one real low-end 
     Open, filter, close, reopen, in that order, twice: the section lands back on
     six tiles both times, with no residue of the previous filter or of a
     half-finished transition (R9.13, §12).
+
+    v3.8 additions. The archive is a route again, so most of what used to be
+    manual is now scripted — `audit-html.mjs` reads `work.html` the way it reads
+    `index.html`, and `check-prefilter.mjs` points at it. What is left is the
+    part no static audit can see: navigation, and the two dialogs.
+    / shows exactly three tiles and one "View all work" link, and nothing from
+    the archive. Scroll to the bottom: Trajectory is the next thing, with no
+    filter controls and no fourth work heading anywhere between (§9.1, §9.3).
+    The three tiles are the three newest by `startDate` — check them against
+    `pnpm validate`'s order, and against the first three on `/work`. They are
+    the same three by construction (R9.5), so a mismatch means the derivation
+    broke, not the dates.
+    "View all work" from / opens the archive as a dialog over /, and the URL
+    becomes /work. The dialog is visibly wider than a case study's (1200px
+    against 900px) and the tiles are four to a row at a desktop width (§10).
+    Hard load /work: a full page, not a dialog, with a "← Work" lead back to the
+    section it belongs to, an h1 of "All work", all fifteen entries and both
+    selects. This is the no-JavaScript reader's path and R9.12's proof (R29.8).
+    With JavaScript disabled: /work still lists fifteen entries and the selects
+    still filter them. This is the line the whole route exists for.
+    /work?year=2025&type=ai on a cold load paints filtered on the first frame,
+    with no flash of the unfiltered list. Repeat the hostile case —
+    /work?type="]{}html{display:none} — which must render unfiltered rather than
+    blank (R10.4).
+    A tile in the archive dialog opens the case-study dialog in its place: one
+    dialog at a time, no second focus trap, and the archive does not stay behind
+    it. Back from there returns to the archive dialog, not to / (R11.10, §10).
+    "← All work" in the case-study dialog returns to the archive dialog. This is
+    a step sideways rather than back, by design — open the dialog from /'s
+    three tiles and the link still reads "← All work" and still goes there (§11).
+    Esc, the ×, and a click on the backdrop each close the top dialog to the
+    right place, and Tab cycles inside it rather than escaping to the page
+    (R29.4). Check with both dialogs in turn — they are the same component.
+    Keyboard, from /: Tab reaches "View all work" as one stop with a visible
+    focus ring, and activating it lands focus inside the archive dialog.
+    Trajectory → 2026, then 404 → Work: both land on the archive with the year
+    filter already applied and no flash of the unfiltered list (R9.10, R10.4).
+    Print preview or 200% zoom on /work: no horizontal overflow, and the control
+    row wraps rather than clipping (R28.8). Repeat inside the archive dialog at
+    a desktop width, where the card is wider than the page column behind it.
 38. Maintenance
     Cadence Task
     Per project finished Add entry same week, while details are fresh
@@ -2816,7 +3307,6 @@ metrics:
   eventNote: "National ICT competition run by Indonesia's Ministry of Education"
   placement: "Finalist"
   duration: "3 months"
-  priority: 2
   cover: "/work/weruh/cover.webp"
   coverAlt: "Detection overlay on a CCTV frame"
   technologies: [Python, PyTorch, YOLOv8, FastAPI]
@@ -2937,7 +3427,9 @@ shortDescription: z.string().min(1).max(120),
 
     retrospective: z.string().optional(),
 
-    priority: z.number().int().min(1).max(3).nullable().optional(),
+    // v3.8 — `priority` is deleted, not deprecated. `.strict()` below means a
+    // stale line in any entry's frontmatter is a build failure (R17.4), which is
+    // the behaviour that makes this a one-pass removal rather than a slow one.
     cover: z.string(),
     coverAlt: z.string().min(1),
     technologies: z.array(z.string()).min(1),
@@ -2955,13 +3447,13 @@ shortDescription: z.string().min(1).max(120),
 .refine((d) => !(d.context?.event && !d.context.eventNote), {
 message: "context.event requires context.eventNote",
 });
-Additional cross-file checks in validate-content.ts: unique slugs, exactly three priority entries, cover file exists on disk.
+Additional cross-file checks in validate-content.ts: unique slugs, cover file exists on disk, at least PREVIEW_SIZE entries exist. (v3.8: "exactly three priority entries" is retired with the field; the check that replaces it is the count floor — a preview of three cannot be filled by four entries.)
 
 Appendix D — Entry inventory & disposition
 Apply rule E7 (§19). Target: 6–8 case studies.
 
 Entry Current classification Proposed disposition
-Chiro Project Keep — flagship, priority: 1, document over time
+Chiro Project Keep — flagship, document over time (v3.8: "priority: 1" is dropped with the field, §9.3)
 Weruh Project (GEMASTIK 2026) Keep — fold GEMASTIK into context
 Tetani Project (Garuda Hacks 7) Keep if it runs — fold GH7 into context
 Ngalangin Project (CV) Keep if it has evaluation numbers

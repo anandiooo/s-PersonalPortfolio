@@ -8,9 +8,9 @@ blocked. It complements `README.md` (which holds the detailed rationale for each
 decision) rather than repeating it.
 
 The SRS (`portfolio-srs-v2.0.md`) remains the source of truth. Where this work
-departs from it, that is stated as a deviation, not hidden. **v3.0 is written
-into the SRS itself** (§1 below), so the one-page restructure is no longer a
-departure from anything.
+departs from it, that is stated as a deviation, not hidden. **v3.0 through v3.8
+are written into the SRS itself** (§1 below and §0a–§0g), so none of the passes
+recorded here is a departure from anything.
 
 ---
 
@@ -579,6 +579,91 @@ the preview gone. **`pnpm budget` is red at 143.4 KB on `/`, unchanged from
 v3.6** — the pre-existing §30.1 conflict, not this pass; first-party JS on `/`
 is still 12.2 KB and v3.7 added no client component and no JavaScript at all.
 
+### 0g. Three recent, and the archive becomes a modal — the v3.8 amendment
+
+2026-09-20, **changing the shape rather than arranging it again.** v3.5, v3.6 and
+v3.7 each refined how the preview and the archive shared `/`; this pass takes the
+archive off `/` entirely. `/` ends on three tiles and one link, and the archive
+is a route (`/work`) that renders as a dialog when reached from `/` and as a full
+page when reached any other way. The SRS was amended to v3.8 in the same commit —
+§7, §9.1, §9.3, §9.4, §10, §11, §17, §24.1, §25, §27, §28, §30.1, §31, §33 and
+§37, plus the schema appendix.
+
+```
+/                         01 Work · three tiles · "View all work"
+   "View all work" →      <Link href="/work">   (intercepted → archive dialog)
+/work  (archive dialog     count · type ▼ · year ▼ · 15 tiles, 4-up, dense
+        or full page)
+   tap a tile →           <Link href="/work/[slug]">  (intercepted → detail modal)
+/work/x  (detail dialog)   ← All work  +  CaseStudyContent, unchanged
+```
+
+| question | answer |
+| --- | --- |
+| which three? | the three newest by `startDate` — `priority` retires |
+| how wide is "1.5×"? | card 1200px (stage `max-w-[1248px]`), spent on **4-up**, not bigger tiles |
+| where does the archive live? | `/work`, the v3.0 308 removed |
+
+- **The flow falls out of the existing interception.** The `@modal` slot holds
+  one route at a time, so `/work` → `/work/[slug]` *swaps* the dialog rather than
+  stacking one over another. There is one dialog, one focus trap, and
+  `router.back()` unwinds it natively. `Modal` gained a `width` prop (`narrow`
+  948px / `wide` 1248px) and nothing else; the case-study dialog is byte-identical
+  in appearance.
+- **No-JS reachability got simpler, not harder.** `/work` is a real prerendered
+  route, so "View all work" is an ordinary link and a browser without JavaScript
+  performs a full navigation onto working HTML. Before, this was satisfied by the
+  `<details>` being native; now it is satisfied by the route existing.
+- **`priority` retires, and that is a capability removed.** The three newest are
+  whatever the dates say and there is no longer a pin. It is out of `workSchema`,
+  out of all fifteen entries, and out of `validate-content.ts`. `photoSchema.priority`
+  is a different field and stays. If the pin turns out to matter, the fix is one
+  tier in `getPreviewWork` plus the field back in the schema.
+- **The preview is the archive's head.** `getPreviewWork` is
+  `loadWork().slice(0, PREVIEW_SIZE)` with `PREVIEW_SIZE = 3`, so `preview[i] ===
+  archive[i]` for the first three by construction rather than by two orderings
+  agreeing.
+- **`WorkArchive` lost its state machine.** The `previewSlugs` prop, the
+  `data-filtered` write, the `toggle` listener and the reset-on-collapse are gone;
+  on its own route it is only ever the list. The filter, the count line, the empty
+  state and the `<li>` attributes are untouched, and `CARD_SIZES` moved with the
+  grid to 4-up.
+- **R25.1 drops to 1 of 3 on `/`** — `Header` only. First-party JS on `/` goes
+  12.2 KB → 9.7 KB; `/work` carries 12.0 KB of its own.
+- **R27.8 is superseded and nothing replaces it.** It licensed the v3.7 collapse,
+  and there is no collapse — the archive is another document. The collapse's CSS,
+  its `measure.mjs` sampler and its two assertions are deleted rather than
+  disabled. Neither dialog has an entrance animation, which is what R27.6 already
+  required of the case-study dialog.
+- **Two things worth knowing, both deliberate.** The detail dialog's `← All work`
+  lead is unconditional: nobody inside it can tell whether the reader came from
+  the archive or from `/`, so the link always reads as "see the whole list" rather
+  than as "back". And at 4-up the Tetani card's eyebrow wraps ("HACKATHON" then
+  "2026" on a second line) because badge + year exceed the ~176px content width;
+  grid stretch keeps the tiles equal height, so only that card's title baseline
+  shifts. Left as-is rather than adding a third density knob.
+- **Retired:** `R9.14`, `R9.15`, `R27.8`, and R17.2's priority clause;
+  `data-filtered`, `data-archive-preview`, `data-work-preview`,
+  `ARCHIVE_DISCLOSURE_ID`, `ARCHIVE_SECTION_ATTR`; the `<details>`/`<summary>` row
+  and its `group-open/archive` classes; the `:has()` rules and the `1fr → 0fr`
+  collapse. New: `BackLink` (one class string, three callers), `ArchiveBody` (one
+  body, two shells).
+
+_Verified:_ `pnpm build` clean at **55 prerendered pages** (53 → 55: `/work` and
+the `(.)work` interception); `pnpm audit:html` clean over 5 routes — including the
+rewritten §9.3 assertions (three preview entries, the archive absent from `/`, the
+`/work` link present) and the repointed `check-prefilter` cases; `pnpm lint` and
+`pnpm typecheck` clean; `pnpm layout` (375×667) and `pnpm layout:desktop`
+(1440×900) both end in `layout checks passed` over all four shot targets,
+including the 1200px card at 375px (R28.8) and the filter controls' 44px targets
+(R28.7). The built artifacts were read directly: `(.)work.html` carries
+`max-w-[1248px]`, `aria-modal` and `role="dialog"`, and `(.)work/chiro.html`
+carries the `← All work` link with `href="/work"`.
+**`pnpm budget` is red at 140.9 KB on `/` and 143.2 KB on `/work`** — the
+pre-existing §30.1 conflict, unchanged by this pass: the framework floor alone is
+131.2 KB and already exceeds the 120 KB target. `/work` gained a row in the gate;
+both rows are red for the same reason. Owner decision, recorded under _Blocked_.
+
 ### 1. Design system — the §26.1 amendment
 
 The site read as "plain" because R26.2 ("hierarchy MUST be carried by type scale
@@ -608,8 +693,9 @@ _Verified:_ `pnpm run audit:html` colour-contrast gate passes every token pair;
   hairline) replaced the twelve duplicated grey labels. Ordinals `01…04` on the
   homepage only, because it is the contents page. (v3.5: still four, renumbered
   — §0d.)
-- **One work section** (v3.5) — a six-entry preview with the complete archive
-  behind a `<details>` at its foot. See §0d.
+- **One work section** (v3.5, cut back in v3.8) — a **three**-entry preview with
+  one link to `/work` at its foot, which is where the complete archive lives. See
+  §0d for the v3.5 arrangement it replaces and §0g for the current one.
 - **Whitespace rhythm** — grouped movements (tight within a group, large
   between), reverted to one uniform `--s-40` on 2026-09-17: the 01–04 ordinals
   already carry the grouping, and the tighter pair made TRAJECTORY read as a
@@ -623,6 +709,11 @@ _Verified:_ `pnpm run audit:html` colour-contrast gate passes every token pair;
 _v3.4: `/work`, `/about` and `/photography` are no longer routes (§0, §0c). This
 section is the record of the pass that framed them; the case study is the only
 one of the four still reachable, as a page and as a modal._
+
+_v3.8: `/work` is a route again (§0g), and it is the archive — the same body the
+dialog over `/` shows. `/about` and `/photography` are still 308s to anchors on
+`/`. So of the four, three are reachable and the paragraph below describes the
+index that v3.1–v3.4 replaced; the current archive is a 4-up grid of dense tiles._
 
 - `/work` is an index: year + type in a fixed left column, rows scanning down a
   consistent edge. The R10.4 deep-link prefilter still works. _Verified: all 6
@@ -659,7 +750,7 @@ one of the four still reachable, as a page and as a modal._
 - The name was removed from the bar at your request; **`Home` is the first tab**
   because the name had been the only link back to `/`.
 
-### 6. Homepage collapsible archive — removed in v3.0, returned in v3.5
+### 6. Homepage collapsible archive — removed in v3.0, returned in v3.5, removed again in v3.8
 
 - **The v3.0-era version** was a `<details>`-based accordion below the featured
   three: year · title · type rows, expanding in place to the full card, one open
@@ -686,6 +777,13 @@ one of the four still reachable, as a page and as a modal._
   thing above the control does not move when the control is pressed — while still
   being two presentations rather than three, because the six are the archive's own
   first six rather than a second copy of them. Details in §0e.
+- **v3.8 removes the disclosure outright, and this time the job goes back to a
+  route.** `/work` — the URL the 2026-09-16 removal had restored — carries the
+  full list again, and `/` carries three tiles and one link into it. The
+  five-day sequence is worth reading as a whole: v3.5 put the archive behind a
+  control, v3.6 and v3.7 argued about what that control does to the page, and
+  v3.8 removes the argument by removing the second list from the page. Details in
+  §0g.
 
 ### 7. Verification tooling built during this work
 
@@ -899,21 +997,25 @@ that quietly regains chrome fails the gate rather than regressing in silence.
 ### The §30.1 JS budget cannot be met
 
 ```
-/            143.2 KB / 120 KB     framework floor: 131.2 KB (measured)
-                                   this project's own JS on /: 12.0 KB
+/            140.9 KB / 120 KB     framework floor: 131.2 KB (measured)
+                                   this project's own JS on /:  9.7 KB
+/work        143.2 KB / 120 KB     this project's own JS on /work: 12.0 KB
 ```
 
 The `/photography` row is gone with the route (§0c), and it was the only row that
 passed. The floor is measured from `_global-error`, which renders none of this
 project's components and still ships 131.2 KB — that is Next 16.3.5 + React 19.2
 before any of our code exists, i.e. **11.2 KB above the 120 KB target**. This
-repository cannot bring `/` under budget by any change. Our own contribution is
-**12.0 KB** on `/`, which is the number R25.1 is really about, and it is small.
+repository cannot bring any route under budget by any change. Our own contribution
+is **9.7 KB** on `/` and **12.0 KB** on `/work`, which is the number R25.1 is
+really about, and both are small.
 
-**This is not a v3.4 regression.** It was already true in v3.3, for the same
-reason and at the same size, and §30.1's table in the SRS now carries a note
-pointing here. Do not re-open it as a consequence of the refinement pass — the
-note below is the open item, and it has been open since the first build.
+**This is not a v3.4 or a v3.8 regression.** It was already true in v3.3, for the
+same reason and at the same size, and §30.1's table in the SRS now carries a note
+pointing here. Do not re-open it as a consequence of a pass — v3.8's `/work` row
+is red on arrival for exactly this reason, and v3.8 *lowered* `/`'s own figure by
+2.5 KB. The note below is the open item, and it has been open since the first
+build.
 
 Recommendation (owner decision): revise §30.1 to `floor + ~15 KB` and keep the
 gate on this project's own contribution, or accept the overage and rely on the
@@ -980,17 +1082,31 @@ and is recorded in §9.3 of the SRS — no controllable animation, no `data-stat
 styling hook — and it is paid knowingly, because the alternative spends a slot
 the page has one of.
 
+**v3.8 (§0g) takes the count to 1 of 3 — Header only**, and it is a deletion
+rather than a saving: `WorkArchive` moves to `/work` with the archive it renders.
+This is the first time since v3.0 that `/` has had a free slot it did not have to
+earn, and the arithmetic is worth stating plainly because it is easy to
+misread — the archive did not stop being a client component, it stopped being
+*on this route*. First-party JS on `/` goes 12.2 KB → 9.7 KB; `/work` carries
+12.0 KB of its own.
+
+The two dialogs remain outside the budget and that is the same R11.13 mechanism
+as before: `@modal/(.)work` and `@modal/(.)work/[slug]` both live in the slot
+whose `default.tsx` returns null, so neither is mounted on a hard load of `/`.
+They ship in the `/work` and case-study chunks respectively.
+
 Reveal is not deleted and not dead — `CaseStudyContent` still imports it, so it
-ships in the case-study chunk. A fourth client component on `/` is now possible
-again, but the free slot is not an invitation: it is the same budget as before,
-and anything that takes it still wants a milestone note.
+ships in the case-study chunk. A second client component on `/` is now possible,
+but the free slots are not an invitation: it is the same budget as before, and
+anything that takes one still wants a milestone note.
 
 Three components are absent from `/` by requirement rather than by accident, and
 each is worth knowing before someone "improves" the page:
 
 - **`Modal`** — never mounted on a hard load of `/`; the `@modal` slot's
-  `default.tsx` is a server component returning null (R11.13). It ships in the
-  case-study chunk, exactly as `Lightbox` does.
+  `default.tsx` is a server component returning null (R11.13). Since v3.8 it
+  serves **two** dialogs — `@modal/(.)work` and `@modal/(.)work/[slug]` — and
+  ships in the `/work` and case-study chunks, exactly as `Lightbox` does.
 - **`AboutPhotography`** — the v3.4 subsection that replaced the teaser. It is a
   server component: three `next/image`s, one heading, no state. R12.14 forbade
   the teaser from bringing a client component onto `/` in v3.0, and the same rule
@@ -1002,5 +1118,8 @@ each is worth knowing before someone "improves" the page:
   open item on removing the file; `PhotoGrid` itself is deleted and no longer in
   the SRS's §25 inventory.
 
-An additional interactive homepage feature therefore needs one of the three
-removed first, or a re-read of R25.1.
+An additional interactive homepage feature fits inside R25.1 as the budget now
+stands — one client component, two slots free. That is headroom, not an
+invitation: the three-of-three ceiling still applies, and v3.8 is the reason to
+be careful with it, because the last thing that spent a slot here turned out to
+belong on a route of its own.

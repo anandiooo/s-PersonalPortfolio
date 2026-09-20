@@ -116,6 +116,12 @@ Milestones **M0–M8** written: setup, content layer, case-study route, archive,
 home, the six entries, photography, about/CV, and the polish pass (motion audit,
 OG images, sitemap, robots, JSON-LD, 404, favicon, Dependabot).
 
+After those, **M10–M16 are revision milestones** — a series of design passes over
+work that was already shipping, delivered 2026-09-19 and 2026-09-20 and recorded
+in `docs/status.md` §0–§0g. The current shape of the work section is v3.8's:
+`/` ends on three tiles and a link, and the archive is a route (`/work`) that
+opens as a dialog when reached from `/` and as a page otherwise.
+
 **The build runs and every route prerenders.** `pnpm verify` is green except for
 the §30.1 JS budget, which is a spec conflict rather than a defect — see
 "Performance budget" below.
@@ -186,7 +192,7 @@ content/     MDX entries, gallery.json, about.mdx, blur.json
 public/      deployed assets, cv.pdf, work/, photography/      (cv.pdf: see above)
 assets/raw/  source images — not deployed, not committed
 scripts/     validate-content, make-placeholders, analyze, check-maintenance.sh
-src/app/     routes — (site)/{/, work/[slug], @modal},
+src/app/     routes — (site)/{/, work, work/[slug], @modal},
              maintenance, not-found, sitemap, robots, icon, og/[...slug]
 src/components/{layout,home,work,photography,mdx,ui}
 src/lib/     content loaders, schema, dates, metadata, fonts
@@ -202,12 +208,14 @@ can live in one layout (`src/app/(site)/layout.tsx`) that `/maintenance` and the
 bar on a paused site would be a loop, since every link in it redirects back to the
 pause. See D9 in `docs/status.md`.
 
-Since v3.0 `/` is the whole site and `/work` and `/about` are sections of it,
-301'd from the routes they used to be. **Since v3.4 `/photography` is a third
-retired route** (308 to `/#about`) — the gallery is three photographs inside About
-now, not a destination. One route tree deliberately survives, and it is the thing
-one page cannot do: `/work/[slug]`, because a case study needs a URL of its own to
-preview when it is pasted into LinkedIn (§6.2).
+Since v3.0 `/` is the whole site and `/about` is a section of it, 301'd from the
+route it used to be. **Since v3.4 `/photography` is a second retired route** (308
+to `/#about`) — the gallery is three photographs inside About now, not a
+destination. `/work` was retired the same way in v3.0 and **came back in v3.8**,
+for the opposite reason: the archive is no longer on `/` at all, so it needs a URL
+(§0g of `docs/status.md`). One route tree has survived every pass, and it is the
+thing one page cannot do: `/work/[slug]`, because a case study needs a URL of its
+own to preview when it is pasted into LinkedIn (§6.2).
 
 `src/proxy.ts` is at the `src/` root rather than in `src/app/` or `src/lib/`
 because that is where Next 16 looks for it — `middleware.ts` under its new name,
@@ -224,6 +232,14 @@ of `/` 404s on the unmatched slot. The slot's `default.tsx` is a server componen
 returning null, which is also what keeps the dialog's client component out of
 `/`'s bundle and R25.1 intact (R11.13).
 
+Since v3.8 the slot holds **two** intercepted routes — `(.)work` for the archive
+and `(.)work/[slug]` for a case study — and the slot's one-at-a-time nature is
+what makes the archive → case study → `← All work` flow work with a single focus
+trap: each navigation *replaces* the dialog rather than stacking a second one over
+it, and `router.back()` unwinds them in order. Both routes render the same body
+their real counterpart does (`ArchiveBody`, `CaseStudyContent`), which is R11.9
+applied to the second dialog.
+
 `src/app/og/[...slug]` is a catch-all rather than the `[slug]` written in §23,
 because `src/lib/metadata.ts` points each page at an OG image that mirrors its
 own path (`/work/weruh` → `/og/work/weruh`). See the note at the top of that
@@ -232,16 +248,20 @@ route.
 ## Content rules that are enforced by the build
 
 The build fails — it does not warn — on: missing required frontmatter, unknown
-frontmatter keys, duplicate slugs, more than three `priority` entries or two
-claiming the same slot, `cover` without `coverAlt`, `context.event` without
-`context.eventNote`, a `teamSize > 1` entry without `contribution`, a cover path
-missing on disk, an About page outside 200–350 words (R13.1), more than six body
-sections in an entry (R11.5), and an HTML comment anywhere in MDX.
+frontmatter keys, duplicate slugs, `cover` without `coverAlt`, `context.event`
+without `context.eventNote`, a `teamSize > 1` entry without `contribution`, a
+cover path missing on disk, an About page outside 200–350 words (R13.1), more
+than six body sections in an entry (R11.5), and an HTML comment anywhere in MDX.
 
-`priority` no longer has to be used three times. v3.5's work section shows six
-entries — the pinned ones first, then `in-progress`, then newest — so the build
-only fails on a `priority` the section cannot honour, not on a count. `pnpm
-validate` prints which entries the preview selected, in order.
+**v3.8 deletes the `priority` field.** It pinned a slot in the six-entry preview;
+the preview is the three newest by `startDate` now, so there is nothing to pin and
+nothing for the build to check a count against. The field is gone from
+`workSchema`, from all fifteen entries in `content/work/` and from
+`scripts/validate-content.ts` — and because the schema is `.strict()`, a stale
+`priority:` line in any entry is a build failure rather than a silent no-op.
+`photoSchema.priority` is a different field (it is `next/image`'s eager-load flag)
+and is untouched. `pnpm validate` still prints which entries the preview selected,
+in order, which is now just the archive's head.
 
 That last one is not a style rule. MDX 3 has no `<!-- -->` syntax — it fails to
 compile on the `!` — and the failure otherwise surfaces one route at a time
@@ -362,6 +382,26 @@ and no JavaScript at all. The framework floor is 131.2 KB, so the gate is still
 failing on the conflict documented under "Performance budget", not on anything
 this pass did.
 
+**v3.8 (2026-09-20): every row re-run; the table is that run.** `/` shows three
+tiles and one link; the archive is `/work`, a route again, rendered as a dialog
+when reached from `/` and as a page otherwise. `pnpm typecheck`, `pnpm lint` and
+`pnpm build` clean — **55 prerendered pages**, up from 53, which is `/work` and
+the `(.)work` interception. `pnpm run audit:html` reports **5 routes, no
+violations**; its §9.3 block was rewritten for the new shape (exactly three
+preview entries, no archive on `/`, the "View all work" link present, `/work` in
+the sitemap) and `check-prefilter` was repointed at `work.html` with the five
+filter cases and the hostile `?type=` value. `pnpm run layout` and
+`layout:desktop` end in `layout checks passed` over all four shot targets at
+375×667 and 1440×900 — including the archive dialog's 1200px card at 375px, which
+is the widest thing this project now renders and the one most likely to overflow
+(R28.8). The built artifacts were read rather than assumed: `(.)work.html` carries
+`max-w-[1248px]`, `aria-modal` and `role="dialog"`, and `(.)work/chiro.html`
+carries the `← All work` link with `href="/work"`. `pnpm budget` fails on §30.1
+at **140.9 KB** on `/` (**9.7 KB** this project's own JS, down from 12.2 KB
+because `WorkArchive` left the route) and **143.2 KB** on `/work` (**12.0 KB**
+own) — `/work` is a new row and is red on arrival for the same framework-floor
+reason. R25.1 is now **1 of 3 on `/`**, Header only.
+
 Measured, not asserted: at 375×667 the hero's Email/CV/GitHub sit at 567px of
 667 (R9.1, with the portrait deliberately below the fold), no route overflows
 horizontally at 320, 375, 768 or 1440, and every control is at least 44×44
@@ -371,7 +411,9 @@ horizontal overflow.
 What that does _not_ cover, because it needs a real device or a deploy: focus
 order by hand, the keyboard pass through the case-study modal, LCP on 4G,
 Lighthouse, and the OG previews in Slack/LinkedIn/WhatsApp. Those remain manual
-§37 items.
+§37 items. v3.8 adds one more manual class — the **navigation** between the two
+dialogs, which no static audit can follow: archive dialog → detail dialog →
+`← All work` → back, plus Esc/backdrop/× at each level. See §37's v3.8 list.
 
 ### Design system — the §26.1 amendments
 
@@ -524,9 +566,10 @@ Reverting is a single-file change: restore the previous `Header.tsx` from git.
 
 ### Performance budget — an unresolved conflict with §30.1 (needs a decision)
 
-§30.1 sets `/` at **< 120KB** of gzipped JS (and, before v3.0, `/work` at the
-same figure — the two rows are one row now, since the archive moved onto `/`).
-The measured figures, from before v3.0:
+§30.1 sets `/` at **< 120KB** of gzipped JS (and `/work` at the same figure —
+the two rows were one row from v3.0 to v3.7, because the archive lived on `/`;
+v3.8 restores the second row with the route). The measured figures, from before
+v3.0:
 
 ```
 /                141.3 KB / 120 KB     framework floor:  131.4 KB
@@ -585,6 +628,24 @@ conditionally — and that would have spent `/`'s third client slot for somethin
 the `<details>` element already tracks. `:has(details[open])` reads that state in
 CSS instead, so the preview collapses and the row rises with no JavaScript and no
 new component. The conclusion and the three options below are unchanged.
+
+**v3.8 moves it, and for the first time in the right direction.** `WorkArchive`
+leaves `/` for `/work`, so `/`'s own JS drops from 12.2 KB to **9.7 KB** and
+R25.1 drops from two of three to **one of three**. The route-level total barely
+moves — **140.9 KB on `/`** — because the framework floor is most of it, and that
+is the whole point of the conflict: the one number this project controls went down
+by a fifth and the gate is still red.
+
+`/work` is a new row in §30.1's table and it comes in at **143.2 KB, 12.0 KB of
+it this project's own JS** — the same `WorkArchive` that used to be counted
+against `/`, plus the `Modal` shell it pulls on interception. It is red on
+arrival for the floor's reason, not its own.
+
+So the practical reading of the table is now: **two routes, one floor, nothing to
+fix.** v3.8 is a useful test of whether the §30.1 target is measuring what this
+project controls — the pass that most reduced this project's own client JS on
+`/` moved the total by 2.5 KB out of a 23 KB overage. The conclusion and the
+three options below are unchanged.
 
 Nothing has been leaked into the client bundles: no Zod, no `gray-matter`, no
 `next-mdx-remote`, no MDX bodies, no Framer Motion (which is not a dependency at
