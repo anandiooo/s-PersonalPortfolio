@@ -1,11 +1,20 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 
 import { WorkCard } from "@/components/work/WorkCard";
 import {
   ARCHIVE_COUNT_ATTR,
+  ARCHIVE_FILTERED_ATTR,
   ARCHIVE_ITEM_ATTR,
+  ARCHIVE_PREVIEW_ATTR,
+  ARCHIVE_SECTION_ATTR,
   PREFILTER_STYLE_ID,
 } from "@/components/work/ArchivePrefilter";
 import type { ArchiveItem } from "@/lib/content";
@@ -28,6 +37,12 @@ import type { ArchiveItem } from "@/lib/content";
  * component: a layout effect is the earliest React can act, and that is still
  * after hydration — long after the browser has painted the unfiltered list. See
  * the note in `ArchivePrefilter.tsx`.
+ *
+ * v3.6 — this list is no longer hidden from a reader who has not filtered it: it
+ * is the second half of the section, the nine the preview does not draw. The six
+ * it does draw are still in here, marked, so a filter can reach every entry; the
+ * CSS that decides between the two views keys off an attribute on the section,
+ * and this component is what keeps that attribute true once React is running.
  *
  * This component takes over on mount: it reads the same query string into state
  * and removes the prefilter's stylesheet, so from then on React is the only
@@ -151,15 +166,24 @@ function Select({
 
 export function WorkArchive({
   entries,
+  previewSlugs = [],
   types,
   years,
 }: {
   entries: ArchiveItem[];
+  /**
+   * v3.6 — the slugs the preview above draws. They are marked in this list so
+   * `globals.css` can hide them while nothing is filtered; see the note there
+   * for why they are in the list at all. Empty in the small-archive branch,
+   * where `WorkSection` renders this list and no preview.
+   */
+  previewSlugs?: string[];
   /** R10.2 — only types that actually occur, so no chip ever returns nothing. */
   types: ArchiveItem["type"][];
   years: number[];
 }) {
   const [filter, setFilter] = useState<Filter>(NO_FILTER);
+  const rootRef = useRef<HTMLDivElement>(null);
 
   // R10.4 — the prefilter decided the first frame; this adopts its state and
   // then hands visibility to React. Runs in a layout effect so the handover
@@ -192,6 +216,37 @@ export function WorkArchive({
 
   const isFiltered = filter.type !== null || filter.year !== null;
 
+  /**
+   * v3.6 — the section, not this list, is what the CSS switches on. Set here so
+   * React owns it from hydration onwards; the prefilter owns it before that.
+   */
+  useIsomorphicLayoutEffect(() => {
+    rootRef.current
+      ?.closest(`[${ARCHIVE_SECTION_ATTR}]`)
+      ?.toggleAttribute(ARCHIVE_FILTERED_ATTR, isFiltered);
+  }, [isFiltered]);
+
+  /**
+   * v3.6 — collapsing ends the filtered view. A filter hides the preview and
+   * leaves the archive as the only list, so closing the disclosure on top of one
+   * would hide the list and the controls that undo it in the same gesture: the
+   * section would be a heading and a row saying "View all work". §12 is that
+   * collapsing returns the section to its initial state, so it does.
+   *
+   * `toggle` fires for opening too, and the open case is left alone.
+   */
+  useEffect(() => {
+    const disclosure = rootRef.current?.closest("details");
+    if (!disclosure) return;
+    const onToggle = () => {
+      if (!disclosure.open && isFiltered) apply(NO_FILTER);
+    };
+    disclosure.addEventListener("toggle", onToggle);
+    return () => disclosure.removeEventListener("toggle", onToggle);
+  }, [apply, isFiltered]);
+
+  const previewed = new Set(previewSlugs);
+
   return (
     <>
       {/*
@@ -201,7 +256,10 @@ export function WorkArchive({
         they belong on one line (R26.2). `flex-wrap` drops the selects below the
         count rather than beside it once the row runs out of width.
       */}
-      <div className="flex flex-wrap items-center justify-between gap-s-4">
+      <div
+        ref={rootRef}
+        className="flex flex-wrap items-center justify-between gap-s-4"
+      >
         <p
           aria-live="polite"
           {...{ [ARCHIVE_COUNT_ATTR]: "" }}
@@ -281,6 +339,13 @@ export function WorkArchive({
               {...{ [ARCHIVE_ITEM_ATTR]: "" }}
               data-type={entry.type}
               data-year={entry.year}
+              // v3.6 — drawn by the preview above, so hidden here until a filter
+              // is active. See `globals.css`.
+              {...{
+                [ARCHIVE_PREVIEW_ATTR]: previewed.has(entry.slug)
+                  ? ""
+                  : undefined,
+              }}
             >
               <WorkCard entry={entry} sizes={CARD_SIZES} dense />
             </li>

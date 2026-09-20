@@ -19,6 +19,11 @@
  * first line and the `try/catch` swallows it, which would have looked like a
  * pass.
  *
+ * v3.6 — a filter also marks the work section, which is what `globals.css` reads
+ * to decide whether the six drawn by the preview or the archive is the visible
+ * list. `run()` reports that too, and the sandbox carries the `closest` walk the
+ * script makes from the disclosure up to the section.
+ *
  * Run after `pnpm build`.
  */
 import assert from "node:assert/strict";
@@ -69,7 +74,17 @@ assert.ok(
  */
 function run(search, hash = "", tagName = "DETAILS") {
   const injected = [];
-  const disclosure = { tagName, open: false };
+  const attrs = new Map();
+  const disclosure = {
+    tagName,
+    open: false,
+    // v3.6 — the script walks up from the disclosure to mark the work section
+    // as filtered, which is what the CSS switches the two lists on.
+    closest: (selector) =>
+      selector === "[data-work]"
+        ? { setAttribute: (name, value) => attrs.set(name, value) }
+        : null,
+  };
   const sandbox = {
     location: { search, hash },
     URLSearchParams,
@@ -87,7 +102,11 @@ function run(search, hash = "", tagName = "DETAILS") {
   sandbox.window = sandbox;
   vm.createContext(sandbox);
   new vm.Script(script).runInContext(sandbox);
-  return { injected, open: disclosure.open };
+  return {
+    injected,
+    open: disclosure.open,
+    filtered: attrs.has("data-filtered"),
+  };
 }
 
 const cases = [
@@ -162,6 +181,13 @@ for (const {
   const injected = result.injected;
   try {
     assert.equal(result.open, open, `disclosure open: expected ${open}`);
+    // v3.6 — the two are the same fact: the flag the CSS reads is exactly "a
+    // filter is present", so one may never be set without the other.
+    assert.equal(
+      result.filtered,
+      expect !== null,
+      `section marked filtered: expected ${expect !== null}`,
+    );
     if (expect === null) {
       assert.equal(injected.length, 0, "expected no stylesheet");
     } else {

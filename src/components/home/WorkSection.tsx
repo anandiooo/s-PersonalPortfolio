@@ -22,37 +22,41 @@ import {
 const CARD_SIZES = "(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw";
 
 /**
- * Work — SRS §9.3 and §10, merged (amended v3.5). R9.5–R9.8, R10.1–R10.8.
+ * Work — SRS §9.3 and §10, merged (amended v3.5, v3.6). R9.5–R9.8, R10.1–R10.8.
  *
  * This was two numbered sections: `01 LATEST WORK` (three pinned entries) and
  * `02 ALL OF MY WORK` (the same archive, all fifteen). A reader met the work,
  * then met it again, and the second heading's only job was to say "and here is
  * the rest of it" — one body of work presented as two lists.
  *
- * There is one section now. It opens on a six-entry preview and the complete,
- * filterable archive is one disclosure below it:
+ * There is one section now, holding one collection, and nothing is drawn twice:
  *
  *   closed   01 Work · six tiles · "View all work →"
- *   open     01 Work · the archive — fifteen tiles, count, type and year
+ *   open     01 Work · the same six, unmoved, then the remaining nine ·
+ *                     count, type and year selects
+ *   filtered 01 Work · the archive alone, narrowed across all fifteen
  *
- * **The archive replaces the preview rather than joining it** (`globals.css`
- * hides `[data-work-preview]` while the `<details>` is open). Appending the
- * remaining ten under the six would have left the same project on screen twice
- * on the way to an archive that is supposed to be the whole body of work; it
- * would also have broken `WorkArchive`'s filtering, because a filter can only
- * narrow the list it renders — a reader filtering to 2026 would have seen the
- * archived 2026 entries and not the previewed ones, with the count line
- * agreeing with neither. Swapping means the filter always narrows everything.
+ * **The six stay where they are and the rest arrives beneath them** (v3.6;
+ * v3.5 swapped the preview out instead). The control discloses a body of work
+ * rather than replacing one list with another, so nothing the reader was looking
+ * at moves when they press it, and the section reads as one grid filling in.
+ *
+ * **The archive still lists all fifteen.** Filtering has to be able to reach
+ * every entry — `WorkArchive` narrows the same collection the preview was drawn
+ * from, and an `ai` filter that showed only the ai entries which happened to
+ * miss the top six would be the filter lying about what it covers. So the six
+ * are in the list too, marked `data-archive-preview`, and `globals.css` hides
+ * them while no filter is active: two views, never the same project twice.
  *
  * **The disclosure is a native `<details>`.** It brings the toggle, the
  * expanded state it announces, keyboard operation and its own focus handling
  * with it, so this costs no client component (R25.1 stays at two of three) and
- * R29.8 holds — with JavaScript off the summary still opens and the archive is
- * still there. v3.1 removed `Reveal` from this page precisely because R27.6
- * forbids an entrance animation on something that can sit above the fold, so
- * there is no such animation here either; the only motion is the label swap and
- * the 200ms chevron rotation, both of which `prefers-reduced-motion` already
- * collapses globally (§27.4).
+ * R29.8 holds — with JavaScript off the summary still opens and all fifteen
+ * entries are readable, six here and nine below. v3.1 removed `Reveal` from this
+ * page precisely because R27.6 forbids an entrance animation on something that
+ * can sit above the fold, so there is no such animation here either; the only
+ * motion is the label swap and the 200ms chevron rotation, both of which
+ * `prefers-reduced-motion` already collapses globally (§27.4).
  *
  * **`id="archive"` stays.** R8.5's nav targets `#work`; `#archive` is what the
  * Trajectory strip, the 404 and the case study's back link point at, and it is
@@ -82,9 +86,17 @@ export function WorkSection({ index }: { index?: string }) {
   const archive = (
     <>
       {/* R10.4 — must precede the list it hides. See `ArchivePrefilter`, which
-          also opens this section's disclosure on a filtered deep link. */}
+          also opens this section's disclosure on a filtered deep link and marks
+          the section as filtered so the preview steps out of the way with it. */}
       <ArchivePrefilter />
-      <WorkArchive entries={entries} types={types} years={years} />
+      <WorkArchive
+        entries={entries}
+        // The six this section already draws above. Only meaningful when there
+        // is a preview to duplicate; the branch below passes none.
+        previewSlugs={hasMore ? preview.map((entry) => entry.slug) : []}
+        types={types}
+        years={years}
+      />
     </>
   );
 
@@ -125,11 +137,11 @@ export function WorkSection({ index }: { index?: string }) {
 
               A hairline `border-t` separates the exit from the last preview
               tile, as it did on the v3.4 row this replaces. It is the same row,
-              same weight, same place — only the two labels swap now. When the
-              disclosure is open the preview is gone, so the rule would be
-              sitting alone under the section heading with nothing to separate:
-              it goes transparent, keeping its 1px of layout so opening does not
-              shift the row (R15.2).
+              same weight, same place — only the two labels swap now. When a
+              filter is active the preview is hidden and the archive has come up
+              to sit under the section heading, so the rule would be separating
+              nothing: it goes transparent, keeping its 1px of layout so
+              filtering does not shift the row (R15.2).
             */}
             <details id="archive" className="group/archive">
               <summary

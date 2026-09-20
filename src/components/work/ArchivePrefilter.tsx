@@ -21,7 +21,7 @@
  * need `<head>` — it needs the script to precede what it hides, which is what
  * rendering it as the first child of `<main>` gives.
  *
- * This is ~400 bytes of inline script and no bundle cost (§30.1). It is exempt
+ * This is ~450 bytes of inline script and no bundle cost (§30.1). It is exempt
  * from the client-component budget in R25.1 because it is not a component and
  * ships no React.
  *
@@ -45,15 +45,33 @@
  * The open happens on `#archive` as well as on a filter, so an unfiltered jump
  * — `NOW` in the Trajectory strip is the one the site publishes — still arrives
  * at the archive rather than at a control labelled "View all work".
+ *
+ * v3.6 — the script marks the section as filtered, which is the other half of
+ * the same first-paint problem. The archive now lists all fifteen entries even
+ * when nothing is filtered (the six the preview draws are in it so a filter can
+ * reach them), and it is CSS — not this script — that hides those six while no
+ * filter is active. So a deep link has to say "a filter is on" before that CSS
+ * is consulted, or the first frame would draw the six twice.
  */
 
 /** Marks the elements the rule targets. Kept here so both files agree. */
 export const ARCHIVE_ITEM_ATTR = "data-archive-item";
 export const ARCHIVE_COUNT_ATTR = "data-archive-count";
+/** v3.6 — the archive entries the preview above already draws. See `globals.css`. */
+export const ARCHIVE_PREVIEW_ATTR = "data-archive-preview";
+/**
+ * v3.6 — set on the work `<section>` while a filter is active. Which of the two
+ * lists is the visible one turns on it: unfiltered the section reads as the six
+ * plus the remaining nine, filtered it is the archive alone.
+ */
+export const ARCHIVE_FILTERED_ATTR = "data-filtered";
 export const PREFILTER_STYLE_ID = "archive-prefilter";
 
 /** The `<details>` this script may open. Must match `WorkSection`'s id. */
 export const ARCHIVE_DISCLOSURE_ID = "archive";
+
+/** The work `<section>` this script marks as filtered. Must match `WorkSection`. */
+export const ARCHIVE_SECTION_ATTR = "data-work";
 
 /**
  * Minified by hand rather than by the bundler: an inline script in `<head>` is
@@ -68,12 +86,21 @@ export const ARCHIVE_DISCLOSURE_ID = "archive";
  * `WorkSection` renders a plain `<div id="archive">` in its small-archive
  * branch, and setting `.open` on a div would be a silent no-op that reads like
  * a bug the next time someone looks.
+ *
+ * v3.6 — a filter also marks the section, so the CSS that decides which of the
+ * two lists is visible agrees with the rules injected below on the very first
+ * frame. Both halves are needed: without the mark the preview would paint above
+ * a filtered archive, and without the rules the archive would paint unfiltered.
+ * The walk is `closest` rather than a second `getElementById` because the script
+ * already holds the one element it knows is inside that section.
  */
 const PREFILTER_SCRIPT = `(function(){try{
 var p=new URLSearchParams(location.search),t=p.get("type"),y=p.get("year");
 var d=document.getElementById("${ARCHIVE_DISCLOSURE_ID}");
 if(d&&d.tagName==="DETAILS"&&(t||y||location.hash==="#${ARCHIVE_DISCLOSURE_ID}"))d.open=true;
 if(!t&&!y)return;
+var w=d&&d.closest?d.closest("[${ARCHIVE_SECTION_ATTR}]"):null;
+if(w)w.setAttribute("${ARCHIVE_FILTERED_ATTR}","");
 var e=function(v){return window.CSS&&CSS.escape?CSS.escape(v):v.replace(/[^a-zA-Z0-9_-]/g,"")};
 var r="";
 if(t)r+='[${ARCHIVE_ITEM_ATTR}]:not([data-type="'+e(t)+'"]){display:none}';

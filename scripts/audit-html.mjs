@@ -366,6 +366,29 @@ check(
   [...preview].every((slug) => allWork.has(slug)),
 );
 
+// §9.3 (v3.6) — the six the preview draws are in the archive list too, marked so
+// the CSS can hide them while nothing is filtered. This is what makes "the six
+// stay where they are and the rest arrives beneath them" safe to render: without
+// the marker the same project is drawn twice on an unfiltered page, and with it
+// on the wrong entries the archive hides a project the preview never showed.
+//
+// Each item is a slice of the markup from one `data-archive-item` to the next,
+// which is enough to say which entry a marker belongs to — the first `/work/`
+// link inside a slice is that item's own title link.
+const archiveItems = markup.split("data-archive-item").slice(1);
+const marked = new Set(
+  archiveItems
+    .filter((item) => item.includes("data-archive-preview"))
+    .map((item) => item.match(/href="\/work\/([a-z0-9-]+)"/)?.[1])
+    .filter(Boolean),
+);
+check(
+  "/",
+  "§9.3 the archive marks exactly the previewed six",
+  marked.size === preview.size && [...preview].every((slug) => marked.has(slug)),
+  `${marked.size} marked: ${[...marked].sort().join(", ")}`,
+);
+
 // §9.1 (v3.5) — one work section, not two. The duplicate this replaces was the
 // second `All of My Work` section; its heading string is the marker for it, and
 // nothing else on the page may reintroduce it.

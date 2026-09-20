@@ -334,22 +334,37 @@
 }
 
 /* ============================================================================
-   Work section — SRS §9.3 / §10, merged (v3.5)
-   The preview and the archive occupy the same slot: opening the disclosure
-   replaces the six tiles with the complete list rather than appending ten more
-   below them. Appending would show a project twice on the way to an archive
-   that is meant to be the whole body of work, and it would break filtering —
-   `WorkArchive` can only narrow the list it renders, so a filter would have
-   left the previewed entries on screen and the count line would have disagreed
-   with both lists.
+   Work section — SRS §9.3 / §10, one section (v3.5), six then the rest (v3.6)
 
-   `:has()` is what makes this one rule instead of a state lifted into React
-   (R25.1 — the section stays a server component). A flex `order` swap would
-   have put the summary ahead of the preview links in the tab order, which is
-   the one thing a visual reorder must not do (R28.4).
+   v3.5 merged the two work sections. v3.6 settled what the control does when it
+   opens: the six tiles stay exactly where they are and the remaining nine appear
+   underneath them, so the section reads as one body of work being disclosed
+   rather than as one list replacing another.
+
+   That leaves two lists that each hold some of the same projects, and this is
+   the rule that keeps exactly one of them on screen:
+
+     no filter    the six, then the remaining nine
+     a filter     the archive alone, narrowed across all fifteen
+
+   The six are in the archive list too — not as a duplicate, but because a filter
+   has to be able to reach them: filtering to `ai` and being shown only the ai
+   entries that happened to miss the top six would be the filter lying about what
+   it narrowed. While nothing is filtered they *would* be the same project twice,
+   so they are hidden there.
+
+   `data-filtered` is written by the R10.4 prefilter on the first frame and by
+   `WorkArchive` from hydration onwards; nothing else sets it. Both halves of the
+   pair are needed — one hides the duplicates, the other hides the preview — and
+   neither is an animation, so `prefers-reduced-motion` has nothing to collapse
+   here (§27.4).
    ========================================================================= */
 @layer components {
-  [data-work]:has(details[open]) [data-work-preview] {
+  [data-work]:not([data-filtered]) [data-archive-preview] {
+    display: none;
+  }
+
+  [data-work][data-filtered] [data-work-preview] {
     display: none;
   }
 }
