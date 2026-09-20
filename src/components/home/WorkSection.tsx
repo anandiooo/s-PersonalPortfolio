@@ -22,7 +22,7 @@ import {
 const CARD_SIZES = "(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw";
 
 /**
- * Work — SRS §9.3 and §10, merged (amended v3.5, v3.6). R9.5–R9.8, R10.1–R10.8.
+ * Work — SRS §9.3 and §10, merged (amended v3.5, v3.6, v3.7). R9.5–R9.8, R10.1–R10.8.
  *
  * This was two numbered sections: `01 LATEST WORK` (three pinned entries) and
  * `02 ALL OF MY WORK` (the same archive, all fifteen). A reader met the work,
@@ -31,38 +31,48 @@ const CARD_SIZES = "(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw";
  *
  * There is one section now, holding one collection, and nothing is drawn twice:
  *
- *   closed   01 Work · six tiles · "View all work →"
- *   open     01 Work · the same six, unmoved, then the remaining nine ·
- *                     count, type and year selects
- *   filtered 01 Work · the archive alone, narrowed across all fifteen
+ *   closed   01 Work · six tiles · the control row under them
+ *   open     01 Work · the control row · count, type and year selects ·
+ *                     all fifteen tiles
+ *   filtered 01 Work · the same, narrowed across all fifteen
  *
- * **The six stay where they are and the rest arrives beneath them** (v3.6;
- * v3.5 swapped the preview out instead). The control discloses a body of work
- * rather than replacing one list with another, so nothing the reader was looking
- * at moves when they press it, and the section reads as one grid filling in.
+ * **The control row leads the grid** (v3.7). It is the section's first element
+ * once the archive is the visible list, which is what a reader pressing "View
+ * all work" is asking for: the controls for the list they just opened, above the
+ * list, rather than stranded under a preview. Open and filtered are the same
+ * arrangement, so they are the same condition — see `globals.css`, which is
+ * where both the layout and the transition live. No client component was needed
+ * for it: the preview is a block that can collapse and `:has()` reads the
+ * disclosure's own state, so the cost is one wrapper `<div>` and no script.
+ *
+ * v3.6 briefly did the opposite, appending the remaining nine beneath the
+ * unmoved six. It was the smaller change and it kept the reader's place, and it
+ * lost to the simpler reading of what the control says it does.
  *
  * **The archive still lists all fifteen.** Filtering has to be able to reach
  * every entry — `WorkArchive` narrows the same collection the preview was drawn
  * from, and an `ai` filter that showed only the ai entries which happened to
  * miss the top six would be the filter lying about what it covers. So the six
  * are in the list too, marked `data-archive-preview`, and `globals.css` hides
- * them while no filter is active: two views, never the same project twice.
+ * them only while the preview is the list: two views, never the same project
+ * twice.
  *
  * **The disclosure is a native `<details>`.** It brings the toggle, the
  * expanded state it announces, keyboard operation and its own focus handling
  * with it, so this costs no client component (R25.1 stays at two of three) and
  * R29.8 holds — with JavaScript off the summary still opens and all fifteen
- * entries are readable, six here and nine below. v3.1 removed `Reveal` from this
- * page precisely because R27.6 forbids an entrance animation on something that
- * can sit above the fold, so there is no such animation here either; the only
- * motion is the label swap and the 200ms chevron rotation, both of which
- * `prefers-reduced-motion` already collapses globally (§27.4).
+ * entries are reachable. v3.1 removed `Reveal` from this page precisely because
+ * R27.6 forbids an entrance animation on something that can sit above the fold,
+ * so there is no such animation here either: the only motion runs on a press —
+ * the label swap, the chevron, and the collapse in `globals.css` that carries
+ * the row to the top — and `prefers-reduced-motion` already collapses the rest
+ * globally (§27.4).
  *
  * **`id="archive"` stays.** R8.5's nav targets `#work`; `#archive` is what the
  * Trajectory strip, the 404 and the case study's back link point at, and it is
- * the id `ArchivePrefilter` opens the disclosure by. It moved from the old
- * section wrapper onto the `<details>`, so `/#archive` now lands on the control
- * that opens it rather than on a heading above it.
+ * the id `ArchivePrefilter` opens the disclosure by. It sits on the `<details>`,
+ * so `/#archive` lands on the control that opens it rather than on a heading
+ * above it.
  *
  * `id="work"` is unchanged and still the nav's second target — "Work" means this
  * section, and it is also the landing point of the retired `/work` route's 301.
@@ -114,16 +124,26 @@ export function WorkSection({ index }: { index?: string }) {
       <div className="flex flex-col gap-s-6">
         {hasMore ? (
           <>
-            <ul
-              data-work-preview
-              className="grid gap-s-6 sm:grid-cols-2 lg:grid-cols-3"
-            >
-              {preview.map((entry) => (
-                <li key={entry.slug}>
-                  <WorkCard entry={entry} sizes={CARD_SIZES} />
-                </li>
-              ))}
-            </ul>
+            {/*
+              The preview's block, and the thing that collapses when the archive
+              becomes the list. It is a one-row grid so it can collapse by its
+              track rather than by its height; `globals.css` owns both the
+              arrangement and the transition, and explains why the track.
+
+              Not a wrapper for its own sake: the `<ul>` inside is the grid that
+              lays the tiles out, and it is the tile grid's own columns that must
+              not change. One row of `1fr` around it is the smallest thing that
+              can shrink to nothing.
+            */}
+            <div data-work-preview>
+              <ul className="grid gap-s-6 sm:grid-cols-2 lg:grid-cols-3">
+                {preview.map((entry) => (
+                  <li key={entry.slug}>
+                    <WorkCard entry={entry} sizes={CARD_SIZES} />
+                  </li>
+                ))}
+              </ul>
+            </div>
 
             {/*
               The disclosure. `<summary>` is the control, so it carries no
@@ -137,11 +157,14 @@ export function WorkSection({ index }: { index?: string }) {
 
               A hairline `border-t` separates the exit from the last preview
               tile, as it did on the v3.4 row this replaces. It is the same row,
-              same weight, same place — only the two labels swap now. When a
-              filter is active the preview is hidden and the archive has come up
-              to sit under the section heading, so the rule would be separating
-              nothing: it goes transparent, keeping its 1px of layout so
-              filtering does not shift the row (R15.2).
+              same weight, same place — only the two labels swap now. Once the
+              archive is the visible list the row has come up to sit under the
+              section heading and that rule would be separating two hairlines, so
+              it goes transparent while keeping its 1px of layout (R15.2). The
+              condition is the same one `globals.css` uses for the layout, and it
+              has to be: on the frame the disclosure opens, the row is on its way
+              to the top, and a border that faded in on a different clock would
+              be visible crossing the section.
             */}
             <details id="archive" className="group/archive">
               <summary
@@ -155,7 +178,9 @@ export function WorkSection({ index }: { index?: string }) {
                 ].join(" ")}
               >
                 <span className="text-step-2 flex items-baseline gap-s-2 font-semibold">
-                  <span className="group-open/archive:hidden">View all work</span>
+                  <span className="group-open/archive:hidden">
+                    View all work
+                  </span>
                   <span className="hidden group-open/archive:inline">
                     Show fewer
                   </span>

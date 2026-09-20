@@ -38,11 +38,13 @@ import type { ArchiveItem } from "@/lib/content";
  * after hydration — long after the browser has painted the unfiltered list. See
  * the note in `ArchivePrefilter.tsx`.
  *
- * v3.6 — this list is no longer hidden from a reader who has not filtered it: it
- * is the second half of the section, the nine the preview does not draw. The six
- * it does draw are still in here, marked, so a filter can reach every entry; the
- * CSS that decides between the two views keys off an attribute on the section,
- * and this component is what keeps that attribute true once React is running.
+ * v3.5 — this list sat behind the disclosure and was not rendered at all while
+ * it was closed. v3.6 put it on the page as the section's second half. v3.7
+ * made it the *only* list whenever the control is open or a filter is set, which
+ * is one condition rather than two: the six it shares with the preview are still
+ * in here, marked, so a filter can reach every entry, and the CSS that decides
+ * between the two views keys off an attribute on the section — this component is
+ * what keeps that attribute true once React is running.
  *
  * This component takes over on mount: it reads the same query string into state
  * and removes the prefilter's stylesheet, so from then on React is the only
@@ -173,9 +175,9 @@ export function WorkArchive({
   entries: ArchiveItem[];
   /**
    * v3.6 — the slugs the preview above draws. They are marked in this list so
-   * `globals.css` can hide them while nothing is filtered; see the note there
-   * for why they are in the list at all. Empty in the small-archive branch,
-   * where `WorkSection` renders this list and no preview.
+   * `globals.css` can hide them while the preview is the visible list; see the
+   * note there for why they are in the list at all. Empty in the small-archive
+   * branch, where `WorkSection` renders this list and no preview.
    */
   previewSlugs?: string[];
   /** R10.2 — only types that actually occur, so no chip ever returns nothing. */
@@ -219,6 +221,11 @@ export function WorkArchive({
   /**
    * v3.6 — the section, not this list, is what the CSS switches on. Set here so
    * React owns it from hydration onwards; the prefilter owns it before that.
+   *
+   * v3.7 reads it together with the disclosure's own open state, which is why
+   * this is still worth writing: `data-filtered` covers the filtered half of
+   * "the archive is the visible list" and `details[open]` covers the other, and
+   * only one of the two is something CSS cannot see for itself.
    */
   useIsomorphicLayoutEffect(() => {
     rootRef.current
@@ -339,8 +346,8 @@ export function WorkArchive({
               {...{ [ARCHIVE_ITEM_ATTR]: "" }}
               data-type={entry.type}
               data-year={entry.year}
-              // v3.6 — drawn by the preview above, so hidden here until a filter
-              // is active. See `globals.css`.
+              // v3.6 — drawn by the preview above, so hidden here while that
+              // preview is the visible list. See `globals.css`.
               {...{
                 [ARCHIVE_PREVIEW_ATTR]: previewed.has(entry.slug)
                   ? ""

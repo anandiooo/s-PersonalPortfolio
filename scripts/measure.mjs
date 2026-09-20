@@ -318,6 +318,88 @@ try {
     });
     const m = result.value;
 
+    /**
+     * v3.7 — the anchor is also the one place this section's *motion* is
+     * observable, and motion is the one thing a capture cannot document: the last
+     * frame of an instant switch and the last frame of a 240ms transition are the
+     * same picture. So the disclosure is opened by a probe that samples the
+     * preview's height on the way down. A sample strictly between the start
+     * height and zero is what "it interpolated" means, and it is exactly what
+     * fails when a browser keeps the start value for the whole duration and then
+     * snaps — which is what `height: auto → 0` did here, and why the collapse is
+     * a grid track. It is also what a `display: none` that loses the cascade to
+     * Tailwind's `.grid` looks like from the outside: nothing moves at all. The
+     * sample past the end says it finished.
+     *
+     * The same probe runs again under `prefers-reduced-motion: reduce`, where
+     * 50ms must already be the end state (R27.4). Both return null on a
+     * non-`<details>` anchor, so every other fragment behaves as it did.
+     */
+    const collapseProbe = () => `(async () => {
+      const el = document.getElementById(${JSON.stringify(anchor)});
+      if (!el || el.tagName !== "DETAILS") return null;
+      const preview = el.parentElement?.querySelector("[data-work-preview]");
+      if (!preview) return null;
+      const h = () => preview.getBoundingClientRect().height;
+      const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+      el.open = false;
+      await wait(400);
+      const before = h();
+      el.open = true;
+      const samples = [];
+      // 12 samples across the 240ms the collapse is specified to take, then one
+      // past the end of it.
+      for (let i = 0; i < 12; i += 1) {
+        await wait(20);
+        samples.push(h());
+      }
+      await wait(160);
+      return {
+        before: Math.round(before),
+        samples: samples.map((n) => Math.round(n)),
+        end: Math.round(h()),
+      };
+    })()`;
+
+    const run = async (expression) =>
+      (
+        await page.send("Runtime.evaluate", {
+          expression,
+          returnByValue: true,
+          awaitPromise: true,
+        })
+      ).result.value;
+
+    const motion = anchor ? await run(collapseProbe()) : null;
+
+    if (motion) {
+      // R27.4 is a requirement, and the only way to know a media query does
+      // anything at all is to make it match.
+      await page.send("Emulation.setEmulatedMedia", {
+        features: [{ name: "prefers-reduced-motion", value: "reduce" }],
+      });
+      const reduced = await run(collapseProbe());
+      await page.send("Emulation.setEmulatedMedia", { features: [] });
+
+      const interpolated =
+        motion.before > 0 &&
+        motion.samples[0] > 0 &&
+        motion.samples[0] < motion.before &&
+        motion.end === 0;
+      const instant = reduced.before > 0 && reduced.samples[0] === 0;
+
+      if (!interpolated) failed += 1;
+      console.log(
+        `  ${interpolated ? "✓" : "✗"} R27.1 the preview interpolates` +
+          `  ${motion.before} → ${motion.samples.join(" → ")} → ${motion.end}px`,
+      );
+      if (!instant) failed += 1;
+      console.log(
+        `  ${instant ? "✓" : "✗"} R27.4 reduce collapses it at once` +
+          `  ${reduced.before} → ${reduced.samples[0]}px in 20ms`,
+      );
+    }
+
     if (anchor) {
       // `behavior: "instant"` because the site sets `scroll-behavior: smooth`
       // (globals.css) and Chrome scales a smooth scroll's duration with the
@@ -329,6 +411,9 @@ try {
       // explicitly here instead of relying on the prefilter's `#archive` clause,
       // because this harness never sets `location.hash`: it scrolls by id, so
       // there is no hash for the script to read.
+      //
+      // v3.7 — the motion probe above has already left it open, and left the
+      // capture's own 400ms to settle rather than competing with the transition.
       await page.send("Runtime.evaluate", {
         expression: `(() => {
           const el = document.getElementById(${JSON.stringify(anchor)});
@@ -336,7 +421,7 @@ try {
           el?.scrollIntoView({ behavior: "instant", block: "start" });
         })()`,
       });
-      await sleep(250);
+      await sleep(400);
     }
 
     const shot = await page.send("Page.captureScreenshot", { format: "png" });
