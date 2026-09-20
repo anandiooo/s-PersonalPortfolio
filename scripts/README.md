@@ -27,12 +27,25 @@ listening port and a second process.
   runtime-optimized and lazy (R20.6, R20.8), one work section whose six-entry
   preview every archive entry also carries (§9.1, §9.3, §9.4), and
   sitemap/robots contents (R31.3). Needs a build.
+
+  v3.6 added a third §9.3 assertion: the archive marks _exactly_ the previewed
+  six. It is the check that fails if `data-archive-preview` lands on the wrong
+  entries — a project the preview never showed would then be hidden while nothing
+  is filtered. Like the two counts beside it, it reads the markup with its
+  `<script>` elements stripped and splits each item on `data-archive-item`: the
+  R10.4 prefilter's own source names that attribute, so a raw scan of `/` reads
+  seventeen items where there are fifteen.
+
 - `check-prefilter.mjs` — executes the inline R10.4 prefilter from the _built_
   `/` HTML against stubs, including a hostile `?type=` value, and checks it is
   ordered before the list it hides. v3.5 added the script's second job to the
   cases: it also opens §9.3's archive disclosure on a filter or on `#archive`, so
   the sandbox carries `getElementById` and `location.hash` and every case asserts
-  whether the disclosure was opened. See `src/components/work/ArchivePrefilter.tsx`.
+  whether the disclosure was opened. v3.6 added the third: the script also marks
+  the work section as filtered, which is what `globals.css` switches the two views
+  on, so the sandbox carries the `closest` walk up to the section and every case
+  asserts the marker was set exactly when a filter was present. See
+  `src/components/work/ArchivePrefilter.tsx`.
 - `check-contrast.mjs` — computes WCAG ratios for every permitted §26.1 colour
   pair straight out of `globals.css` (R29.1). §37 lists contrast as a manual
   check, but it is a pure function of six hex values, so it is checked exactly and
@@ -60,6 +73,13 @@ listening port and a second process.
   scrolls by id rather than by setting `location.hash`, so the prefilter's own
   `#archive` clause never fires here and the fragment would otherwise capture a
   collapsed summary row instead of the grid.
+
+  **`measure` reads `.shots/`; it does not rebuild it.** A bare
+  `measure.mjs … home#archive` after a source change photographs the _previous_
+  build and reports on it without complaint — v3.6 hit exactly that, and the run
+  showed all fifteen archive tiles where the change should have left nine. The
+  `pnpm layout` scripts run `shoot` first, which is why they are the entry points;
+  reach for `measure` alone only to re-measure a page that has not been rebuilt.
 
   Two environment findings are baked in. Chrome here cannot reach the loopback
   interface, so a running server is not usable — hence the `file://` rebase. And

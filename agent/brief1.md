@@ -22,7 +22,7 @@ You are not designing the product. The product decisions are already made in the
    Photography is contained — no photo above the fold on /, and no photo on /, /work, or /work/[slug] except the one portrait the hero carries; the only other photographs on / are the three inert stills inside the About subsection (§12.1, amended v3.4 — there is no longer a /photography route). This is a correctness requirement, not a style note — treat a violation of it as a bug.
    No contact form. mailto: only (R8.11).
 3. Execution order
-   Follow SRS §33 milestones in order — the list runs M0–M13 now, and the milestones above M9 are the amendments' own (v3.0 through v3.5), each placed after its predecessors because it revises them rather than following them. Summary of what "done" means at each gate — full detail is in the SRS, do not abbreviate the actual work based on this summary:
+   Follow SRS §33 milestones in order — the list runs M0–M14 now, and the milestones above M9 are the amendments' own (v3.0 through v3.6), each placed after its predecessors because it revises them rather than following them. Summary of what "done" means at each gate — full detail is in the SRS, do not abbreviate the actual work based on this summary:
 
 Milestone You build You stop when
 M0 Scaffold, tokens, config, deploy pipeline Blank styled page live on a Vercel URL
@@ -36,10 +36,10 @@ M7 About page + CV CV downloads with correct filename; availability string match
 M8 Motion pass, SEO, OG images, 404, full a11y + performance audit SRS §37 launch checklist fully green
 M9 Domain + launch Live on custom domain, links updated
 
-This table is the summary M0–M9 shipped with, and the SRS has moved under it since. Read the SRS's own §33 for the current milestone list, which now also carries M10–M13 — one per amendment, each revising its predecessors rather than following them. Four rows here are stale in ways that would mislead an agent that trusted them over the SRS:
+This table is the summary M0–M9 shipped with, and the SRS has moved under it since. Read the SRS's own §33 for the current milestone list, which now also carries M10–M14 — one per amendment, each revising its predecessors rather than following them. Four rows here are stale in ways that would mislead an agent that trusted them over the SRS:
 
 - M3 and M4 predate v3.0. There is no `/work` route and no separate `ShortAbout`; the archive and the about body are sections of `/`, and `/work/[slug]` is a page *and* a modal. This was already true before this brief was last revised.
-- M3 and M4 also predate v3.5. There is no `FeaturedWork` and no second work section: one `WorkSection` opens on a six-entry preview selected from the collection, with the complete archive behind a `<details>` at its foot, and the page's numbered sections are `01` Work, `02` Trajectory, `03` About, `04` Contact. `priority: 1..3` still pins the top of the preview, but it is a cap rather than a count — the remaining slots are derived from status and date.
+- M3 and M4 also predate v3.5 and v3.6. There is no `FeaturedWork` and no second work section: one `WorkSection` opens on a six-entry preview selected from the collection, with the complete archive behind a `<details>` at its foot, and the page's numbered sections are `01` Work, `02` Trajectory, `03` About, `04` Contact. `priority: 1..3` still pins the top of the preview, but it is a cap rather than a count — the remaining slots are derived from status and date. v3.6 settled what opening that `<details>` does: the six stay where they are and the rest append beneath them, and the archive lists all fifteen so a filter can reach the six as well (R9.14).
 - M6 predates v3.4. There is no gallery route and no lightbox: photography is a three-image subsection inside About, and the exit criterion is now "zero photographs above the fold on /, and at most three in the subsection" rather than a count of 15–25 images.
 - M7 predates v3.4 for the same reason — the availability string no longer exists, so only the CV half of its exit criterion survives.
 Important on M1: do not build content.ts/schema.ts speculatively before the two case studies exist. Write the MDX first, even with placeholder prose, so the schema is derived from real shape rather than guessed.

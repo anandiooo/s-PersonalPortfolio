@@ -253,7 +253,7 @@ See §17.2 and `scripts/validate-content.ts`.
 ## Verification status
 
 The gates below have been run. Node v24.16.0, pnpm 11.5.0. The table is the
-latest run — v3.5 (2026-09-20); the dated paragraphs under it are the history of
+latest run — v3.6 (2026-09-20); the dated paragraphs under it are the history of
 when each row was last true.
 
 | Gate              | Result                                                                              |
@@ -317,6 +317,28 @@ of a kilobyte above v3.4, which is the point rather than a regression: the merge
 section discloses with a native `<details>`, so R25.1 is still two of three
 client components and no bundle grew. The v3.0 and v3.1 notes above describe runs
 the table no longer reflects.
+
+**v3.6 (2026-09-20): every row re-run; the table is that run.** No row's *result*
+changed from v3.5 — the pass moves one CSS rule and adds one attribute — so the
+paragraph is about what was re-verified rather than what moved. `pnpm typecheck`
+and `pnpm lint` clean. `pnpm build` succeeds, **53 prerendered pages**, unchanged.
+`pnpm run audit:html` reports **4 routes, no violations** with a third §9.3
+assertion ("the archive marks exactly the previewed six" — the check that fails if
+the marker lands on the wrong entries and hides a project the preview never
+showed), and `check-prefilter` passes all nine cases with the section-marking
+assertion added to each. `pnpm run layout` and `layout:desktop` are clean at
+375×667 and 1440×900, and `node scripts/measure.mjs 1440 2400 home#archive` was
+read rather than trusted: under "Show fewer / All 15 projects, newest first" the
+nine non-previewed tiles render and stop, followed immediately by `02 Trajectory`.
+That last step is worth naming because the first attempt at it was wrong — a bare
+`measure.mjs` run reuses `.shots/home.html` from the previous shoot, so it
+photographed the pre-v3.6 build and showed all fifteen in the archive. Re-running
+`pnpm layout` first is what makes the measurement describe the current build.
+`pnpm budget` still fails on §30.1 at **143.4 KB** on `/` against a 120 KB budget,
+**12.2 KB** of it this project's own JS — a tenth of a kilobyte above v3.5, from
+the two effects and the `useRef` the new behaviour needed. The framework floor is
+131.2 KB, so the gate is failing on the conflict documented under "Performance
+budget", not on anything this pass did.
 
 Measured, not asserted: at 375×667 the hero's Email/CV/GitHub sit at 567px of
 667 (R9.1, with the portrait deliberately below the fold), no route overflows
@@ -522,6 +544,16 @@ was built. A disclosure with state could have taken `/`'s third client slot and
 pushed this project's own JS up by a component's worth; a native `<details>` costs
 nothing, because the browser owns the state and `:has()` reads it in CSS. The
 only JavaScript in the section is the prefilter that was already there.
+
+v3.6 is the first pass since v3.1 to move this number, and it moves it by a tenth
+of a kilobyte: **143.4 KB on `/`, 12.2 KB of it this project's own JS.** The
+append behaviour needs the section marked while a filter is active, and the marker
+is written from `WorkArchive` — two effects and a `useRef` in a component that was
+already mounted, which is why the cost is bytes rather than a component. The
+`data-filtered` design is what kept it there: the alternative, a `useState` for
+"expanded" in `WorkSection`, would have spent the third client slot and cost a
+component's worth of JS to express a boolean the browser already tracks. The
+conclusion and the three options below are unchanged.
 
 Nothing has been leaked into the client bundles: no Zod, no `gray-matter`, no
 `next-mdx-remote`, no MDX bodies, no Framer Motion (which is not a dependency at

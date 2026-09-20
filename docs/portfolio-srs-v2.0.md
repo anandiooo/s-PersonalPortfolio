@@ -1,6 +1,6 @@
 Portfolio Website — Software Requirements Specification
 Version: 2.0 (full build spec) Supersedes: v1.1, v1.2 Date: September 2026 Status: Approved for implementation
-Amendments: v2.1, v2.2 (2026-09-17), v3.0 (2026-09-19), v3.1 (2026-09-19), v3.2 (2026-09-19), v3.3 (2026-09-19), v3.4 (2026-09-20), v3.5 (2026-09-20) — each marked in place where it applies.
+Amendments: v2.1, v2.2 (2026-09-17), v3.0 (2026-09-19), v3.1 (2026-09-19), v3.2 (2026-09-19), v3.3 (2026-09-19), v3.4 (2026-09-20), v3.5 (2026-09-20), v3.6 (2026-09-20) — each marked in place where it applies.
 
 v3.0 is the one-page restructure. The site is now a single page whose navbar
 scrolls between sections, and a case study opens as a modal over that page
@@ -90,6 +90,21 @@ R9.6, R9.7 and R9.8 are untouched, and every R10.# requirement keeps its meaning
 the filter still narrows a client-side list, the deep link is still correct on
 first paint, and the archive is still not a route. §9.1, §9.3, §10, §17, §23,
 §24.1, §25 and §33 carry the changes.
+
+v3.6 settles one question v3.5 left open: **what the control does to the six.**
+v3.5 swapped the preview out and showed the archive in its place, on the argument
+that appending would draw a project twice. That argument was sound and its
+conclusion was wrong — it treated the duplication as the thing to avoid, when the
+duplication is what a filter needs. The six are in the archive list as well,
+marked `data-archive-preview`, and the CSS hides the marked ones while no filter
+is active. Opening the control therefore leaves the six exactly where they were
+and reveals the remaining nine underneath them, and a filter narrows all fifteen
+rather than only the nine a reader had not already seen.
+
+No requirement changes meaning. R9.12's second clause is amended in place — what
+it forbids was never "the preview is on screen while the archive is open", it was
+one project drawn twice, and it now says so. R9.14 is new and states the append.
+§9.3, §10, §25, §33 and §37 carry the changes; everything else stands.
 
 Table of Contents
 Part I — Product
@@ -573,13 +588,21 @@ R9.5 (v3.5) The section MUST open on a 6-entry preview, then the complete archiv
 R9.6 Each card MUST show: title, one-line description, technologies, cover, and at least one of live/repo link.
 R9.7 Technologies MUST render as secondary metadata, never as the card headline.
 R9.8 Cards MUST be stacked vertically on mobile, not a horizontal scroller.
-R9.12 (v3.5) The archive MUST be reachable with JavaScript disabled, and the preview MUST NOT be drawn a second time while it is open.
+R9.12 (v3.5, amended v3.6) The archive MUST be reachable with JavaScript disabled, and no project MUST be drawn twice in any state of the section.
 R9.13 (v3.5) The control that opens the archive MUST have an accessible name that says what it does, and MUST NOT be a duplicate of the section heading.
+R9.14 (v3.6) Opening the control MUST leave the six previewed entries where they are and reveal the remaining entries beneath them. The archive MUST list every entry, and a filter MUST narrow that whole collection — never the subset the preview happened not to draw.
     R9.12 and R9.13 are numbered after §9.4's R9.11 rather than after R9.8 on
     purpose: R9.9–R9.11 are cited by §9.4 and by `scripts/`, and renumbering a
     requirement that is already referenced is how a spec starts lying to its own
     code. The ids are append-only for the same reason the SUPERSEDED lines are
     written in place rather than by deletion.
+    R9.12's second clause is the one v3.6 amended, and it is left in the table
+    with both tags so the change is visible from the table alone. v3.5 wrote it
+    as "the preview MUST NOT be drawn a second time while it is open", which
+    forbade the append the v3.6 paragraph below requires; read literally against
+    v3.6 it would fail on a page that is behaving correctly. What the clause is
+    actually for — and what it still enforces — is that no project appears twice,
+    which is a property of the render rather than of the disclosure's state.
 
 AMENDED v3.1 (2026-09-19). The cards are tiles: eyebrow (type, year), title,
 one-liner, role · team · duration, outcome, technologies, cover, then the corner
@@ -676,12 +699,23 @@ AMENDED v3.5 (2026-09-20). The section absorbs §10 — there is one work sectio
     screen while the count line disagreed with both lists. Swapping means the
     filter always narrows everything.
 
+    SUPERSEDED v3.6 — the mechanism, not the principle. The section does append
+    now (R9.14), and the duplication this paragraph avoided is avoided instead by
+    not rendering it: see the v3.6 block below. R10.3 is still met, and by the
+    route the paragraph did not consider — the six are in the filtered list too.
+
     The swap is one CSS rule (`[data-work]:has(details[open]) [data-work-preview]
     { display: none }`) rather than state lifted into React, which is what keeps
     the section a server component — R25.1 stays at 2 of 3 on `/`. A flex `order`
     swap would have been the other way to do it without JavaScript, and it is
     rejected: it would put the control ahead of the preview in tab order, which
     R28.4 forbids.
+
+    SUPERSEDED v3.6 — that rule is gone. `:has()` keyed off the disclosure's open
+    state; v3.6 keys off whether a filter is active, which is a different question
+    with a different answer, and the rule is now two rules on a section attribute.
+    The `order` swap is still rejected for the same reason as before, and the
+    section is still a server component.
 
     **The control is a native `<details>`/`<summary>`.** It brings the toggle,
     the expanded state it announces, and keyboard operation with it, so there is
@@ -697,6 +731,65 @@ AMENDED v3.5 (2026-09-20). The section absorbs §10 — there is one work sectio
     forbids animating what can sit above the fold, and the preview can. The only
     motion is the label swap and a 200ms chevron rotation, both of which
     §27.4's `prefers-reduced-motion` override already collapses.
+
+AMENDED v3.6 (2026-09-20). R9.14 is new. The control now **appends** rather than
+    swaps: the six tiles stay exactly where they are and the remaining nine
+    arrive underneath them.
+
+    The v3.5 reasoning was that appending "would have shown a project twice on
+    the way to an archive that is meant to be the whole body of work". The first
+    half of that is a real problem and the second half is the wrong fix for it.
+    A reader pressing a control labelled "View all work" is asking to see more;
+    replacing what they were looking at is an answer to a question they did not
+    ask, and it moves the page under them in the same gesture. So the duplication
+    is solved where it occurs — at the render — rather than by removing one of
+    the two lists.
+
+    **The six are in the archive list too, marked `data-archive-preview`.** This
+    is not redundancy; it is what R9.14's second sentence requires. R9.14 is why
+    the swap could not simply be reversed: `WorkArchive` narrows *the list it
+    renders*, so an archive holding only the nine would answer a filter for `ai`
+    with the ai entries that happened to miss the preview, and the count line
+    would report a subset while reading like a total. A filter that silently
+    ignores six of fifteen projects is the failure mode this pass exists to
+    prevent, and it is invisible in every state except a filtered one.
+
+    **Two views, one rule each**, in `globals.css`:
+
+      `[data-work]:not([data-filtered]) [data-archive-preview]` → hidden
+      `[data-work][data-filtered] [data-work-preview]`           → hidden
+
+    The first hides the marked six while nothing is filtered, which is the
+    duplication the v3.5 paragraph was right about. The second hides the preview
+    once a filter is active, because in that state the archive is the list and
+    the preview would be a second, unmoved copy of six of its rows. `data-filtered`
+    is written by the prefilter on the first frame and by `WorkArchive` from
+    hydration onward; both halves are needed and neither is an animation, so
+    §27.4 has nothing to collapse here.
+
+    **`:has()` was the obvious tool and it is the wrong one.** The rule v3.6 needs
+    depends on whether a filter is set, not on whether the disclosure is open, and
+    those are independent: a filtered deep link opens the disclosure *and* sets
+    `data-filtered`, while an unfiltered `/#archive` opens it and must still show
+    the six. Keying off `details[open]` would have hidden the preview for a reader
+    who opened the section and touched nothing. The section attribute is also the
+    one thing left for a *client* component to own — `WorkArchive` writes it in a
+    layout effect — which is where the state's real owner already is.
+
+    **Collapsing clears the filter.** A filter hides the preview, so closing the
+    disclosure on top of one would hide the preview, collapse the archive, and
+    take the controls that undo the filter with it: the section would be a heading
+    and a row reading "View all work". R9.12's state would be recoverable only by
+    reloading. §12's rule that collapsing returns the section to its initial state
+    already covers this — the filter is part of the state — so `WorkArchive`
+    listens for the disclosure's `toggle` and resets the filter on close, which
+    also restores the URL.
+
+    **What did not move.** R9.5's derivation, R9.6's field list, the `dense`
+    variant, the `<details>`/`<summary>` control, R9.13's labels, the ordinals in
+    §9.1, the prefilter's first-paint guarantee and R25.1's two of three are all
+    untouched. `WorkSection` is still a server component and still imports the
+    same three components; the pass added one prop and one attribute.
 
 9.4 Trajectory
 ID Requirement
@@ -815,6 +908,24 @@ AMENDED v3.4 (2026-09-20). The archive is a **3-up grid from `lg`**
     from everything else stepping down. The `gap-s-6` between columns is
     unchanged even though the columns are narrower: the tiles shrank, the
     breathing room between them did not.
+
+AMENDED v3.6 (2026-09-20). The archive lists **all fifteen** entries in every
+    state, where v3.5 hid the whole list until the disclosure was open. It is the
+    section's second half now rather than a panel behind a control (§9.3), and the
+    six the preview draws are in it too, marked `data-archive-preview`.
+
+    R10.1 ("single page listing all entries") and R10.7 ("not paginated") were
+    never in question; what this settles is R10.3. The filter narrows **the
+    collection**, and the collection is fifteen — not the nine a reader has not
+    already scrolled past. §9.3's v3.6 block has the reasoning; the consequence
+    for this section is that the marked six are hidden by CSS rather than absent
+    from the list, so `visible.length` and the count line are computed over all
+    fifteen and the empty state (R10.5) can still be reached from any filter.
+
+    Nothing else in §10 moves. R10.2's two `<select>`s, R10.4's prefilter, the
+    `data-archive-item` / `data-type` / `data-year` attributes on the `<li>` and
+    `CARD_SIZES` are untouched — the pass added one attribute to each `<li>` and
+    left the ones the prefilter selects on exactly where they were.
 
     R10.1–R10.8 are otherwise untouched. Everything the dense variant must still
     carry is unchanged — R9.6/R10.6's field list, R9.7's technologies, the badge,
@@ -1446,8 +1557,8 @@ AMENDED v3.4 (2026-09-20). Four entries moved, and each one is a place someone
     Trajectory Home No CSS only
     AboutSection Home No MDX body + education + activities + photography
     AboutPhotography Home No Inert images; NOT PhotoGrid (R12.14)
-    WorkArchive Work Yes Filtering + URL sync, ~2KB
-    ArchivePrefilter Work No Inline script, no React (§10 R10.4; opens §9.3's disclosure)
+    WorkArchive Work Yes Filtering + URL sync, ~2KB; owns `data-filtered` (§9.3)
+    ArchivePrefilter Work No Inline script, no React (§10 R10.4; opens §9.3's disclosure; marks the section filtered)
     WorkCard Work No Shared by home + archive; `dense` variant (§10)
     CaseStudyContent Work No One body, two frames (R11.9)
     CaseStudyHero Work No
@@ -1559,6 +1670,32 @@ AMENDED v3.5 (2026-09-20). **The budget is untouched: still two of three on `/`.
     not a component and still ships no React, so it is still outside this budget —
     the exemption R25.1 always gave it is unchanged, and it is now load-bearing
     for a second requirement.
+
+AMENDED v3.6 (2026-09-20). **Still two of three, and the pass was designed around
+    keeping it there.** The naive implementation of R9.14 is a `useState` in
+    `WorkSection` holding "expanded", with the archive rendered conditionally
+    beneath the preview — which spends `/`'s last slot on a boolean the browser
+    was already tracking. The actual implementation adds no component at all:
+    `WorkSection` passes one extra prop (`previewSlugs`), `WorkArchive` renders
+    one extra attribute (`data-archive-preview`) and takes over one more
+    (`data-filtered`) that was previously the prefilter's alone, and the
+    visibility rule is two lines of CSS.
+
+    **The two writers of `data-filtered` are the interesting part.** Before
+    hydration it is written by the prefilter, which is not a React component and
+    therefore not in this budget; from hydration onward it is written by
+    `WorkArchive`, which was already mounted for the filter and needed no new
+    state to carry it — the attribute is derived from `isFiltered`, and
+    `isFiltered` already existed. A second attribute handler would have been a
+    second client component.
+
+    **`WorkSection`'s row is unchanged and still reads "no state".** That is the
+    point of the `data-filtered` design: the section has no idea any of this is
+    happening, and the two components that do already had a reason to be client
+    components. The archive's own `~2KB` is unchanged in kind — the pass added two
+    effects and one `useRef` to a component that already shipped — and the budget
+    gate measured it at 12.2 KB of first-party JS on `/`, a tenth of a kilobyte
+    above v3.5.
 
 26. Design System
     26.1 Tokens
@@ -2103,6 +2240,38 @@ heading exists anywhere on `/`.
     that cannot close; the state is recorded in docs/status.md instead, where the
     owner's decision about the budget belongs.
 
+M14 — Six stay, the rest append (v3.6, 0.5 day — delivered 2026-09-20, listed
+after its predecessors because it revises them rather than following them)
+Stop swapping the preview out when the disclosure opens: append the remaining
+entries beneath the unmoved six, list all fifteen in the archive with the
+previewed ones marked, and switch the two views on a section attribute that a
+filter sets. Exit: opening the control leaves the six tiles in place and reveals
+the nine below them; no project is drawn twice in any state; a filter narrows all
+fifteen and the count line agrees with what is on screen; closing the disclosure
+returns the section to its initial state, filter included; `/?year=2025#archive`
+and `/#archive` still paint correctly on first load, with JavaScript disabled
+included; `pnpm build`, `pnpm validate`, `pnpm typecheck`, `audit:html` and
+`check-prefilter` are green; R25.1 still holds at 2 of 3 on `/`.
+
+    M14 revises M13, and M13's exit criterion is the one line of it that does not
+    survive as written: "the preview is not drawn twice in the open state" was
+    met by the swap, and the swap is what this pass removed. The criterion's
+    *intent* is kept and strengthened in M14's second clause — no project twice in
+    any state, which is a superset — and M13's text is left standing as the record
+    of what was true when it was met.
+
+    The rest of M13's exit criterion is unaffected and is re-verified rather than
+    re-argued: the six closed and fifteen open, the deep links, the JS-disabled
+    path, the gates and R25.1 all still hold, and the two counts the audit asserts
+    are the ones it asserted before.
+
+    **M14 is a revision of a delivered milestone rather than new scope, and it is
+    the smallest of the four.** It adds no component, no dependency, no route and
+    no content change; it moves one CSS rule, adds one attribute, and rewires what
+    the prefilter and `WorkArchive` write. The half-day is mostly the verification:
+    the behaviour is only visible in the states a static audit cannot see, which
+    is why the manual list in §37 grew by four lines.
+
 Total: ~16–18 working days. M5 is where this project either ships or stalls; protect that time.
 
 34. Definition of Done — per entry
@@ -2218,6 +2387,9 @@ Chrome, Safari, Firefox (desktop); Safari iOS, Chrome Android; one real low-end 
     rotates and the label changes to "Show fewer" (§9.3, R9.13).
     Open: fifteen tiles, the count line reads "15 entries", and the six previews
     are gone. Close: back to six, and nothing has moved on the page above.
+    SUPERSEDED v3.6 — the six previews are not gone, they have not moved, and
+    there is no second copy of them below: "fifteen tiles" is six plus nine now,
+    not fifteen after six. The line below replaces it.
     /?year=2025#archive paints filtered AND open on first load, with no flash of
     the unfiltered list and no flash of the preview (§10, R10.4). Repeat at
     /?type=ai#archive and with both parameters at once.
@@ -2238,6 +2410,29 @@ Chrome, Safari, Firefox (desktop); Safari iOS, Chrome Android; one real low-end 
     a launch checklist is a list of things to do — a struck-through line is a
     thing to read, which is not what this section is for. The retirement is
     recorded in §8.3, §13, §33 M7 and §38 instead.
+
+    v3.6 additions, all of them manual. Every one of them is a state a static
+    audit cannot reach, which is why they are here rather than in a script:
+    Open the section: the six tiles are exactly where they were, in the same
+    order, at the same coordinates, and nine more appear underneath them. Scroll
+    up — nothing above has moved (R9.14).
+    Count the tiles on the open section: fifteen, and no project twice. The
+    archive's own copy of the six is hidden, not absent — inspect one and it is
+    in the DOM with `data-archive-preview` on its `<li>` (§9.3).
+    Filter to `ai` with the section open: the preview steps out of the way, the
+    archive alone remains, and the count reads the ai entries out of 15 — not out
+    of 9. `weruh` is in there, and `weruh` is one of the six (§10, R10.3).
+    Filter to something, then close the disclosure: the section returns to six
+    tiles and "View all work", the filter is cleared, and the URL is back to `/`.
+    Reopening shows the full nine again. Without this the filter would be
+    unreachable and the section would be a heading and a control (§12).
+    /?type=ai#archive on a cold load: open, filtered, no flash of the preview and
+    no flash of the unfiltered list — the prefilter sets `data-filtered` in the
+    same script that injects the rules (§10, R10.4).
+    With JavaScript disabled: six tiles, "View all work", and nine more behind it
+    — fifteen distinct projects readable, none twice (R9.12, R29.8).
+    Print preview or 200% zoom on the open section: no horizontal overflow, and
+    the control row still wraps rather than clipping (R28.8).
 38. Maintenance
     Cadence Task
     Per project finished Add entry same week, while details are fresh

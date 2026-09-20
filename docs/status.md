@@ -352,10 +352,15 @@ Two ordinals moved down by one; no section was deleted.
   previewed entries on screen and the count line would have agreed with neither
   list. One CSS rule does the swap —
   `[data-work]:has(details[open]) [data-work-preview] { display: none }`.
+  **Superseded by §0e (v3.6).** The doubling was real; deleting one list was the
+  wrong answer to it. The section appends now, and the filter problem is solved
+  by putting the six *in* the filtered list rather than by swapping lists.
 - **`:has()` was chosen over a flex `order` swap**, which was the other way to do
   it without JavaScript. An `order` swap would put the summary ahead of the
   preview in **tab order**, which R28.4 forbids; `:has()` leaves the DOM in
-  reading order and only moves the paint.
+  reading order and only moves the paint. **Superseded by §0e (v3.6)** as the
+  mechanism — the rule keys off `data-filtered` now — and the rejection of the
+  `order` swap stands unchanged, for the same reason.
 - **The control is a native `<details>`/`<summary>`.** It is also the reason the
   pass costs no client component: `useState` plus a toggle handler would have
   spent `/`'s third slot, and R25.1 stays at **2 of 3**. What the trade gives up
@@ -414,6 +419,87 @@ assertions, and all nine `check-prefilter` cases pass; `pnpm layout`,
 `layout:desktop` and `measure.mjs 375 667 home#archive` clean. `pnpm budget` is
 red at 143.3 KB on `/` — a tenth of a kilobyte above v3.4, and unrelated to this
 pass: it adds no client component and no dependency.
+
+### 0e. Six stay, the rest append — the v3.6 amendment
+
+2026-09-20, one behavioural change to the section v3.5 merged: **opening the
+control no longer swaps the preview out.** The SRS was amended to v3.6 in the
+same commit — §9.3, §10, §25, §33 and §37.
+
+| state | v3.5 | v3.6 |
+| ----- | ---- | ---- |
+| closed | six tiles, "View all work" | unchanged |
+| open | fifteen tiles, six gone | **the same six, unmoved, then nine** |
+| filtered | archive alone, across 15 | unchanged |
+
+- **The v3.5 argument was half right and its fix was wrong.** The doubling was
+  real; the response was to delete one of the two lists rather than to stop
+  drawing it twice. A control labelled "View all work" answers "show me more",
+  and replacing what the reader is looking at with a different list moves the
+  page under them in the same gesture. The duplication is now handled at the
+  render, which is where it occurs.
+- **The six are in the archive list too, marked `data-archive-preview`.** This is
+  not belt-and-braces: `WorkArchive` narrows *the list it renders*, so an archive
+  holding only the nine would answer a filter for `ai` with the ai entries that
+  missed the preview, and report a count that reads like a total. A filter
+  silently ignoring six of fifteen projects is the failure this pass exists to
+  prevent, and it shows in no state except a filtered one.
+- **The switch is two CSS rules on a section attribute**, not `:has()`. That was
+  the obvious tool and it is the wrong question: `details[open]` and "a filter is
+  active" are independent — a filtered deep link is both, `/#archive` is only the
+  first — so keying off the disclosure would hide the preview for a reader who
+  opened the section and touched nothing.
+
+  ```
+  [data-work]:not([data-filtered]) [data-archive-preview] { display: none }
+  [data-work][data-filtered] [data-work-preview]           { display: none }
+  ```
+
+- **`data-filtered` has two writers and that is deliberate.** The R10.4 prefilter
+  sets it on the first frame, in the same script that injects the hide rules, so
+  a filtered deep link never paints the preview; `WorkArchive` takes it over from
+  hydration in a layout effect, derived from `isFiltered`, which already existed.
+  Neither writer is new machinery, and neither is a new client component — R25.1
+  holds at **2 of 3**.
+- **Collapsing clears the filter.** A filter hides the preview, so closing the
+  disclosure on top of one would hide the preview, collapse the archive, and take
+  the controls that undo the filter with it — leaving a heading and a row reading
+  "View all work", recoverable only by reloading. `WorkArchive` listens for
+  `toggle` and resets on close, which satisfies §12 ("returns the section to its
+  initial state") and restores the URL with it.
+- **`WorkSection` is unchanged in kind.** It is still a server component, still
+  renders the same three imports, and gains exactly one prop. The naive
+  implementation of this behaviour — `useState` for "expanded", archive rendered
+  conditionally — would have spent `/`'s last client slot on a boolean the
+  browser tracks for free.
+- **R9.12 was amended rather than broken.** It read "the preview MUST NOT be
+  drawn a second time while it is open", which against v3.6 would fail a page
+  that is behaving correctly. What it is for is that no project is drawn twice,
+  and that is what it says now. R9.14 is new and states the append.
+- **Both scripts moved with the behaviour.** `audit-html.mjs` gained a third §9.3
+  assertion — the archive marks exactly the previewed six — which is the check
+  that fails if the marker lands on the wrong entries, hiding a project the
+  preview never showed. `check-prefilter.mjs` grew `closest` in its disclosure
+  stub and now asserts, per case, that the section was marked filtered exactly
+  when a filter was present: one fact, so one may never be set without the other.
+- **The new audit check reads the markup, not the script.** R10.4's prefilter is
+  inline JavaScript whose *source* names `data-archive-item`, so the check splits
+  on `data-archive-item` and reads each item's first `/work/` link — the same
+  script-stripping the §9.3 preview count already needed (see §0d).
+
+_Verified:_ the full table re-run on 2026-09-20 and recorded in the README's
+_Verification status_. `pnpm typecheck` and `pnpm lint` clean; `pnpm build` clean
+at 53 prerendered pages, unchanged; `pnpm audit:html` clean over 4 routes with
+the new "archive marks exactly the previewed six" assertion, and all nine
+`check-prefilter` cases pass; `pnpm layout`, `layout:desktop` and
+`measure.mjs 1440 2400 home#archive` clean. The expanded state was read off a
+screenshot rather than assumed: under the "Show fewer / All 15 projects, newest
+first" row, the nine non-previewed tiles render — logicheck, ngalangin, sanisight,
+ajarin, canomaly, ai-enfo, jalur-mimpi, schoolgenix, rungkad — followed by
+`02 Trajectory` and `03 About`, with the six still in place above. `pnpm budget`
+is red at 143.4 KB on `/` against a 131.2 KB framework floor, which is the
+pre-existing §30.1 conflict and not this pass: first-party JS on `/` is 12.2 KB,
+a tenth of a kilobyte above v3.5.
 
 ### 1. Design system — the §26.1 amendment
 
@@ -517,6 +603,11 @@ one of the four still reachable, as a page and as a modal._
   archive became a numbered section of its own and the accordion's job was gone.
   v3.5 removes the *section* and gives the job back to a disclosure. Details in
   §0d.
+- **v3.6 settles the open state**, which v3.5 left as a swap: the six stay and the
+  nine append. That makes this closer to the v3.0-era accordion in spirit — the
+  thing above the control does not move when the control is pressed — while still
+  being two presentations rather than three, because the six are the archive's own
+  first six rather than a second copy of them. Details in §0e.
 
 ### 7. Verification tooling built during this work
 
