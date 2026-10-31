@@ -1,25 +1,25 @@
+import { ContactActions } from "@/components/layout/ContactActions";
 import { site } from "@site";
 
 /**
- * Site footer — SRS §8.2, R8.8, R8.9.
+ * Site footer — SRS §8.2, R8.8, R8.9, R8.10.
  *
- * R8.9 is why this renders on every content route from a single place: it lives
- * in `(site)/layout.tsx` rather than in each page. It deliberately does NOT
- * render on the two status pages — `/maintenance` and the 404 — which sit
- * outside that group. See docs/status.md.
+ * Renders on every content route from `(site)/layout.tsx`, and deliberately not
+ * on the two status pages (`/maintenance`, the 404). It carries the contact
+ * actions so email and CV are one step away on `/work` and every case study,
+ * not only on `/`.
  *
- * Server component — no client JS (§25).
+ * Server component — no client JS (§25). The year is fixed at build time.
  */
-
 export function Footer() {
-  // Evaluated at build time.
   const year = new Date().getFullYear();
 
   return (
     <footer className="border-border mt-s-32 border-t">
-      <div className="mx-auto flex w-full max-w-[var(--page)] flex-col gap-s-4 px-s-6 py-s-12">
-        <p className="text-text-muted px-s-2 font-mono text-step-n1 text-center">
-          ©{year} {site.name}
+      <div className="mx-auto flex w-full max-w-[var(--page)] flex-col items-center gap-s-6 px-s-6 py-s-12">
+        <ContactActions />
+        <p className="text-text-muted px-s-2 text-center font-mono text-step-n1">
+          © {year} {site.name}
         </p>
       </div>
     </footer>

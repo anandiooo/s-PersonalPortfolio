@@ -71,6 +71,27 @@ function InstagramIcon() {
   );
 }
 
+function DownloadIcon() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.7"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="h-4 w-4 shrink-0"
+    >
+      <path d="M12 3v12m0 0 5-5m-5 5-5-5M4 21h16" />
+    </svg>
+  );
+}
+
+/**
+ * R8.10 / R14.1–R14.2 — email, CV and profiles. Rendered in the Hero, the
+ * Contact section, the footer and the 404, all from site.config.ts.
+ */
 export function ContactActions() {
   return (
     <ul className="flex flex-wrap items-center gap-s-3">
@@ -81,6 +102,17 @@ export function ContactActions() {
           className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-border text-text transition-colors duration-200 ease-out hover:border-text hover:text-text-muted"
         >
           <MailIcon />
+        </a>
+      </li>
+      <li>
+        <a
+          href={site.cv}
+          download={`${site.name.replace(/\s+/g, "-")}-CV.pdf`}
+          aria-label="Download CV (PDF)"
+          className="inline-flex h-11 items-center justify-center gap-s-2 rounded-full border border-border px-s-4 text-step-n1 font-medium text-text no-underline transition-colors duration-200 ease-out hover:border-text hover:text-text-muted"
+        >
+          <DownloadIcon />
+          CV
         </a>
       </li>
       <li>
