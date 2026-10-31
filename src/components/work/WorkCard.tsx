@@ -32,7 +32,7 @@ export function WorkCard({
   const links = visibleLinks(entry.links);
 
   return (
-    <article className="bg-surface border-border hover:border-text relative flex h-full flex-col gap-s-4 rounded-[var(--radius)] border p-s-4 transition-colors duration-200 ease-out sm:p-s-6">
+    <article className="bg-surface border-border hover:border-text has-[a[data-card-link]:focus-visible]:outline-accent has-[a[data-card-link]:focus-visible]:outline-2 has-[a[data-card-link]:focus-visible]:outline-offset-2 relative flex h-full flex-col gap-s-4 rounded-[var(--radius)] border p-s-4 transition-colors duration-200 ease-out sm:p-s-6">
       <div className="flex flex-wrap items-center gap-s-3">
         <Badge>{entry.type}</Badge>
         <span className="text-text-muted font-mono text-step-n1 tabular-nums">
@@ -44,7 +44,10 @@ export function WorkCard({
         <Heading className="text-step-1 font-semibold">
           <Link
             href={`/work/${entry.slug}`}
-            className="text-text hover:text-accent inline-flex min-h-11 items-center no-underline transition-colors duration-200 ease-out after:absolute after:inset-0 after:content-['']"
+            data-card-link
+            // v4.0 — focus-and-selection.md: highlight the item in a
+            // collection, not its title; the article carries the ring.
+            className="text-text hover:text-accent focus-visible:outline-none inline-flex min-h-11 items-center no-underline transition-colors duration-200 ease-out after:absolute after:inset-0 after:content-['']"
           >
             {entry.title}
           </Link>

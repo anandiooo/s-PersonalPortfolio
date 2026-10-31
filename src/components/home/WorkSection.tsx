@@ -3,6 +3,7 @@ import Link from "next/link";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { WorkCard } from "@/components/work/WorkCard";
 import { PREVIEW_SIZE, getAllWork, toArchiveItem } from "@/lib/content";
+import { site } from "@site";
 
 /**
  * Work — SRS §9.3, R9.5–R9.8 and R9.12–R9.13.
@@ -35,33 +36,26 @@ export function WorkSection({ index }: { index?: string }) {
         {rest.length > 0 && (
           <details className="group/archive flex flex-col gap-s-6">
             <summary className="border-border hover:border-accent flex cursor-pointer list-none flex-wrap items-baseline justify-between gap-s-2 border-t py-s-6 no-underline transition-colors duration-200 ease-out [&::-webkit-details-marker]:hidden">
-              <span className="text-step-2 text-text flex items-baseline gap-s-2 font-semibold">
-                <span className="group-open/archive:hidden inline-flex items-baseline gap-s-2">
-                  View all work
-                  <svg
-                    aria-hidden="true"
-                    viewBox="0 0 20 20"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.5"
-                    className="h-4 w-4 self-center"
-                  >
-                    <path d="M7 5l5 5-5 5" />
-                  </svg>
+              {/* v4.0 — disclosure-controls.md: one triangle pointing at the
+                  content when closed, rotated down when open, and a label that
+                  says what is disclosed. */}
+              <span className="text-step-2 text-text flex items-center gap-s-2 font-semibold">
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 20 20"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="h-5 w-5 shrink-0 transition-transform duration-200 ease-out group-open/archive:rotate-90"
+                >
+                  <path d="M7 5l5 5-5 5" />
+                </svg>
+                <span className="group-open/archive:hidden">
+                  Show {rest.length} more projects
                 </span>
-                <span className="hidden group-open/archive:inline-flex items-baseline gap-s-2">
-                  Show less
-                  <svg
-                    aria-hidden="true"
-                    viewBox="0 0 20 20"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.5"
-                    className="h-4 w-4 self-center"
-                  >
-                    <path d="M13 5l-5 5 5 5" />
-                  </svg>
-                </span>
+                <span className="hidden group-open/archive:inline">Show fewer projects</span>
               </span>
               <span className="text-text-muted text-step-n1">
                 All {all.length} projects, newest first
@@ -83,7 +77,7 @@ export function WorkSection({ index }: { index?: string }) {
             href="/work"
             className="hover:decoration-accent text-text inline-flex min-h-11 items-center gap-s-2 text-step-0 underline decoration-1 underline-offset-4"
           >
-            Browse and filter all work
+            {site.workArchive.homeLink}
             <span aria-hidden="true">→</span>
           </Link>
         </p>
