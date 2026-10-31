@@ -24,10 +24,7 @@ import { site } from "@site";
  * now that photography is a paragraph inside About, so the last entry here is
  * gone and the sitemap is `/` plus the case studies.
  *
- * v3.8 (SRS) — `/work` was to be restored as a route at priority 0.9, but
- * implementation retains the v3.0 redirect `/work` → `/#work`. The archive is the
- * `#work` section on `/`, not a separate route. Sitemap lists only `/` (1.0)
- * and `/work/[slug]` entries (0.8).
+ * v3.9 - `/work` is a real route again (the filterable archive) at 0.9.
  */
 
 function lastModified(startDate: string, endDate: string | null): string {
@@ -42,6 +39,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
       url: `${site.url}/`,
       changeFrequency: "monthly",
       priority: 1,
+    },
+    {
+      url: `${site.url}/work`,
+      changeFrequency: "monthly",
+      priority: 0.9,
     },
     ...entries.map((entry) => ({
       url: `${site.url}/work/${entry.slug}`,

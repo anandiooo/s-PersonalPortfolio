@@ -159,6 +159,13 @@ export const site = {
     body: "Whether it is an AI system, a product idea, or a problem that needs measuring — tell me what you are working on.",
   },
 
+  /** `/work` — page metadata, its OG card and its h1 (§10). */
+  workArchive: {
+    title: "All work",
+    description:
+      "Every project, newest first — filterable by year and type.",
+  },
+
   // TODO(mock): real mailbox. Left as the RFC 2606 reserved domain rather than a
   // plausible-looking address, because a fake mailbox that reads as real is the
   // one placeholder that can actually cost someone something. This label is the

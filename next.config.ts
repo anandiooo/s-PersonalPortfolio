@@ -54,9 +54,8 @@ const nextConfig: NextConfig = {
     // top of the page for the same reason: the photographs are still there, as
     // a paragraph inside About, and this is where they moved to.
     //
-    // v3.8 — `/work` un-retired as a real route (R10.8). The v3.0 redirect
-    // `/work` → `/#work` is removed; the archive now lives at `/work` and the
-    // home page section links to it.
+    // v3.9 - `/work` is a real route again (the filterable archive), so it has
+    // no redirect. Never add one back: a 308 is cached by browsers indefinitely.
     //
     // The sources are exact strings, not `:path*` or `(.*)`, and that is
     // load-bearing: `public/work/<slug>/cover.webp` and
@@ -80,7 +79,6 @@ const nextConfig: NextConfig = {
     }[] = [
       { source: "/about", destination: "/#about", permanent: true },
       { source: "/photography", destination: "/#about", permanent: true },
-      { source: "/work", destination: "/#work", permanent: true },
     ];
 
     return slugRedirects;

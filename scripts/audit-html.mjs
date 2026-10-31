@@ -38,6 +38,8 @@ if (!fs.existsSync(APP)) {
  */
 const ROUTES = [
   { route: "/", file: "index.html", indexable: true, chrome: true, contact: true },
+  // §10 — the filterable archive.
+  { route: "/work", file: "work.html", indexable: true, chrome: true, contact: true },
   // R7.2 — one case study stands in for all; they share a single template.
   {
     route: "/work/chiro",
@@ -436,10 +438,7 @@ const robots = path.join(APP, "robots.txt.body");
 if (check("/sitemap.xml", "R31.3 generated", fs.existsSync(sitemap))) {
   const xml = fs.readFileSync(sitemap, "utf8");
   const urls = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
-  for (const expected of [
-    "/",
-    "/work/chiro",
-  ]) {
+  for (const expected of ["/", "/work", "/work/chiro"]) {
     check(
       "/sitemap.xml",
       `R31.3 lists ${expected}`,
@@ -448,12 +447,6 @@ if (check("/sitemap.xml", "R31.3 generated", fs.existsSync(sitemap))) {
       ),
     );
   }
-  // Ensure /work is NOT in the sitemap (it redirects to /#work)
-  check(
-    "/sitemap.xml",
-    "R31.3 does not list /work (redirects to /#work)",
-    !urls.some((u) => u.replace(/\/$/, "").endsWith("/work")),
-  );
   notes.push(`/sitemap.xml  ${urls.length} URL(s)`);
 }
 if (check("/robots.txt", "R31.3 generated", fs.existsSync(robots))) {

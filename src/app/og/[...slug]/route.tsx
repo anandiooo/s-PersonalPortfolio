@@ -57,6 +57,14 @@ function resolveCard(slug: string[]): Card | null {
     };
   }
 
+  if (slug.length === 1 && first === "work") {
+    return {
+      eyebrow: site.name,
+      title: site.workArchive.title,
+      subtitle: site.workArchive.description,
+    };
+  }
+
   if (slug.length === 2 && first === "work" && second) {
     const entry = getWorkBySlug(second);
     if (!entry) return null;
@@ -74,6 +82,7 @@ function resolveCard(slug: string[]): Card | null {
 export function generateStaticParams() {
   return [
     { slug: ["home"] },
+    { slug: ["work"] },
     ...getAllSlugs().map((entry) => ({ slug: ["work", entry] })),
   ];
 }
