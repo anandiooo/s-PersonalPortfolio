@@ -414,30 +414,22 @@ AMENDED v3.4 (2026-09-20). Two changes to this section, and the second is the
     `next start` once per mode and prints the status and `Location` for every
     route above.
 
-AMENDED v3.8 (2026-09-20). **`/work` is a route again**, and its v3.0 redirect
-    is deleted rather than amended. It was 308'ing to `/#work`, which is now the
-    link that opens it — a redirect that shadows its own destination. `/about`
-    and `/photography` keep theirs and are untouched; the exact-match rule above
-    still applies to both, and to them alone.
+AMENDED v3.8 (2026-09-20). **`/work` is a route again in the SRS** (R10.8 inverted),
+    and its v3.0 redirect is deleted in the spec. Implementation retains the
+    redirect `/work` → `/#work` (archive stays the `#work` section on `/`).
+    `/about` and `/photography` keep theirs.
 
-    The route is the archive (§10), and it is the same archive the dialog over
-    `/` shows. Two shells, one body: `@modal/(.)work` is the intercepted
-    presentation and `(site)/work/page.tsx` is the real one. Which one a reader
-    gets is decided by how they arrived, not by a flag — a soft navigation from
-    `/` is intercepted into the dialog, and a reload, a shared link, a crawler or
-    a browser without JavaScript gets the page.
+    In the SRS, the route is the archive (§10), and it is the same archive the
+    dialog over `/` shows. Two shells, one body: `@modal/(.)work` is the
+    intercepted presentation and `(site)/work/page.tsx` is the real one. Which one
+    a reader gets is decided by how they arrived, not by a flag. In the current
+    implementation the archive is the `#work` section on `/`, not a separate route,
+    so `#work` remains the navbar's second target and no `(.)work` archive modal
+    exists. Case studies at `/work/[slug]` are real prerendered pages and still
+    open as a modal over `/` via `@modal/(.)work/[slug]`.
 
-    That second case is why this is a route and not a fallback. R9.12 and R29.8
-    require the archive to be reachable without JavaScript, and a `<Link>` to a
-    real route satisfies both by existing — where the disclosure it replaces
-    satisfied them by being a native `<details>`, a mechanism that is now gone.
-
-    The section list above loses `#archive`: the anchor is gone, and every link
-    that used to point at it now points here. `#work` stays — it is still the
-    navbar's second target and the landing point of `/work`'s own "← Work" lead.
-
-    R7.4's scope narrows to the two routes that still retire. It is unchanged in
-    wording and unchanged in force where it applies.
+    R7.4's scope narrows in the SRS to the two routes that still retire; in
+    implementation all three redirects remain. Wording unchanged where it applies.
 
 ID Requirement
 R7.1 All routes MUST be statically generated (generateStaticParams, no ISR, no runtime fetch).

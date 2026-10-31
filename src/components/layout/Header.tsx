@@ -4,6 +4,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
+import { useBreadcrumb } from "@/components/layout/BreadcrumbContext";
+
 /**
  * Site navigation — SRS §8.1, R8.4, R8.5, R8.6, R8.7, R28.7, and R8.13 (v3.0).
  *
@@ -62,6 +64,7 @@ const HEADER_PX = 56;
 export function Header() {
   const pathname = usePathname();
   const isHome = pathname === "/";
+  const { items: breadcrumb } = useBreadcrumb();
 
   const [tracked, setTracked] = useState<{
     path: string;
@@ -132,6 +135,57 @@ export function Header() {
     for (const section of sections) observer.observe(section);
     return () => observer.disconnect();
   }, [isHome, pathname]);
+
+  // On a case study the bar becomes: Home — Work / {Chiro} — About
+  // Work and title read as one unit (no slash before Work unless it IS the breadcrumb).
+  const isCaseStudy = pathname.startsWith("/work/") && pathname !== "/work";
+  const caseStudyTitle = isCaseStudy && breadcrumb.length > 0 ? breadcrumb[0]?.label ?? null : null;
+
+  if (caseStudyTitle) {
+    return (
+      <nav
+        aria-label="Main"
+        className="sticky top-0 z-50 bg-bg/85 border-border border-b backdrop-blur"
+      >
+        <ol className="mx-auto justify-center flex w-full max-w-[var(--page)] flex-wrap items-stretch gap-s-1 px-s-6">
+          {/* Home */}
+          <li className="flex min-h-14 items-center">
+            <Link
+              href="/"
+              className="text-text-muted hover:text-text flex min-h-14 items-center px-s-3 text-step-n1 no-underline transition-colors duration-200 ease-out"
+            >
+              Home
+            </Link>
+          </li>
+          {/* Work / Chiro — one unit, slash between */}
+          <li className="flex min-h-14 items-center gap-s-1 text-step-n1">
+            <Link
+              href="/#work"
+              className="text-text-muted hover:text-text flex min-h-14 items-center px-s-3 no-underline transition-colors duration-200 ease-out"
+            >
+              Work
+            </Link>
+            <span className="text-text-muted" aria-hidden="true">/</span>
+            <span
+              aria-current="page"
+              className="text-text flex min-h-14 items-center px-s-3 font-semibold"
+            >
+              {caseStudyTitle}
+            </span>
+          </li>
+          {/* About */}
+          <li className="flex min-h-14 items-center">
+            <Link
+              href="/#about"
+              className="text-text-muted hover:text-text flex min-h-14 items-center px-s-3 text-step-n1 no-underline transition-colors duration-200 ease-out"
+            >
+              About
+            </Link>
+          </li>
+        </ol>
+      </nav>
+    );
+  }
 
   return (
     <nav

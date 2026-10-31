@@ -53,10 +53,10 @@ export function ContactSection({
   return (
     <section aria-labelledby={id} className="flex flex-col gap-s-8">
       <div className="flex flex-col gap-s-6">
-        <SectionHeading id={id} index={index} size="large">
+        <SectionHeading id={id} index={index}>
           {site.contact.headline}
         </SectionHeading>
-        <p className="text-text-muted text-step-1 max-w-[var(--measure)]">
+        <p className="text-text-muted max-w-[var(--measure)]">
           {note ?? site.contact.body}
         </p>
       </div>

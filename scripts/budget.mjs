@@ -45,7 +45,6 @@ const STATIC = path.join(ROOT, ".next");
  */
 const BUDGETS = [
   { route: "/", html: "index.html", kb: 120 },
-  { route: "/work", html: "work.html", kb: 120 },
   { route: "/work/[slug]", html: path.join("work", "chiro.html"), kb: 140 },
 ];
 

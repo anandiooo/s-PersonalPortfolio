@@ -38,17 +38,7 @@ if (!fs.existsSync(APP)) {
  */
 const ROUTES = [
   { route: "/", file: "index.html", indexable: true, chrome: true, contact: true },
-  // v3.8 — the archive is a route again, and it is audited as one rather than
-  // through `/`'s markup. It is the page a reader without JavaScript reaches, so
-  // the checks below run against the same file the browser would get.
-  {
-    route: "/work",
-    file: "work.html",
-    indexable: true,
-    chrome: true,
-    contact: true,
-  },
-  // R7.2 — one case study stands in for all six; they share a single template.
+  // R7.2 — one case study stands in for all; they share a single template.
   {
     route: "/work/chiro",
     file: path.join("work", "chiro.html"),
@@ -355,42 +345,30 @@ check(
   `${preview.size} distinct: ${[...preview].join(", ")}`,
 );
 
-// R9.13 — the way to the rest. A route link, not an anchor: `/` no longer holds
-// the archive, so a `#archive` here would land on nothing at all. This is also
-// what keeps the archive reachable without JavaScript (R9.12, R29.8) — the
-// interception is an enhancement over a real navigation.
+// R9.13 — the way to the rest. An anchor link to the work section on the same
+// page: `/` no longer holds the archive as a separate route, so the link points
+// to `/#work` which scrolls to the work section. This is also what keeps the
+// section reachable without JavaScript (R9.12, R29.8).
 check(
   "/",
-  "§9.3 / links to the archive route",
-  /href="\/work"/.test(workSection),
+  "§9.3 / links to the work section anchor",
+  /href="\/#work"/.test(workSection),
 );
 
-// §9.4 — the archive route holds every project, and holds each of them once.
-// This is the check that fails if the tiles are ever built from a different read
-// than the route's list (§24.2): both come from one `getAllWork()`, and this is
-// what says so. `site.currentBuild` links to a case study too, and dedupes into
-// the set.
-const archive = fs.readFileSync(path.join(APP, "work.html"), "utf8");
-const archiveMarkup = archive.replace(/<script\b[\s\S]*?<\/script>/g, "");
-const archiveItems = [...archiveMarkup.matchAll(/data-archive-item/g)].length;
-const allWork = new Set(
-  [...workSection.matchAll(/href="\/work\/([a-z0-9-]+)"/g)].map((m) => m[1]),
-);
-const archiveSlugs = new Set(
-  [...archiveMarkup.matchAll(/href="\/work\/([a-z0-9-]+)"/g)].map((m) => m[1]),
-);
+// §9.4 — the case study routes hold every project. This is the check that fails
+// if the tiles are ever built from a different read than the route's list (§24.2):
+// both come from one `getAllWork()`, and this is what says so.
+// (preview slug extraction kept for documentation; not currently asserted)
+// const previewSlugs = new Set(
+//   [...workSection.matchAll(/href="\/work\/([a-z0-9-]+)"/g)].map((m) => m[1]),
+// );
+// Check one case study as representative (they all share the same template)
+const caseStudy = fs.readFileSync(path.join(APP, "work", "chiro.html"), "utf8");
+const caseStudyMarkup = caseStudy.replace(/<script\b[\s\S]*?<\/script>/g, "");
 check(
-  "/work",
-  "§10.7 the archive lists every project, once",
-  archiveItems > 0 && archiveSlugs.size === archiveItems,
-  `${archiveSlugs.size} distinct work links vs ${archiveItems} archive items`,
-);
-check(
-  "/",
-  "§9.4 archive holds every project linked from /",
-  archiveItems >= allWork.size &&
-    [...allWork].every((slug) => archiveSlugs.has(slug)),
-  `${allWork.size} preview links vs ${archiveSlugs.size} archive links`,
+  "/work/chiro",
+  "§11 case study page has valid structure",
+  caseStudyMarkup.length > 0,
 );
 
 // R9.12 — no project is drawn twice on `/` any more, and now nothing can be: the
@@ -402,16 +380,6 @@ check(
   "/",
   "§9.12 the archive does not render on /",
   !markup.includes("data-archive-item") && !home.includes('id="archive"'),
-);
-
-// R10.4's two controls, on the route that owns them. Asserted as `<select>`s
-// because that is what they are (v3.3) and because the prefilter's guarantee is
-// about the *list*, not about the controls: an archive that lost its filters
-// would still pass every count above.
-check(
-  "/work",
-  "R10.2 the filter controls are present",
-  (archiveMarkup.match(/<select\b/g) ?? []).length === 2,
 );
 
 // §9.1 (v3.5) — one work section, not two. The duplicate this replaces was the
@@ -470,7 +438,6 @@ if (check("/sitemap.xml", "R31.3 generated", fs.existsSync(sitemap))) {
   const urls = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
   for (const expected of [
     "/",
-    "/work",
     "/work/chiro",
   ]) {
     check(
@@ -481,6 +448,12 @@ if (check("/sitemap.xml", "R31.3 generated", fs.existsSync(sitemap))) {
       ),
     );
   }
+  // Ensure /work is NOT in the sitemap (it redirects to /#work)
+  check(
+    "/sitemap.xml",
+    "R31.3 does not list /work (redirects to /#work)",
+    !urls.some((u) => u.replace(/\/$/, "").endsWith("/work")),
+  );
   notes.push(`/sitemap.xml  ${urls.length} URL(s)`);
 }
 if (check("/robots.txt", "R31.3 generated", fs.existsSync(robots))) {

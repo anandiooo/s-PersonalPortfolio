@@ -48,9 +48,7 @@ export function AboutPhotography() {
         a link at all: the sentence is the whole statement, and inventing a
         destination for it would be the second route this pass removed.
       */}
-      <p className="text-text-muted max-w-[var(--measure)]">
-        {site.photography.note}
-      </p>
+      <p>{site.photography.note}</p>
 
       {/*
         Capped in width rather than allowed to fill the column. Three

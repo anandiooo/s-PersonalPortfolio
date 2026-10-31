@@ -54,10 +54,9 @@ const nextConfig: NextConfig = {
     // top of the page for the same reason: the photographs are still there, as
     // a paragraph inside About, and this is where they moved to.
     //
-    // v3.8 — `/work` is un-retired and its entry is gone again. The archive left
-    // `/` for a route of its own (R10.1), so the redirect that used to point at
-    // `/#work` would now shadow the very page it was forwarding to. Nothing else
-    // moves: the case-study routes were never redirected and are still real.
+    // v3.8 — `/work` un-retired as a real route (R10.8). The v3.0 redirect
+    // `/work` → `/#work` is removed; the archive now lives at `/work` and the
+    // home page section links to it.
     //
     // The sources are exact strings, not `:path*` or `(.*)`, and that is
     // load-bearing: `public/work/<slug>/cover.webp` and
@@ -65,14 +64,15 @@ const nextConfig: NextConfig = {
     // prefixes. A wildcard source would swallow every cover image on the site.
     // Exact sources leave the filesystem alone.
     //
-    // 308 vs 307: `permanent: true` is deliberate here. These two routes are
+    // 308 vs 307: `permanent: true` is deliberate here. These routes are
     // gone for good, so the result is allowed to be cached indefinitely. The
     // maintenance redirect in `src/proxy.ts` is the opposite — never permanent,
     // because a cached pause would outlive being switched off.
     //
     // Note the ordering: config `redirects` run BEFORE the proxy. That is fine
-    // while the site is live, and while it is paused these two land on `/#about`,
-    // which the proxy then forwards to /maintenance like any other page route.
+    // while the site is live, and while it is paused these land on `/#about`
+    // or `/#work`, which the proxy then forwards to /maintenance like any other
+    // page route.
     const slugRedirects: {
       source: string;
       destination: string;
@@ -80,6 +80,7 @@ const nextConfig: NextConfig = {
     }[] = [
       { source: "/about", destination: "/#about", permanent: true },
       { source: "/photography", destination: "/#about", permanent: true },
+      { source: "/work", destination: "/#work", permanent: true },
     ];
 
     return slugRedirects;

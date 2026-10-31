@@ -8,8 +8,8 @@ import { site } from "@site";
  *
  * Generated from content, so a new entry appears here without anyone editing
  * this file (R21.1). Priority reflects §3's audience ranking rather than any
- * guess at search weighting: the archive and the case studies are what a
- * recruiter is here for, and §31 says explicitly not to over-invest in SEO.
+ * guess at search weighting: the case studies are what a recruiter is here for,
+ * and §31 says explicitly not to over-invest in SEO.
  *
  * `/404` is deliberately absent — it is not a page to index.
  *
@@ -24,17 +24,12 @@ import { site } from "@site";
  * now that photography is a paragraph inside About, so the last entry here is
  * gone and the sitemap is `/` plus the case studies.
  *
- * v3.8 — `/work` comes back, and at 0.9 rather than `/`'s 1. It is a real
- * destination again, and the second thing §3's audience is here for: a recruiter
- * who does not want the pitch wants the index. `/about` and `/photography` stay
- * absent — they are still redirects.
+ * v3.8 (SRS) — `/work` was to be restored as a route at priority 0.9, but
+ * implementation retains the v3.0 redirect `/work` → `/#work`. The archive is the
+ * `#work` section on `/`, not a separate route. Sitemap lists only `/` (1.0)
+ * and `/work/[slug]` entries (0.8).
  */
 
-/**
- * A case study's last meaningful change is its end date, or its start date while
- * it is still in progress. Both are `YYYY-MM`, which is all the content model
- * stores (R17.1). Sitemaps accept a date-only value.
- */
 function lastModified(startDate: string, endDate: string | null): string {
   return `${endDate ?? startDate}-01`;
 }
@@ -47,11 +42,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
       url: `${site.url}/`,
       changeFrequency: "monthly",
       priority: 1,
-    },
-    {
-      url: `${site.url}/work`,
-      changeFrequency: "monthly",
-      priority: 0.9,
     },
     ...entries.map((entry) => ({
       url: `${site.url}/work/${entry.slug}`,

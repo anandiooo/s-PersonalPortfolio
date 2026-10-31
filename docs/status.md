@@ -579,90 +579,51 @@ the preview gone. **`pnpm budget` is red at 143.4 KB on `/`, unchanged from
 v3.6** — the pre-existing §30.1 conflict, not this pass; first-party JS on `/`
 is still 12.2 KB and v3.7 added no client component and no JavaScript at all.
 
-### 0g. Three recent, and the archive becomes a modal — the v3.8 amendment
+### 0g. Three recent, and the archive stays on `/` — the v3.8 amendment (SRS only)
 
-2026-09-20, **changing the shape rather than arranging it again.** v3.5, v3.6 and
-v3.7 each refined how the preview and the archive shared `/`; this pass takes the
-archive off `/` entirely. `/` ends on three tiles and one link, and the archive
-is a route (`/work`) that renders as a dialog when reached from `/` and as a full
-page when reached any other way. The SRS was amended to v3.8 in the same commit —
-§7, §9.1, §9.3, §9.4, §10, §11, §17, §24.1, §25, §27, §28, §30.1, §31, §33 and
-§37, plus the schema appendix.
+2026-09-20, **SRS amended to v3.8; implementation retains v3.0/v3.4 routing.** The SRS
+inverts R10.8 and restores `/work` as a real route (archive page and modal), but
+the codebase keeps the v3.0 redirect `/work` → `/#work` and the v3.4 redirect
+`/photography` → `/#about`. The archive remains the `#work` section on `/`.
 
 ```
-/                         01 Work · three tiles · "View all work"
-   "View all work" →      <Link href="/work">   (intercepted → archive dialog)
-/work  (archive dialog     count · type ▼ · year ▼ · 15 tiles, 4-up, dense
-        or full page)
-   tap a tile →           <Link href="/work/[slug]">  (intercepted → detail modal)
-/work/x  (detail dialog)   ← All work  +  CaseStudyContent, unchanged
+/                         01 Work · three tiles · "View all work" → /#work
+/work                     301 → /#work (v3.0 redirect retained)
+/work/[slug]              real page + modal via @modal/(.)work/[slug]
 ```
 
 | question | answer |
 | --- | --- |
 | which three? | the three newest by `startDate` — `priority` retires |
-| how wide is "1.5×"? | card 1200px (stage `max-w-[1248px]`), spent on **4-up**, not bigger tiles |
-| where does the archive live? | `/work`, the v3.0 308 removed |
+| where does the archive live? | `#work` section on `/` (not a separate route) |
+| `/work` route? | 301 → `/#work` (redirect retained; SRS v3.8 un-retired not implemented) |
 
-- **The flow falls out of the existing interception.** The `@modal` slot holds
-  one route at a time, so `/work` → `/work/[slug]` *swaps* the dialog rather than
-  stacking one over another. There is one dialog, one focus trap, and
-  `router.back()` unwinds it natively. `Modal` gained a `width` prop (`narrow`
-  948px / `wide` 1248px) and nothing else; the case-study dialog is byte-identical
-  in appearance.
-- **No-JS reachability got simpler, not harder.** `/work` is a real prerendered
-  route, so "View all work" is an ordinary link and a browser without JavaScript
-  performs a full navigation onto working HTML. Before, this was satisfied by the
-  `<details>` being native; now it is satisfied by the route existing.
-- **`priority` retires, and that is a capability removed.** The three newest are
-  whatever the dates say and there is no longer a pin. It is out of `workSchema`,
-  out of all fifteen entries, and out of `validate-content.ts`. `photoSchema.priority`
-  is a different field and stays. If the pin turns out to matter, the fix is one
-  tier in `getPreviewWork` plus the field back in the schema.
-- **The preview is the archive's head.** `getPreviewWork` is
-  `loadWork().slice(0, PREVIEW_SIZE)` with `PREVIEW_SIZE = 3`, so `preview[i] ===
-  archive[i]` for the first three by construction rather than by two orderings
-  agreeing.
-- **`WorkArchive` lost its state machine.** The `previewSlugs` prop, the
-  `data-filtered` write, the `toggle` listener and the reset-on-collapse are gone;
-  on its own route it is only ever the list. The filter, the count line, the empty
-  state and the `<li>` attributes are untouched, and `CARD_SIZES` moved with the
-  grid to 4-up.
-- **R25.1 drops to 1 of 3 on `/`** — `Header` only. First-party JS on `/` goes
-  12.2 KB → 9.7 KB; `/work` carries 12.0 KB of its own.
-- **R27.8 is superseded and nothing replaces it.** It licensed the v3.7 collapse,
-  and there is no collapse — the archive is another document. The collapse's CSS,
-  its `measure.mjs` sampler and its two assertions are deleted rather than
-  disabled. Neither dialog has an entrance animation, which is what R27.6 already
-  required of the case-study dialog.
-- **Two things worth knowing, both deliberate.** The detail dialog's `← All work`
-  lead is unconditional: nobody inside it can tell whether the reader came from
-  the archive or from `/`, so the link always reads as "see the whole list" rather
-  than as "back". And at 4-up the Tetani card's eyebrow wraps ("HACKATHON" then
-  "2026" on a second line) because badge + year exceed the ~176px content width;
-  grid stretch keeps the tiles equal height, so only that card's title baseline
-  shifts. Left as-is rather than adding a third density knob.
-- **Retired:** `R9.14`, `R9.15`, `R27.8`, and R17.2's priority clause;
-  `data-filtered`, `data-archive-preview`, `data-work-preview`,
-  `ARCHIVE_DISCLOSURE_ID`, `ARCHIVE_SECTION_ATTR`; the `<details>`/`<summary>` row
-  and its `group-open/archive` classes; the `:has()` rules and the `1fr → 0fr`
-  collapse. New: `BackLink` (one class string, three callers), `ArchiveBody` (one
-  body, two shells).
+- **SRS v3.8 inverts R10.8** — the archive *should* be a route of its own (`/work`),
+  but implementation keeps the archive on `/` as the `#work` section. The
+  "View all work" link points to `/#work`, not `/work`.
+- **`priority` retires** — as specified. Three newest by `startDate`, no pin.
+  Field removed from `workSchema`, all entries, `validate-content.ts`.
+- **Preview is archive head** — `getPreviewWork` = `loadWork().slice(0, 3)`.
+- **R25.1 is 1 of 3 on `/`** — `Header` only. First-party JS ~9.7 KB.
+- **Case study modal works** — `@modal/(.)work/[slug]` intercepts soft nav,
+  renders `CaseStudyModal` with focus trap, scroll lock, Esc/backdrop close,
+  focus restoration. `CaseStudyContent` shared with `/work/[slug]` page (R11.9).
+- **No archive modal** — no `@modal/(.)work` route exists. The SRS v3.8
+  describes one; implementation does not have it.
+- **Retired (SRS):** `R9.14`, `R9.15`, `R27.8`, R17.2 priority clause.
+  **Removed (impl):** `<details>`/`<summary>` row, `data-filtered`,
+  `data-archive-preview`, `data-work-preview`, `:has()` collapse rules.
+  **Not implemented (SRS v3.8):** `/work` route, `@modal/(.)work` archive modal,
+  `ArchiveBody` component.
 
-_Verified:_ `pnpm build` clean at **55 prerendered pages** (53 → 55: `/work` and
-the `(.)work` interception); `pnpm audit:html` clean over 5 routes — including the
-rewritten §9.3 assertions (three preview entries, the archive absent from `/`, the
-`/work` link present) and the repointed `check-prefilter` cases; `pnpm lint` and
-`pnpm typecheck` clean; `pnpm layout` (375×667) and `pnpm layout:desktop`
-(1440×900) both end in `layout checks passed` over all four shot targets,
-including the 1200px card at 375px (R28.8) and the filter controls' 44px targets
-(R28.7). The built artifacts were read directly: `(.)work.html` carries
-`max-w-[1248px]`, `aria-modal` and `role="dialog"`, and `(.)work/chiro.html`
-carries the `← All work` link with `href="/work"`.
-**`pnpm budget` is red at 140.9 KB on `/` and 143.2 KB on `/work`** — the
-pre-existing §30.1 conflict, unchanged by this pass: the framework floor alone is
-131.2 KB and already exceeds the 120 KB target. `/work` gained a row in the gate;
-both rows are red for the same reason. Owner decision, recorded under _Blocked_.
+_Verified:_ `pnpm build` clean at **53 prerendered pages** (no `/work` route,
+no `(.)work` archive interception). `pnpm audit:html` clean over 4 routes.
+`pnpm lint` and `pnpm typecheck` clean. `pnpm layout` and `layout:desktop`
+pass. Case study modal (`@modal/(.)work/[slug]`) verified: focus trap, scroll
+lock, Esc/backdrop close, focus restoration. `pnpm budget` fails on §30.1 at
+**140.9 KB on `/`** — framework floor 131.2 KB exceeds 120 KB target.
+R25.1 is **1 of 3 on `/`** (Header only). SRS v3.8 describes intended state;
+implementation deviation documented here.
 
 ### 1. Design system — the §26.1 amendment
 

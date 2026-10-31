@@ -118,9 +118,9 @@ OG images, sitemap, robots, JSON-LD, 404, favicon, Dependabot).
 
 After those, **M10–M16 are revision milestones** — a series of design passes over
 work that was already shipping, delivered 2026-09-19 and 2026-09-20 and recorded
-in `docs/status.md` §0–§0g. The current shape of the work section is v3.8's:
-`/` ends on three tiles and a link, and the archive is a route (`/work`) that
-opens as a dialog when reached from `/` and as a page otherwise.
+in `docs/status.md` §0–§0g. The current shape of the work section is v3.8’s intent: `/` ends on three tiles and a link to `/#work`. **`/work` 301-redirects to `/#work`** (v3.0 redirect, still in `next.config.ts`). The archive is the `#work` section on `/`, not a separate route. `/work/[slug]` stays a real prerendered page and also opens as a modal over `/` via `@modal/(.)work/[slug]`.
+
+**Redirects:** `/work` → `/#work`, `/about` → `/#about`, `/photography` → `/#about` (permanent in `next.config.ts`; no `#photography` element exists). Build: 53 prerendered pages.
 
 **The build runs and every route prerenders.** `pnpm verify` is green except for
 the §30.1 JS budget, which is a spec conflict rather than a defect — see
@@ -211,11 +211,10 @@ pause. See D9 in `docs/status.md`.
 Since v3.0 `/` is the whole site and `/about` is a section of it, 301'd from the
 route it used to be. **Since v3.4 `/photography` is a second retired route** (308
 to `/#about`) — the gallery is three photographs inside About now, not a
-destination. `/work` was retired the same way in v3.0 and **came back in v3.8**,
-for the opposite reason: the archive is no longer on `/` at all, so it needs a URL
-(§0g of `docs/status.md`). One route tree has survived every pass, and it is the
-thing one page cannot do: `/work/[slug]`, because a case study needs a URL of its
-own to preview when it is pasted into LinkedIn (§6.2).
+destination. `/work` was retired the same way in v3.0 and likewise 301's to `/#work`.
+The archive lives on `/` as the `#work` section. One route tree has survived every
+pass, and it is the thing one page cannot do: `/work/[slug]`, because a case
+study needs a URL of its own to preview when it is pasted into LinkedIn (§6.2).
 
 `src/proxy.ts` is at the `src/` root rather than in `src/app/` or `src/lib/`
 because that is where Next 16 looks for it — `middleware.ts` under its new name,

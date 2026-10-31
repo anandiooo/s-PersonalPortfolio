@@ -47,7 +47,7 @@ export const site = {
   education: {
     institution: "BINUS University",
     programme: "Computer Science",
-    graduation: "2027",
+    graduation: "2028",
   },
 
   // SRS §9.2 — hero line 2. `href` must resolve to a real case study (M2).
@@ -164,7 +164,7 @@ export const site = {
   // one placeholder that can actually cost someone something. This label is the
   // only placeholder string that still shows on the rendered page.
   // R32.5: rendered as a plain mailto:, never obfuscated.
-  email: "hello@example.com",
+  email: "anandhio123@gmail.com",
 
   /** Static file at public/cv.pdf (R14.1). */
   cv: "/cv.pdf",
@@ -190,8 +190,9 @@ export const site = {
   // text labels "GitHub" and "LinkedIn", so the preview looks finished without
   // pointing a live link at a stranger's profile.
   socials: {
-    github: "https://github.com/",
-    linkedin: "https://linkedin.com/in/",
+    github: "https://github.com/anandiooo",
+    linkedin: "https://linkedin.com/in/anandhiovaristama",
+    instagram: "https://instagram.com/anandio.o/",
   },
 
   // TODO(mock): production origin. Required as `metadataBase` so OG/canonical

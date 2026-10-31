@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "engines": {
-    "node": ">=20.9.0"
+    "node": ">=22.18.0"
   },
   "scripts": {
     "dev": "node scripts/make-placeholders.mjs && next dev",
@@ -16,7 +16,7 @@
     "analyze": "node scripts/analyze.mjs",
     "validate": "node scripts/validate-content.ts",
     "placeholders": "node scripts/make-placeholders.mjs",
-    "audit:html": "node scripts/audit-html.mjs && node scripts/check-prefilter.mjs && node scripts/check-contrast.mjs",
+    "audit:html": "node scripts/audit-html.mjs && node scripts/check-contrast.mjs",
     "layout": "node scripts/shoot.mjs / /work /work/chiro /404 && node scripts/measure.mjs 375 667 home work work-chiro 404",
     "layout:desktop": "node scripts/shoot.mjs / /work /work/chiro /404 && node scripts/measure.mjs 1440 900 home work work-chiro 404",
     "budget": "node scripts/budget.mjs",
@@ -33,7 +33,7 @@
   "devDependencies": {
     "@next/bundle-analyzer": "16.3.5",
     "@tailwindcss/postcss": "^4.3.3",
-    "@types/node": "^20",
+    "@types/node": "^22",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",

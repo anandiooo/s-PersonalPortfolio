@@ -1,8 +1,8 @@
-import { ContactSection } from "@/components/layout/ContactSection";
 import { AboutSection } from "@/components/home/AboutSection";
 import { Hero } from "@/components/home/Hero";
 import { Trajectory } from "@/components/home/Trajectory";
 import { WorkSection } from "@/components/home/WorkSection";
+import { ContactSection } from "@/components/layout/ContactSection";
 import { buildMetadata, personJsonLd } from "@/lib/metadata";
 import { site } from "@site";
 
@@ -68,7 +68,10 @@ export const metadata = buildMetadata({
 
 export default function Home() {
   return (
-    <main id="main" className="mx-auto w-full max-w-[var(--page)] flex-1 px-s-6">
+    <main
+      id="main"
+      className="mx-auto w-full max-w-[var(--page)] flex-1 px-s-6"
+    >
       {/*
         R31.4 — JSON-LD Person, so a search result can associate the name with
         BINUS and the GitHub/LinkedIn profiles instead of guessing. Rendered as a

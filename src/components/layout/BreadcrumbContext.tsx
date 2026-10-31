@@ -1,0 +1,30 @@
+"use client";
+
+import { createContext, useContext, useState, ReactNode } from "react";
+
+type BreadcrumbItem = {
+  label: string;
+  href?: string;
+};
+
+type BreadcrumbContextType = {
+  items: BreadcrumbItem[];
+  setItems: (items: BreadcrumbItem[]) => void;
+};
+
+const BreadcrumbContext = createContext<BreadcrumbContextType | null>(null);
+
+export function BreadcrumbProvider({ children }: { children: ReactNode }) {
+  const [items, setItems] = useState<BreadcrumbItem[]>([]);
+  return (
+    <BreadcrumbContext.Provider value={{ items, setItems }}>
+      {children}
+    </BreadcrumbContext.Provider>
+  );
+}
+
+export function useBreadcrumb() {
+  const ctx = useContext(BreadcrumbContext);
+  if (!ctx) throw new Error("useBreadcrumb must be used within BreadcrumbProvider");
+  return ctx;
+}
