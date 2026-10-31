@@ -11,6 +11,7 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
+    "test": "vitest run",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "analyze": "node scripts/analyze.mjs",
@@ -20,7 +21,7 @@
     "layout": "node scripts/shoot.mjs / /work /work/chiro /404 && node scripts/measure.mjs 375 667 home work work-chiro 404",
     "layout:desktop": "node scripts/shoot.mjs / /work /work/chiro /404 && node scripts/measure.mjs 1440 900 home work work-chiro 404",
     "budget": "node scripts/budget.mjs",
-    "verify": "pnpm lint && pnpm typecheck && pnpm build && pnpm run audit:html && pnpm budget"
+    "verify": "pnpm lint && pnpm typecheck && pnpm test && pnpm build && pnpm run audit:html && pnpm budget"
   },
   "dependencies": {
     "gray-matter": "^4.0.3",
@@ -40,7 +41,8 @@
     "eslint-config-next": "16.3.5",
     "prettier": "^3.9.6",
     "tailwindcss": "^4.3.3",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vitest": "^5.0.5"
   },
   "packageManager": "pnpm@11.5.0"
 }
