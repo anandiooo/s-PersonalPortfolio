@@ -14,6 +14,39 @@ recorded here is a departure from anything.
 
 ---
 
+## v4.0 — Apple HIG pass (2026-10-31)
+
+Reviewed against `docs/apple-hig-skills/SKILL.md` (rated "Critical issues"
+before this pass) and fixed in its order: accessibility, conventions, craft.
+The SRS carries the full amendment at its head.
+
+| Area | Change | HIG source |
+| --- | --- | --- |
+| Increase Contrast | `--text-muted` #52525b, `--border` #71717a; opaque header | `accessibility.md › Vision` |
+| Reduce Transparency | header opaque, no blur (`reduce-transparency:` variant) | `liquid-glass.md`, `materials.md` |
+| Forced colours | Highlight focus ring, Highlight selected chip, current Trajectory dot | `color.md › Inclusive color` |
+| Contrast headroom | muted #71717a → #696970 (4.63 → 5.21:1) | `accessibility.md › Vision` |
+| Auto-darkening | `color-scheme: light` (dark mode declined) | `dark-mode.md` |
+| Filter chips | check + weight on selected; labelled groups, not `<nav>`; neutral prerendered fallback | `toggles.md`, `segmented-controls.md`, `loading.md` |
+| Header | Work → `/work` off `/`; 16px full-contrast labels; title truncates | `design-principles.md › Familiarity`, `typography.md` |
+| Contact | labelled, accent-filled Email in Hero/Contact; hover fills; one icon language; new-tab labels | `buttons.md`, `icons.md` |
+| Disclosure | one rotating chevron, "Show N more projects" | `disclosure-controls.md` |
+| Cards | whole-tile focus highlight | `focus-and-selection.md` |
+| Craft | 01–04 ordinals removed; plain-text badges; accent for actions only | SKILL craft lens, `color.md`, `branding.md` |
+| Signature | Trajectory timeline | SKILL craft lens, `branding.md` |
+
+New gates in `scripts/audit-html.mjs`: the four display-setting answers exist in
+the shipped CSS; one nav landmark and two labelled groups on `/work`; no
+selected chip and `aria-busy` in its prerendered fallback; header Work →
+`/work` off `/`; every new-tab link announces it; no section ordinals; Trajectory
+years link to `/work?year=`. `check-contrast.mjs` adds the selected-chip and
+Increase Contrast pairs.
+
+Not done, by decision: dark mode; a non-stock palette; a real portrait (still a
+placeholder, so it cannot be the signature yet).
+
+---
+
 ## v3.9 — hybrid routing, server chrome, quality gates (2026-10-31)
 
 Supersedes the v3.8 modal design and the uncommitted one-page rollback.

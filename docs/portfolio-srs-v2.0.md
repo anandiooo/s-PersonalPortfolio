@@ -1,6 +1,6 @@
 Portfolio Website — Software Requirements Specification
 Version: 2.0 (full build spec) Supersedes: v1.1, v1.2 Date: September 2026 Status: Approved for implementation
-Amendments: v2.1, v2.2 (2026-09-17), v3.0 (2026-09-19), v3.1 (2026-09-19), v3.2 (2026-09-19), v3.3 (2026-09-19), v3.4 (2026-09-20), v3.5 (2026-09-20), v3.6 (2026-09-20), v3.7 (2026-09-20), v3.8 (2026-09-20) — each marked in place where it applies.
+Amendments: v2.1, v2.2 (2026-09-17), v3.0 (2026-09-19), v3.1 (2026-09-19), v3.2 (2026-09-19), v3.3 (2026-09-19), v3.4 (2026-09-20), v3.5 (2026-09-20), v3.6 (2026-09-20), v3.7 (2026-09-20), v3.8 (2026-09-20), v3.9 (2026-10-31), v4.0 (2026-10-31) — each marked in place where it applies.
 
 v3.0 is the one-page restructure. The site is now a single page whose navbar
 scrolls between sections, and a case study opens as a modal over that page
@@ -169,6 +169,63 @@ collapse that no longer happens. **R10.8 is inverted** rather than retired: it
 forbade the archive from being a route of its own, and that is now what it must
 be. §7, §9.1, §9.3, §9.4, §10, §11, §17, §24.1, §25, §27, §28, §30.1, §31, §33
 and §37 carry the changes; everything else stands.
+
+v3.9 (2026-10-31) is hybrid routing. **The modal is withdrawn**: no `@modal`
+slot, no intercepting routes, no `Modal` or `ArchiveBody`. `/` shows the three
+newest entries, the rest of the list inside a native `<details>` (no client
+JS), and a link to `/work`. `/work` is a static archive whose year and type
+filters live in the URL (`?year=&type=`); the chips are links, so every filtered
+view is shareable and Trajectory years deep-link into it (R9.10). Without
+JavaScript a filter link loads the unfiltered list. Case studies are full pages
+and regain Related work (R11.8). The site chrome is a server component again;
+the case-study breadcrumb is prerendered. Where the v3.8 text below describes a
+dialog, read it as superseded by this paragraph.
+
+v4.0 (2026-10-31) applies Apple's Human Interface Guidelines as design
+principles (`docs/apple-hig-skills`; citations are to its `references/hig/`
+pages). It is a web site, so the principles and foundations apply and native
+component conventions do not. The amendments, each overriding the text below
+where they conflict:
+
+- **R29.1 / §26.1 — contrast.** `--text-muted` moves from #71717a (4.63:1) to
+  #696970 (5.21:1 on bg, 5.45:1 on surface). Under `prefers-contrast: more` it
+  becomes #52525b (7.39:1) and `--border` #71717a (4.63:1). The sticky header is
+  95% opaque, and fully opaque with no blur under `prefers-reduced-transparency`
+  or `prefers-contrast: more`. Focus rings use the system Highlight colour under
+  `forced-colors`. `color-scheme: light` is declared. Dark mode was considered
+  and declined by the owner; R26.5's token structure still allows it.
+  (`accessibility.md › Vision`, `liquid-glass.md`, `color.md`.)
+- **R10.2 — filter chips.** The selected chip carries a check and weight as well
+  as the fill, and maps to Highlight/HighlightText under forced colours. Each
+  row is a visibly labelled group ("Year", "Type"), not a navigation landmark.
+  The prerendered fallback selects no chip and announces no count, so a deep
+  link never paints a state its URL contradicts. (`color.md › Inclusive color`,
+  `toggles.md`, `segmented-controls.md`, `loading.md`.)
+- **R8.5 / R8.6 — navigation.** Off `/`, "Work" links to `/work` (it is the
+  archive's route, and it is the item marked current there). Nav labels are body
+  size (`--step-0`) at full contrast; weight and underline still carry the
+  active state. A long case-study title truncates rather than wrapping the bar.
+  (`design-principles.md › Familiarity`, `typography.md`.)
+- **R8.10 / R14.2 — contact actions.** Email is a labelled button; in the Hero
+  and Contact section it is the one accent-filled control on the page. Hover
+  strengthens a control rather than fading its label. Outline icons share a 1.5
+  stroke; the three brand marks are all filled. Every new-tab link says so in its
+  accessible name. The footer carries the contact actions. (`buttons.md › Style`,
+  `buttons.md › Content`, `icons.md`.)
+- **§9.3 — disclosure.** One chevron that points at the hidden list and rotates
+  down when open; the label says what it discloses ("Show 12 more projects" /
+  "Show fewer projects"). (`disclosure-controls.md`.) Work cards highlight the
+  whole tile on keyboard focus. (`focus-and-selection.md`.)
+- **R26.2 — section ordinals retire.** The "01–04" markers numbered peers, not a
+  sequence; numbering must say something true about the content. Badges become
+  plain text — the capsule shape is for things that can be pressed. The accent
+  means "act here / you are here" only: blockquote and Callout rules move to the
+  text colour. (`design-principles.md › Simplicity`, `color.md › Best
+  practices`, `branding.md`.)
+- **§9.4 — Trajectory is the signature element.** Large years on a continuous
+  timeline, the current stage marked with the accent, each year a link into the
+  filtered archive. It is the one place the page spends boldness; everything
+  else stays quiet. R9.9 and R9.11 still hold.
 
 Table of Contents
 Part I — Product
