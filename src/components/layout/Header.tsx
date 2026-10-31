@@ -160,7 +160,13 @@ export function Header({
         {NAV.map((item) => {
           // On `/` a plain in-page anchor (works without JS, R29.8); elsewhere a
           // Link back to the home section.
-          const href = isHome ? `#${item.id}` : `/#${item.id}`;
+          // v4.0 — off `/`, Work is the archive route, so the item goes where its
+          // `aria-current` says it is (design-principles.md › Familiarity).
+          const href = isHome
+            ? `#${item.id}`
+            : item.id === "work"
+              ? "/work"
+              : `/#${item.id}`;
 
           // R8.6 — on `/` the section in view; elsewhere the route being read.
           // On a case study the title carries `aria-current`, not Work.
@@ -172,11 +178,13 @@ export function Header({
           const className = [
             // R28.7 — full-height tap target.
             "flex min-h-14 items-center px-s-3",
-            "text-step-n1 no-underline transition-colors duration-200 ease-out",
-            // R29.9 — weight and underline, never colour alone.
+            // v4.0 — body size and full-contrast text: navigation, not a caption
+            // (typography.md › Conveying hierarchy). Weight and underline carry
+            // the active state (R29.9).
+            "text-text text-step-0 no-underline transition-colors duration-200 ease-out",
             active
-              ? "text-text font-semibold underline decoration-2 underline-offset-4"
-              : "text-text-muted hover:text-text",
+              ? "font-semibold underline decoration-2 underline-offset-4"
+              : "hover:underline hover:decoration-1 hover:underline-offset-4",
           ].join(" ");
 
           const link = isHome ? (
@@ -201,14 +209,15 @@ export function Header({
             return (
               <li key={item.id} className="flex items-center gap-s-1">
                 {link}
-                <span className="text-text-muted text-step-n1" aria-hidden="true">
+                <span className="text-text-muted text-step-0" aria-hidden="true">
                   /
                 </span>
                 <span
                   aria-current="page"
-                  className="text-text flex min-h-14 items-center px-s-3 text-step-n1 font-semibold"
+                  title={caseStudyTitle}
+                  className="text-text flex min-h-14 max-w-[40vw] items-center px-s-3 text-step-0 font-semibold"
                 >
-                  {caseStudyTitle}
+                  <span className="truncate">{caseStudyTitle}</span>
                 </span>
               </li>
             );

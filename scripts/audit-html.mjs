@@ -455,6 +455,16 @@ if (check("/robots.txt", "R31.3 generated", fs.existsSync(robots))) {
   check("/robots.txt", "R31.3 references the sitemap", /[Ss]itemap:/.test(txt));
 }
 
+// ---- v4.0 — header Work goes to the archive off `/` (Familiarity) --------
+for (const [route, file] of [
+  ["/work", "work.html"],
+  ["/work/chiro", path.join("work", "chiro.html")],
+]) {
+  const html = fs.readFileSync(path.join(APP, file), "utf8");
+  const nav = html.match(/<nav\b[^>]*aria-label="Main"[\s\S]*?<\/nav>/)?.[0] ?? "";
+  check(route, "v4.0 header Work links to /work", /href="\/work"/.test(nav));
+}
+
 // ---- v4.0 — /work filters (HIG: color.md, segmented-controls.md, loading.md)
 {
   const work = fs
