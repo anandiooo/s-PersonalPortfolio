@@ -178,14 +178,11 @@ export function Header({
           const className = [
             // R28.7 — full-height tap target.
             "flex min-h-14 items-center px-s-3",
-            // v4.0 — body size and full-contrast text: navigation, not a caption
-            // (typography.md › Conveying hierarchy). Weight and underline carry
-            // the active state (R29.9).
-            // v4.2 — same size and line height as body copy (e.g. About's
-            // photography note): --step-0, 16px, leading 1.6.
+            // v4.4 — font weight matches <p> (normal) in every state; the
+            // underline alone carries the active state (R29.9).
             "text-text text-step-0 leading-[1.6] no-underline transition-colors duration-200 ease-out",
             active
-              ? "font-semibold underline decoration-2 underline-offset-4"
+              ? "underline decoration-2 underline-offset-4"
               : "hover:underline hover:decoration-1 hover:underline-offset-4",
           ].join(" ");
 
