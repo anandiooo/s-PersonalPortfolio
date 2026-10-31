@@ -24,7 +24,7 @@ export function RelatedWork({ entries }: { entries: WorkEntry[] }) {
         {entries.map((entry) => (
           <li key={entry.slug} className="flex flex-col gap-s-1">
             <Link
-              href={`/work/${entry.slug}`}
+              href={`/${entry.slug}`}
               // R28.7 — padded to a 44px hit area, with the padding cancelled
               // for layout so the pair keeps its spacing.
               className="inline-flex min-h-11 items-center py-s-2 -my-s-2 text-step-1 font-medium no-underline hover:underline hover:decoration-1 hover:underline-offset-4"

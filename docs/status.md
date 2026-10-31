@@ -14,6 +14,29 @@ recorded here is a departure from anything.
 
 ---
 
+## v4.6 — case studies at the root, /work retired (2026-10-31)
+
+Owner request. The `/work` archive route is removed and case studies move from
+`/work/[slug]` to `/[slug]`.
+
+- **Routes removed:** `(site)/work/page.tsx`, `(site)/work/[slug]/`,
+  `WorkArchive.tsx`, `ArchiveView.tsx`, `lib/workFilter.ts` (+ test).
+- **New route:** `(site)/[slug]/page.tsx` — same case study, at the root.
+  `generateStaticParams` + `dynamicParams=false` keep unknown paths 404ing.
+- **Collision guard:** `loadWork()` fails the build if a slug equals a reserved
+  path (`work`, `about`, `maintenance`, `og`, `sitemap.xml`, `robots.txt`,
+  `manifest.webmanifest`, `icon.svg`, `apple-icon`).
+- **Home:** the "Browse and filter all work" link is removed; the native
+  `<details>` list is the full list. Trajectory years point at `/#work`.
+- **Breadcrumb:** "Work / {title}" keeps "Work" linking to `/#work`.
+- **No redirects** for old `/work/<slug>` links (not deployed).
+- Updated: WorkCard/RelatedWork/CaseStudyEnd links, sitemap (`/{slug}`, no
+  `/work`), OG route (one-segment slugs, `/og/{slug}`), budget, the audit
+  (case study read at `chiro.html`, header Work → `/#work`), and the
+  layout/shoot scripts.
+
+---
+
 ## v4.5 — storytelling pass (2026-10-31)
 
 Evaluated against `docs/visual-storytelling-design` (rubric ≈ 2.9/5 before,

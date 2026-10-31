@@ -36,19 +36,17 @@ const OUT = path.join(ROOT, ".shots");
  * v3.4 — `/photography` is gone the same way. The photographs are a subsection
  * of About on `/`, so they are in the `/` shot.
  *
- * v3.8 — `/work` is a route again, so it is a shot again. The archive is no
- * longer a section of `/` and the 4-up grid it renders in lives only here.
+ * v4.6 — `/work` is retired; case studies live at the site root (`/[slug]`).
  */
 const FILES = {
   "/": "index.html",
-  "/work": "work.html",
-  "/work/chiro": path.join("work", "chiro.html"),
+  "/chiro": "chiro.html",
   "/404": "_not-found.html",
 };
 
 const routes = process.argv.slice(2);
 if (routes.length === 0) {
-  console.error("usage: node scripts/shoot.mjs / /work/chiro");
+  console.error("usage: node scripts/shoot.mjs / /chiro");
   process.exit(1);
 }
 

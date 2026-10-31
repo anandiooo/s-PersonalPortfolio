@@ -38,7 +38,6 @@ export function Trajectory() {
         />
 
         {stages.map((stage, i) => {
-          const isYear = /^\d{4}$/.test(stage.year);
           const current = i === stages.length - 1;
 
           return (
@@ -53,7 +52,7 @@ export function Trajectory() {
                 ].join(" ")}
               />
               <Link
-                href={isYear ? `/work?year=${stage.year}` : "/work"}
+                href="/#work"
                 aria-current={current ? "step" : undefined}
                 className="group flex min-h-11 flex-col gap-s-1 no-underline"
               >

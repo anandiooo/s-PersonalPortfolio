@@ -9,9 +9,8 @@ import { isPlaceholderSrc } from "@/lib/placeholder";
 /**
  * Work card — SRS §9.3 / §10, R9.6–R9.7, R10.6.
  *
- * One tile shared by the home preview and the `/work` archive. Server-compatible
- * (no hooks); it is also rendered inside the client `WorkArchive`, which is why
- * it imports only types and import-free helpers.
+ * One tile shared by the home preview and the `<details>` list. Server
+ * component (no hooks).
  *
  * The title link is stretched over the tile (`after:inset-0`), so the whole card
  * opens the case study without nesting the evidence links inside an anchor.
@@ -25,7 +24,7 @@ export function WorkCard({
   entry: ArchiveItem;
   /** `next/image` sizes for the grid cell the tile lands in. */
   sizes: string;
-  /** R29.2 — h3 under a section h2 on `/`, h2 under the page h1 on `/work`. */
+  /** R29.2 — h3 under the home section h2. */
   headingLevel?: 2 | 3;
 }) {
   const Heading = headingLevel === 2 ? "h2" : "h3";
@@ -43,7 +42,7 @@ export function WorkCard({
       <div className="flex flex-col gap-s-3">
         <Heading className="text-step-1 font-semibold">
           <Link
-            href={`/work/${entry.slug}`}
+            href={`/${entry.slug}`}
             data-card-link
             // v4.0 — focus-and-selection.md: highlight the item in a
             // collection, not its title; the article carries the ring.

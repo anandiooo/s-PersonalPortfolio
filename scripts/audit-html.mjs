@@ -39,14 +39,11 @@ if (!fs.existsSync(APP)) {
  */
 const ROUTES = [
   { route: "/", file: "index.html", indexable: true, chrome: true, contact: true },
-  // §10 — the filterable archive. v4.3: the footer contact actions were removed
-  // at the owner's request and this route has no hero/contact of its own, so it
-  // carries no mailto — asserted in the negative below.
-  { route: "/work", file: "work.html", indexable: true, chrome: true, contact: false },
   // R7.2 — one case study stands in for all; they share a single template.
+  // v4.6: case studies live at the site root (`/[slug]`); `/work` is retired.
   {
-    route: "/work/chiro",
-    file: path.join("work", "chiro.html"),
+    route: "/chiro",
+    file: "chiro.html",
     indexable: true,
     chrome: true,
     contact: true,
@@ -350,7 +347,7 @@ const previewList = (() => {
   return workSection.slice(start, workSection.indexOf("</ul>", start));
 })();
 const preview = new Set(
-  [...previewList.matchAll(/href="\/work\/([a-z0-9-]+)"/g)].map((m) => m[1]),
+  [...previewList.matchAll(/href="\/([a-z0-9-]+)"/g)].map((m) => m[1]),
 );
 check(
   "/",
@@ -359,21 +356,15 @@ check(
   `${preview.size} distinct: ${[...preview].join(", ")}`,
 );
 
-// R9.13 — the way to the rest: the filterable archive at `/work`.
-check("/", "§9.3 / links to the /work archive", /href="\/work"/.test(workSection));
+// v4.6 — case studies are the site root (`/[slug]`); `/work` is retired. The
+// full list is the native <details> in this section, so there is no separate
+// archive link to assert.
 
-// §9.4 — the case study routes hold every project. This is the check that fails
-// if the tiles are ever built from a different read than the route's list (§24.2):
-// both come from one `getAllWork()`, and this is what says so.
-// (preview slug extraction kept for documentation; not currently asserted)
-// const previewSlugs = new Set(
-//   [...workSection.matchAll(/href="\/work\/([a-z0-9-]+)"/g)].map((m) => m[1]),
-// );
-// Check one case study as representative (they all share the same template)
-const caseStudy = fs.readFileSync(path.join(APP, "work", "chiro.html"), "utf8");
+// Check one case study as representative (they share the same template).
+const caseStudy = fs.readFileSync(path.join(APP, "chiro.html"), "utf8");
 const caseStudyMarkup = caseStudy.replace(/<script\b[\s\S]*?<\/script>/g, "");
 check(
-  "/work/chiro",
+  "/chiro",
   "§11 case study page has valid structure",
   caseStudyMarkup.length > 0,
 );
@@ -386,22 +377,21 @@ check(
   !/<span[^>]*aria-hidden="true"[^>]*>0[1-9]<\/span>/.test(markup),
 );
 
-// v4.0 — Trajectory years deep-link into the filtered archive (R9.10).
+// v4.6 — Trajectory years point at the home work section (the archive is gone).
 check(
   "/",
-  "R9.10 trajectory years link to /work?year=YYYY",
-  /id="trajectory"[\s\S]*?href="\/work\?year=\d{4}"/.test(markup),
+  "trajectory stages link to #work",
+  /id="trajectory"[\s\S]*?href="\/?#work"/.test(markup),
 );
 
-// v4.1 — interactive-portfolio: case studies end on a next step (next project
-// + contact). (v4.2: the hero "View work" link was removed at the owner's
-// request.)
+// v4.1 — case studies end on a next step (next project + contact). v4.2: the
+// hero "View work" link was removed.
 check("/", "v4.2 hero has no View work link", !/View work/.test(markup));
 {
   const cs = caseStudyMarkup;
   const end = cs.slice(cs.indexOf('id="case-end-heading"'));
-  check("/work/chiro", "v4.1 case study ends with a next-project link", /href="\/work\/[a-z0-9-]+"/.test(end));
-  check("/work/chiro", "v4.1 case study ends with contact", /href="mailto:/.test(end));
+  check("/chiro", "v4.1 case study ends with a next-project link", /href="\/[a-z0-9-]+"/.test(end));
+  check("/chiro", "v4.1 case study ends with contact", /href="mailto:/.test(end));
 }
 
 // R9.12 — no project is drawn twice on `/` any more, and now nothing can be: the
@@ -469,7 +459,7 @@ const robots = path.join(APP, "robots.txt.body");
 if (check("/sitemap.xml", "R31.3 generated", fs.existsSync(sitemap))) {
   const xml = fs.readFileSync(sitemap, "utf8");
   const urls = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
-  for (const expected of ["/", "/work", "/work/chiro"]) {
+  for (const expected of ["/", "/chiro"]) {
     check(
       "/sitemap.xml",
       `R31.3 lists ${expected}`,
@@ -486,36 +476,12 @@ if (check("/robots.txt", "R31.3 generated", fs.existsSync(robots))) {
 }
 
 // ---- v4.0 — header Work goes to the archive off `/` (Familiarity) --------
-for (const [route, file] of [
-  ["/work", "work.html"],
-  ["/work/chiro", path.join("work", "chiro.html")],
-]) {
-  const html = fs.readFileSync(path.join(APP, file), "utf8");
-  const nav = html.match(/<nav\b[^>]*aria-label="Main"[\s\S]*?<\/nav>/)?.[0] ?? "";
-  check(route, "v4.0 header Work links to /work", /href="\/work"/.test(nav));
-}
-
-// ---- v4.0 — /work filters (HIG: color.md, segmented-controls.md, loading.md)
+// v4.6 — the header breadcrumb "Work" points at the home section (`/#work`),
+// since the archive route is retired.
 {
-  const work = fs
-    .readFileSync(path.join(APP, "work.html"), "utf8")
-    .replace(/<script\b[\s\S]*?<\/script>/g, "");
-  check(
-    "/work",
-    "v4.0 one navigation landmark (filters are groups, not nav)",
-    (work.match(/<nav\b/g) ?? []).length === 1,
-  );
-  check(
-    "/work",
-    "v4.0 two labelled filter groups",
-    (work.match(/role="group"[^>]*aria-labelledby=/g) ?? []).length === 2,
-  );
-  check(
-    "/work",
-    "v4.0 prerendered fallback selects no chip",
-    !/aria-current="true"/.test(work),
-  );
-  check("/work", "v4.0 prerendered grid is aria-busy", /aria-busy="true"/.test(work));
+  const html = fs.readFileSync(path.join(APP, "chiro.html"), "utf8");
+  const nav = html.match(/<nav\b[^>]*aria-label="Main"[\s\S]*?<\/nav>/)?.[0] ?? "";
+  check("/chiro", "header Work links to /#work", /href="\/#work"/.test(nav));
 }
 
 // ---- v4.0 — system display settings (accessibility.md › Vision) ----------

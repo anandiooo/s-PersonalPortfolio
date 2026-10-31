@@ -47,7 +47,7 @@ type Card = { eyebrow: string; title: string; subtitle: string };
  * that remain are `home` below and the per-entry cards.
  */
 function resolveCard(slug: string[]): Card | null {
-  const [first, second] = slug;
+  const [first] = slug;
 
   if (slug.length === 1 && first === "home") {
     return {
@@ -57,16 +57,10 @@ function resolveCard(slug: string[]): Card | null {
     };
   }
 
-  if (slug.length === 1 && first === "work") {
-    return {
-      eyebrow: site.name,
-      title: site.workArchive.title,
-      subtitle: site.workArchive.description,
-    };
-  }
-
-  if (slug.length === 2 && first === "work" && second) {
-    const entry = getWorkBySlug(second);
+  // v4.6 — case studies live at the root, so their OG path is one segment
+  // (`/chiro` → `/og/chiro`). An unknown slug returns null → 404.
+  if (slug.length === 1 && first && first !== "home") {
+    const entry = getWorkBySlug(first);
     if (!entry) return null;
     return {
       eyebrow: `${site.name} · ${entry.category}`,
@@ -82,8 +76,7 @@ function resolveCard(slug: string[]): Card | null {
 export function generateStaticParams() {
   return [
     { slug: ["home"] },
-    { slug: ["work"] },
-    ...getAllSlugs().map((entry) => ({ slug: ["work", entry] })),
+    ...getAllSlugs().map((entry) => ({ slug: [entry] })),
   ];
 }
 

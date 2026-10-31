@@ -40,13 +40,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly",
       priority: 1,
     },
-    {
-      url: `${site.url}/work`,
-      changeFrequency: "monthly",
-      priority: 0.9,
-    },
+    // v4.6 — case studies live at the site root (`/[slug]`); `/work` is retired.
     ...entries.map((entry) => ({
-      url: `${site.url}/work/${entry.slug}`,
+      url: `${site.url}/${entry.slug}`,
       lastModified: lastModified(entry.startDate, entry.endDate),
       changeFrequency: "yearly" as const,
       priority: 0.8,

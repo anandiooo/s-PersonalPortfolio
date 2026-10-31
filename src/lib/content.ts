@@ -200,6 +200,32 @@ function loadWork(): WorkEntry[] {
 
   if (problems.length > 0) throw new ContentValidationError(problems);
 
+  // v4.6 — a root case study (`/[slug]`) must not shadow a real route. The
+  // generateStaticParams/dynamicParams pair keeps unknown paths 404ing, but a
+  // slug that *equals* a reserved path would win, so it is a build failure.
+  const RESERVED = new Set([
+    "work",
+    "about",
+    "maintenance",
+    "og",
+    "sitemap.xml",
+    "robots.txt",
+    "manifest.webmanifest",
+    "icon.svg",
+    "apple-icon",
+  ]);
+  const collisions = entries
+    .filter((entry) => RESERVED.has(entry.slug))
+    .map((entry) => entry.slug);
+  if (collisions.length > 0) {
+    throw new ContentValidationError(
+      collisions.map(
+        (slug) =>
+          `${slug}.mdx → slug: "${slug}" collides with a reserved route; a root-level case study cannot use it`,
+      ),
+    );
+  }
+
   // §24.1 — newest first.
   entries.sort(
     (a, b) =>

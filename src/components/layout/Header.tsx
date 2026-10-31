@@ -139,7 +139,7 @@ export function Header({
    * `(site)/layout.tsx`, so it is in the prerendered HTML and never flashes in
    * after hydration (and still shows with JavaScript disabled).
    */
-  const caseSlug = pathname.startsWith("/work/") ? pathname.slice(6) : null;
+  const caseSlug = !isHome ? pathname.slice(1) : null;
   const caseStudyTitle = caseSlug ? (titles[caseSlug] ?? null) : null;
 
   return (
@@ -152,15 +152,9 @@ export function Header({
     >
       <ul className="mx-auto flex w-full max-w-[var(--page)] flex-wrap items-stretch justify-center gap-s-1 px-s-6">
         {NAV.map((item) => {
-          // On `/` a plain in-page anchor (works without JS, R29.8); elsewhere a
-          // Link back to the home section.
-          // v4.0 — off `/`, Work is the archive route, so the item goes where its
-          // `aria-current` says it is (design-principles.md › Familiarity).
-          const href = isHome
-            ? `#${item.id}`
-            : item.id === "work"
-              ? "/work"
-              : `/#${item.id}`;
+          // On `/` an in-page anchor; off `/` the same anchor on the home
+          // route. Work has no route of its own (v4.6), so it is always `#work`.
+          const href = isHome ? `#${item.id}` : `/#${item.id}`;
 
           // R8.6 — on `/` the section in view; elsewhere the route being read.
           // On a case study the title carries `aria-current`, not Work.

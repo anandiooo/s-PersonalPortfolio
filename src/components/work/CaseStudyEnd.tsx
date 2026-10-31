@@ -55,7 +55,7 @@ export function CaseStudyEnd({
 
       {next ? (
         <Link
-          href={`/work/${next.slug}`}
+          href={`/${next.slug}`}
           className="group border-border hover:border-text bg-surface flex flex-col gap-s-1 rounded-[var(--radius)] border p-s-6 no-underline transition-colors duration-200 ease-out"
         >
           <span className="text-text-muted font-mono text-step-n1 tracking-wide uppercase">

@@ -54,8 +54,8 @@ const nextConfig: NextConfig = {
     // top of the page for the same reason: the photographs are still there, as
     // a paragraph inside About, and this is where they moved to.
     //
-    // v3.9 - `/work` is a real route again (the filterable archive), so it has
-    // no redirect. Never add one back: a 308 is cached by browsers indefinitely.
+    // v4.6 — `/work` is retired; case studies live at the site root (`/[slug]`).
+    // No redirect is added for old `/work/<slug>` links (not deployed).
     //
     // The sources are exact strings, not `:path*` or `(.*)`, and that is
     // load-bearing: `public/work/<slug>/cover.webp` and

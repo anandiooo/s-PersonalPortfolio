@@ -6,9 +6,11 @@ import { getAllSlugs, getWorkBySlug } from "@/lib/content";
 import { breadcrumbJsonLd, buildMetadata, caseStudyJsonLd } from "@/lib/metadata";
 
 /**
- * Case study — SRS §11 / R7.1 / R7.2.
+ * Case study — SRS §11 / R7.1 / R7.2 (v4.6).
  *
- * Full-page case study. No modal, no back link.
+ * Full-page case study at the site root (`/[slug]`). The `/work` archive route
+ * is retired; this is the only project route. Slug collisions with reserved
+ * paths are caught at build time in `loadWork()` (content.ts).
  */
 
 /** R7.1 — every case study is prerendered at build time. */
@@ -17,13 +19,13 @@ export function generateStaticParams() {
 }
 
 /**
- * R7.2 — an unknown slug is a 404, not an on-demand render. Without this,
- * Next would try to render `/work/anything` at request time and only then hit
- * `notFound()`, which is a slower and less honest answer.
+ * R7.2 — an unknown slug is a 404, not an on-demand render. `dynamicParams`
+ * false means `/anything` 404s rather than rendering at request time; combined
+ * with the reserved-slug guard, a root case study can never shadow a real route.
  */
 export const dynamicParams = false;
 
-export async function generateMetadata({ params }: PageProps<"/work/[slug]">) {
+export async function generateMetadata({ params }: PageProps<"/[slug]">) {
   const { slug } = await params;
   const entry = getWorkBySlug(slug);
 
@@ -34,14 +36,12 @@ export async function generateMetadata({ params }: PageProps<"/work/[slug]">) {
   return buildMetadata({
     title: entry.title,
     description: entry.shortDescription,
-    path: `/work/${entry.slug}`,
+    path: `/${entry.slug}`,
     type: "article",
   });
 }
 
-export default async function CaseStudyPage({
-  params,
-}: PageProps<"/work/[slug]">) {
+export default async function CaseStudyPage({ params }: PageProps<"/[slug]">) {
   const { slug } = await params;
   const entry = getWorkBySlug(slug);
 
@@ -57,8 +57,10 @@ export default async function CaseStudyPage({
       <JsonLd
         data={breadcrumbJsonLd([
           { name: "Home", path: "/" },
-          { name: "Work", path: "/work" },
-          { name: entry.title, path: `/work/${entry.slug}` },
+          // Work has no route of its own now — the breadcrumb points at the
+          // home section the case study was reached from.
+          { name: "Work", path: "/#work" },
+          { name: entry.title, path: `/${entry.slug}` },
         ])}
       />
       <CaseStudyContent entry={entry} headingLevel={1} />

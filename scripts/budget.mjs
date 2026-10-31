@@ -43,14 +43,12 @@ const STATIC = path.join(ROOT, ".next");
  * below either way, and a budget lowered to whatever today happens to weigh
  * stops being a budget and starts being a description.
  *
- * v3.9 — `/work` is a plain static archive (no modal); its only client code is
- * `WorkArchive`, which reads `?year=&type=`. `/` lost the BreadcrumbProvider
- * and its client layout, so the Header is its one client component again.
+ * v4.6 — `/work` is retired; the case study moved to the site root. The
+ * second row measures a representative case study at its new path.
  */
 const BUDGETS = [
   { route: "/", html: "index.html", kb: 120 },
-  { route: "/work", html: "work.html", kb: 120 },
-  { route: "/work/[slug]", html: path.join("work", "chiro.html"), kb: 140 },
+  { route: "/[slug]", html: "chiro.html", kb: 140 },
 ];
 
 /**

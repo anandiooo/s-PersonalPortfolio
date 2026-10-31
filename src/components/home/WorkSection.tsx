@@ -1,5 +1,3 @@
-import Link from "next/link";
-
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { WorkCard } from "@/components/work/WorkCard";
 import { PREVIEW_SIZE, getAllWork, toArchiveItem } from "@/lib/content";
@@ -75,16 +73,6 @@ export function WorkSection() {
             </ul>
           </details>
         )}
-
-        <p>
-          <Link
-            href="/work"
-            className="hover:decoration-accent text-text inline-flex min-h-11 items-center gap-s-2 text-step-0 underline decoration-1 underline-offset-4"
-          >
-            {site.workArchive.homeLink}
-            <span aria-hidden="true">→</span>
-          </Link>
-        </p>
       </div>
     </section>
   );
