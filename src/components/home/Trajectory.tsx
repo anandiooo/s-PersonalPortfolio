@@ -7,17 +7,19 @@ import { site } from "@site";
  * Trajectory — SRS §9.4, R9.9–R9.11.
  *
  * R9.9  — one screen or less, and not a separate route.
- * R9.10 — four stages, labels authored by hand in site.config.ts.
+ * R9.10 — four stages, labels authored in site.config.ts. A numeric `year`
+ *         deep-links to `/work?year=YYYY`; anything else (e.g. "NOW") links to
+ *         the unfiltered archive.
  * R9.11 — no scroll hijacking, no pinning, no horizontal scroll capture.
  */
-export function Trajectory() {
+export function Trajectory({ index }: { index?: string }) {
   return (
     <section
       id="trajectory"
       aria-labelledby="trajectory-heading"
       className="flex flex-col gap-s-8"
     >
-      <SectionHeading id="trajectory-heading" index="02">
+      <SectionHeading id="trajectory-heading" index={index}>
         Trajectory
       </SectionHeading>
 
@@ -25,7 +27,7 @@ export function Trajectory() {
         {site.trajectory.map((stage) => (
           <li key={stage.year}>
             <Link
-              href="/#work"
+              href={/^\d{4}$/.test(stage.year) ? `/work?year=${stage.year}` : "/work"}
               className="group border-border hover:border-accent block border-t pt-s-4 no-underline transition-colors duration-200 ease-out"
             >
               <span className="text-text-muted font-mono text-step-n1 tracking-wide">

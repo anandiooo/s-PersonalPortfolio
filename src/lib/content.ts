@@ -249,10 +249,6 @@ export function getPreviewWork(n: number = PREVIEW_SIZE): WorkEntry[] {
   return loadWork().slice(0, n);
 }
 
-/** §9.4 / R9.10 — backs the `/work?year=YYYY` links from the Trajectory strip. */
-export function getWorkByYear(year: number): WorkEntry[] {
-  return loadWork().filter((entry) => startYear(entry.startDate) === year);
-}
 
 /** Every year that has at least one entry, newest first. Backs the filter chips. */
 export function getAllYears(): number[] {

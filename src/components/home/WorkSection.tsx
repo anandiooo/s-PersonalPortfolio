@@ -2,7 +2,7 @@ import Link from "next/link";
 
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { WorkCard } from "@/components/work/WorkCard";
-import { getAllWork, toArchiveItem } from "@/lib/content";
+import { PREVIEW_SIZE, getAllWork, toArchiveItem } from "@/lib/content";
 
 /**
  * Work — SRS §9.3, R9.5–R9.8 and R9.12–R9.13.
@@ -14,8 +14,8 @@ const SIZES = "(min-width: 1024px) 18rem, (min-width: 640px) 50vw, 100vw";
 
 export function WorkSection({ index }: { index?: string }) {
   const all = getAllWork().map(toArchiveItem);
-  const preview = all.slice(0, 3);
-  const rest = all.slice(3);
+  const preview = all.slice(0, PREVIEW_SIZE);
+  const rest = all.slice(PREVIEW_SIZE);
 
   return (
     <section id="work" aria-labelledby="work-heading" className="flex flex-col gap-s-8">

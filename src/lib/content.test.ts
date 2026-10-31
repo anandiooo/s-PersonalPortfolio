@@ -64,3 +64,32 @@ describe("toArchiveItem", () => {
     expect(item.coverAlt.length).toBeGreaterThan(0);
   });
 });
+
+describe("getRelatedWork", () => {
+  it("prefers the same type, then nearest date, then slug", async () => {
+    const { getRelatedWork } = await import("./content.ts");
+    const all = getAllWork();
+    for (const current of all) {
+      const related = getRelatedWork(current.slug, 3);
+      expect(related.map((e) => e.slug)).not.toContain(current.slug);
+      const score = (e: (typeof all)[number]) => [
+        e.type === current.type ? 0 : 1,
+        Math.abs(monthIndex(e.startDate) - monthIndex(current.startDate)),
+      ];
+      for (let i = 1; i < related.length; i++) {
+        const [ta, da] = score(related[i - 1]);
+        const [tb, db] = score(related[i]);
+        const ok =
+          ta < tb ||
+          (ta === tb && da < db) ||
+          (ta === tb && da === db && related[i - 1].slug < related[i].slug);
+        expect(ok).toBe(true);
+      }
+    }
+  });
+
+  it("returns [] for an unknown slug", async () => {
+    const { getRelatedWork } = await import("./content.ts");
+    expect(getRelatedWork("nope")).toEqual([]);
+  });
+});

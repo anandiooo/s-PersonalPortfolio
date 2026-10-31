@@ -5,8 +5,9 @@ import { Reveal } from "@/components/ui/Reveal";
 import { CaseStudyHero } from "@/components/work/CaseStudyHero";
 import { ContributionBlock } from "@/components/work/ContributionBlock";
 import { MetricGrid } from "@/components/work/MetricGrid";
+import { RelatedWork } from "@/components/work/RelatedWork";
 import { Retrospective } from "@/components/work/Retrospective";
-import { type WorkEntry } from "@/lib/content";
+import { getRelatedWork, type WorkEntry } from "@/lib/content";
 import { isPlaceholderSrc } from "@/lib/placeholder";
 
 /**
@@ -82,6 +83,9 @@ export function CaseStudyContent({
             <Retrospective>{entry.retrospective}</Retrospective>
           </Reveal>
         ) : null}
+
+        {/* R11.8 — shared type first, then nearest date; computed at build. */}
+        <RelatedWork entries={getRelatedWork(entry.slug)} />
       </div>
     </article>
   );

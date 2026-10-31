@@ -1,7 +1,6 @@
 import Link from "next/link";
 
 import { ContactActions } from "@/components/layout/ContactActions";
-import { site } from "@site";
 
 /**
  * 404 — SRS §7.
@@ -35,12 +34,12 @@ export const metadata = {
  * the reader a working link. The photographs are reachable at `/#about`, which
  * the About entry below already points at.
  *
- * v3.8 — Work is a route again, not the `#archive` anchor. About is still a
- * section of `/`, so it keeps its anchor.
+ * v3.9 — Work points at the `/work` archive route. About is still a section of
+ * `/`, so it keeps its anchor.
  */
 const ROUTES = [
   { href: "/", label: "Home", note: "Who I am, and what I am building now" },
-  { href: "/#work", label: "Work", note: "Every project, newest first" },
+  { href: "/work", label: "Work", note: "Every project, filterable by year and type" },
   { href: "/#about", label: "About", note: "Background, activities, contact" },
 ] as const;
 
@@ -87,14 +86,6 @@ export default function NotFound() {
           have you give up on it.
         </p>
         <ContactActions />
-        <a
-          href={site.cv}
-          download={`${site.name}-CV.pdf`}
-          className="text-text-muted hover:text-text inline-flex min-h-11 min-w-11 items-center justify-center px-s-2 text-step-n1 no-underline transition-colors duration-200 ease-out border-border hover:border-text flex min-h-11 min-w-11 items-center justify-center rounded-[var(--radius)] border"
-          aria-label="Download CV"
-        >
-          CV
-        </a>
       </div>
     </main>
   );
