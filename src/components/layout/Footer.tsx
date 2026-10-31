@@ -16,9 +16,9 @@ export function Footer() {
 
   return (
     <footer className="border-border mt-s-32 border-t">
-      <div className="mx-auto flex w-full max-w-[var(--page)] flex-col items-center gap-s-6 px-s-6 py-s-12">
+      <div className="mx-auto flex w-full max-w-[var(--page)] flex-col items-start gap-s-6 px-s-6 py-s-12">
         <ContactActions />
-        <p className="text-text-muted px-s-2 text-center font-mono text-step-n1">
+        <p className="text-text-muted text-step-n1">
           © {year} {site.name}
         </p>
       </div>

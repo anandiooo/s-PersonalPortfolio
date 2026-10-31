@@ -46,7 +46,7 @@ import { site } from "@site";
  *
  * Server component. R24.1 — the MDX body is read and compiled at build time.
  */
-export function AboutSection({ index }: { index?: string }) {
+export function AboutSection() {
   const { body } = getAbout();
 
   return (
@@ -55,7 +55,7 @@ export function AboutSection({ index }: { index?: string }) {
       aria-labelledby="about-heading"
       className="flex flex-col gap-s-8"
     >
-      <SectionHeading id="about-heading" index={index}>
+      <SectionHeading id="about-heading">
         About
       </SectionHeading>
 

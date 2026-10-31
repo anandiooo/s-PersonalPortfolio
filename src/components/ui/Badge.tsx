@@ -3,12 +3,12 @@ import type { ReactNode } from "react";
 /**
  * Secondary metadata label — work type, status, context placement.
  *
- * R9.7 / §26.2 — technologies and labels are secondary metadata. They are
- * rendered small and muted so they can never become the headline of a card.
+ * R9.7 / §26.2 — small and muted so it can never become a card's headline.
  *
- * The outline is kept rather than subtracted: a badge usually sits directly
- * beside a date in the same mono size, and without an edge the two read as one
- * run of text. It uses the capsule token, so it matches the controls (§26.1).
+ * v4.0 — plain text, no outline or capsule. The pill shape belongs to things
+ * you can press (the `/work` filter chips); a badge that looks like a chip but
+ * does nothing breaks design-principles.md › Familiarity ("Once you establish
+ * a behavior or appearance for an element, apply it throughout your design").
  */
 export function Badge({
   children,
@@ -19,7 +19,7 @@ export function Badge({
 }) {
   return (
     <span
-      className={`border-border text-text-muted inline-flex items-center rounded-[var(--radius-pill)] border px-s-3 py-1 font-mono text-step-n1 tracking-wide uppercase ${className}`.trim()}
+      className={`text-text-muted font-mono text-step-n1 tracking-wide uppercase ${className}`.trim()}
     >
       {children}
     </span>

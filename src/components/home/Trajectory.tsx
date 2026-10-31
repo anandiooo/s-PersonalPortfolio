@@ -12,14 +12,14 @@ import { site } from "@site";
  *         the unfiltered archive.
  * R9.11 — no scroll hijacking, no pinning, no horizontal scroll capture.
  */
-export function Trajectory({ index }: { index?: string }) {
+export function Trajectory() {
   return (
     <section
       id="trajectory"
       aria-labelledby="trajectory-heading"
       className="flex flex-col gap-s-8"
     >
-      <SectionHeading id="trajectory-heading" index={index}>
+      <SectionHeading id="trajectory-heading">
         Trajectory
       </SectionHeading>
 

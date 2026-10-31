@@ -13,14 +13,14 @@ import { site } from "@site";
  */
 const SIZES = "(min-width: 1024px) 18rem, (min-width: 640px) 50vw, 100vw";
 
-export function WorkSection({ index }: { index?: string }) {
+export function WorkSection() {
   const all = getAllWork().map(toArchiveItem);
   const preview = all.slice(0, PREVIEW_SIZE);
   const rest = all.slice(PREVIEW_SIZE);
 
   return (
     <section id="work" aria-labelledby="work-heading" className="flex flex-col gap-s-8">
-      <SectionHeading id="work-heading" index={index}>
+      <SectionHeading id="work-heading">
         Work
       </SectionHeading>
 

@@ -383,6 +383,14 @@ check(
   caseStudyMarkup.length > 0,
 );
 
+// v4.0 — no 01–04 ordinals on section headings (HIG craft lens: numbering
+// must say something true; the sections are peers, not a sequence).
+check(
+  "/",
+  "v4.0 section headings carry no ordinals",
+  !/<span[^>]*aria-hidden="true"[^>]*>0[1-9]<\/span>/.test(markup),
+);
+
 // R9.12 — no project is drawn twice on `/` any more, and now nothing can be: the
 // preview is the only list on the route. Asserted rather than assumed, because
 // the `data-archive-preview` machinery that used to guarantee this by hiding the

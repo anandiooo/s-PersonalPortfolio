@@ -12,7 +12,7 @@ import { site } from "@site";
  *
  * Section order is fixed:
  *
- *   HERO → 01 WORK → 02 TRAJECTORY → 03 ABOUT → 04 CONTACT
+ *   HERO → WORK → TRAJECTORY → ABOUT → CONTACT (v4.0: no ordinals)
  *
  * 01 Work shows the three newest entries, the rest behind a native <details>,
  * and a link to `/work` — the filterable archive, a route of its own. Trajectory
@@ -69,17 +69,17 @@ export default function Home() {
       */}
       <div className="flex flex-col gap-s-40 pb-s-24">
         {/* 01 — three newest, the rest in a <details>, and a link to /work. */}
-        <WorkSection index="01" />
+        <WorkSection />
 
         {/* 02 — the trajectory strip (R9.9); years link to /work?year=YYYY. */}
-        <Trajectory index="02" />
+        <Trajectory />
 
         {/* 03 — who is behind it. §9.5's Short About, §13's body, and v3.4's
             photography subsection, all in one section. */}
-        <AboutSection index="03" />
+        <AboutSection />
 
         {/* 04 — the conversion path the whole page exists for (§2.1). */}
-        <ContactSection id="home-contact-heading" index="04" />
+        <ContactSection id="home-contact-heading" />
       </div>
     </main>
   );

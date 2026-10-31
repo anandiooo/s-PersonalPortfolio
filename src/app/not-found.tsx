@@ -57,8 +57,7 @@ export default function NotFound() {
           That page does not exist.
         </h1>
         <p className="text-text-muted max-w-[var(--measure)]">
-          The link may be old, or I may have renamed something. Nothing here is
-          behind a login — if it existed, this is where it would be.
+          The link may be old, or I may have renamed something. Try one of these:
         </p>
       </div>
 

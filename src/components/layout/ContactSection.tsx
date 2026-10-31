@@ -31,18 +31,10 @@ import { site } from "@site";
  */
 export function ContactSection({
   id,
-  index,
   note,
 }: {
   /** Referenced by the section's `aria-labelledby`. */
   id: string;
-  /**
-   * The mono ordinal beside the heading. Passed only by `/`, which is the one
-   * page that numbers its sections — it is the contents page, and the count is
-   * what makes it read as one. Every other route leaves this undefined and the
-   * heading stands alone.
-   */
-  index?: string;
   /**
    * The line under the heading. Defaults to `site.contact.body`; the case study
    * passes its own, because it is the one caller with a specific next step to
@@ -53,7 +45,7 @@ export function ContactSection({
   return (
     <section aria-labelledby={id} className="flex flex-col gap-s-8">
       <div className="flex flex-col gap-s-6">
-        <SectionHeading id={id} index={index}>
+        <SectionHeading id={id}>
           {site.contact.headline}
         </SectionHeading>
         <p className="text-text-muted max-w-[var(--measure)]">
