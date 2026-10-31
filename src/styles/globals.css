@@ -1,5 +1,10 @@
 @import "tailwindcss";
 
+/* v4.0 — Reduce Transparency (accessibility.md › Vision, liquid-glass.md):
+   `reduce-transparency:` swaps the header's blur for an opaque fill.
+   `contrast-more:` and `forced-colors:` are built into Tailwind v4. */
+@custom-variant reduce-transparency (@media (prefers-reduced-transparency: reduce));
+
 /* ============================================================================
    Design tokens — SRS §26.1
    Declared verbatim under the names the spec uses, so R26.5 (tokens structured
@@ -7,11 +12,17 @@
    under a different selector. Nothing else needs to change.
    ========================================================================= */
 :root {
+  /* v4.0 — light only, declared, so browser auto-darkening cannot recolour the
+     site. Dark mode was considered and declined (docs/status.md). */
+  color-scheme: light;
+
   /* colour */
   --bg: #fafaf9;
   --surface: #ffffff;
   --text: #18181b;
-  --text-muted: #71717a;
+  /* v4.0 — #71717a (4.63:1, 3% headroom) → #696970: 5.21:1 on bg, 5.45:1 on
+     surface (accessibility.md › Vision, 4.5:1 for text up to 17pt). */
+  --text-muted: #696970;
   --border: #e4e4e7;
   --accent: #1d4ed8; /* single accent, links + CTAs only — R26.1 */
 
@@ -67,6 +78,24 @@
      than the bar above it reads as a mistake, and three copies of a magic number
      is how they drift apart. Narrowed from Tailwind's 5xl (64rem). */
   --page: 59.375rem;
+}
+
+/* v4.0 — Increase Contrast (accessibility.md › Vision: "provide a higher
+   contrast color scheme when the system setting Increase Contrast is on").
+   Muted text 7.39:1; borders 4.63:1 so every control edge clears 3:1. */
+@media (prefers-contrast: more) {
+  :root {
+    --text-muted: #52525b;
+    --border: #71717a;
+  }
+}
+
+/* v4.0 — Windows High Contrast / forced colours. The browser repaints with
+   system colours; keep the focus ring in the system highlight colour. */
+@media (forced-colors: active) {
+  :focus-visible {
+    outline-color: Highlight;
+  }
 }
 
 /* ============================================================================
@@ -286,7 +315,8 @@
   .prose blockquote {
     margin-top: var(--s-8);
     padding-left: var(--s-4);
-    border-left: 2px solid var(--accent);
+    /* v4.0 — the accent means "act here" only (color.md › Best practices). */
+    border-left: 2px solid var(--text);
     color: var(--text-muted);
   }
 

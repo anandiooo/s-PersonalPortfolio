@@ -151,8 +151,10 @@ export function Header({
   return (
     <nav
       aria-label="Main"
-      // R8.4 — sticky top bar; the site's single translucency.
-      className="bg-bg/85 border-border sticky top-0 z-50 border-b backdrop-blur"
+      // R8.4 — sticky top bar; the site's single translucency. v4.0: 95% fill
+      // keeps labels above 4.5:1 over dark content, and Reduce Transparency /
+      // Increase Contrast get an opaque bar (liquid-glass.md, accessibility.md).
+      className="bg-bg/95 border-border reduce-transparency:bg-bg reduce-transparency:backdrop-blur-none contrast-more:bg-bg contrast-more:backdrop-blur-none sticky top-0 z-50 border-b backdrop-blur"
     >
       <ul className="mx-auto flex w-full max-w-[var(--page)] flex-wrap items-stretch justify-center gap-s-1 px-s-6">
         {NAV.map((item) => {

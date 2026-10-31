@@ -17,6 +17,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 const APP = path.join(process.cwd(), ".next", "server", "app");
+const STATIC_DIR = path.join(process.cwd(), ".next");
 
 if (!fs.existsSync(APP)) {
   console.error("✗ no build output — run `pnpm build` first");
@@ -452,6 +453,32 @@ if (check("/sitemap.xml", "R31.3 generated", fs.existsSync(sitemap))) {
 if (check("/robots.txt", "R31.3 generated", fs.existsSync(robots))) {
   const txt = fs.readFileSync(robots, "utf8");
   check("/robots.txt", "R31.3 references the sitemap", /[Ss]itemap:/.test(txt));
+}
+
+// ---- v4.0 — system display settings (accessibility.md › Vision) ----------
+{
+  const cssDir = path.join(STATIC_DIR, "static", "chunks");
+  const cssText = (function collect(dir) {
+    if (!fs.existsSync(dir)) return "";
+    return fs
+      .readdirSync(dir, { withFileTypes: true })
+      .map((d) =>
+        d.isDirectory()
+          ? collect(path.join(dir, d.name))
+          : d.name.endsWith(".css")
+            ? fs.readFileSync(path.join(dir, d.name), "utf8")
+            : "",
+      )
+      .join("\n");
+  })(cssDir);
+  for (const [id, needle] of [
+    ["Increase Contrast", "prefers-contrast"],
+    ["Reduce Transparency", "prefers-reduced-transparency"],
+    ["forced colours", "forced-colors"],
+    ["color-scheme declared", "color-scheme"],
+  ]) {
+    check("css", `v4.0 ${id} has an answer`, cssText.includes(needle));
+  }
 }
 
 // ---- Report --------------------------------------------------------------
