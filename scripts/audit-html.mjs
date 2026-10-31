@@ -398,6 +398,16 @@ check(
   /id="trajectory"[\s\S]*?href="\/work\?year=\d{4}"/.test(markup),
 );
 
+// v4.1 — interactive-portfolio: hero "View work" CTA; case studies end on a
+// next step (next project + contact).
+check("/", "v4.1 hero has a View work link", /id="home"[\s\S]*?href="#work"/.test(markup));
+{
+  const cs = caseStudyMarkup;
+  const end = cs.slice(cs.indexOf('id="case-end-heading"'));
+  check("/work/chiro", "v4.1 case study ends with a next-project link", /href="\/work\/[a-z0-9-]+"/.test(end));
+  check("/work/chiro", "v4.1 case study ends with contact", /href="mailto:/.test(end));
+}
+
 // R9.12 — no project is drawn twice on `/` any more, and now nothing can be: the
 // preview is the only list on the route. Asserted rather than assumed, because
 // the `data-archive-preview` machinery that used to guarantee this by hiding the

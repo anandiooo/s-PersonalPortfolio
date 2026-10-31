@@ -93,3 +93,21 @@ describe("getRelatedWork", () => {
     expect(getRelatedWork("nope")).toEqual([]);
   });
 });
+
+describe("getNextWork", () => {
+  it("returns the next entry in archive order, wrapping at the end", async () => {
+    const { getNextWork } = await import("./content.ts");
+    const all = getAllWork();
+    expect(getNextWork(all[0].slug)?.slug).toBe(all[1].slug);
+    expect(getNextWork(all[all.length - 1].slug)?.slug).toBe(all[0].slug);
+    expect(getNextWork("nope")).toBeNull();
+  });
+});
+
+describe("toArchiveItem outcome", () => {
+  it("carries the outcome when the entry states one", () => {
+    for (const entry of getAllWork()) {
+      expect(toArchiveItem(entry).outcome).toBe(entry.outcome);
+    }
+  });
+});

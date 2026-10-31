@@ -55,6 +55,12 @@ export function WorkCard({
         <p className="text-text-muted max-w-[var(--measure)]">
           {entry.shortDescription}
         </p>
+        {/* The result, when the entry states one — proof of impact. */}
+        {entry.outcome ? (
+          <p className="text-text border-border max-w-[var(--measure)] border-l-2 pl-s-3 text-step-n1">
+            {entry.outcome}
+          </p>
+        ) : null}
         {entry.technologies.length > 0 ? (
           <p className="text-text-muted font-mono text-step-n1">
             {entry.technologies.join(" · ")}

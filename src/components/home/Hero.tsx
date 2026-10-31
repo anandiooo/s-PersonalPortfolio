@@ -109,6 +109,18 @@ export function Hero() {
             GitHub link beside two buttons.
           */}
           <ContactActions emphasis />
+
+          {/* interactive-portfolio hero formula: a "View work" CTA beside
+              Contact. A quiet text link so Email stays the one filled action. */}
+          <p>
+            <a
+              href="#work"
+              className="hover:decoration-accent text-text inline-flex min-h-11 items-center gap-s-2 text-step-0 font-medium underline decoration-1 underline-offset-4"
+            >
+              {site.heroWorkLabel}
+              <span aria-hidden="true">↓</span>
+            </a>
+          </p>
         </div>
 
         {/*

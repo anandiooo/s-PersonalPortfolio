@@ -59,6 +59,7 @@ export type ArchiveItem = Pick<
   | "coverAlt"
   | "technologies"
   | "links"
+  | "outcome"
 > & {
   /** R10.2 — precomputed so the client never parses a date to draw a chip. */
   year: number;
@@ -73,6 +74,8 @@ export function toArchiveItem(entry: WorkEntry): ArchiveItem {
     cover: entry.cover,
     coverAlt: entry.coverAlt,
     technologies: entry.technologies,
+    // interactive-portfolio: a result on the card is the proof of impact.
+    outcome: entry.outcome,
     // Placeholder links never reach the client payload.
     links: Object.fromEntries(visibleLinks(entry.links)) as WorkEntry["links"],
     year: startYear(entry.startDate),
@@ -294,6 +297,17 @@ export function getRelatedWork(slug: string, n = 2): WorkEntry[] {
     )
     .slice(0, n)
     .map((scored) => scored.entry);
+}
+
+/**
+ * The entry after `slug` in archive order (newest first), wrapping to the
+ * newest at the end — the case study's "Next project" link.
+ */
+export function getNextWork(slug: string): WorkEntry | null {
+  const all = loadWork();
+  const i = all.findIndex((entry) => entry.slug === slug);
+  if (i === -1 || all.length < 2) return null;
+  return all[(i + 1) % all.length];
 }
 
 /** R7.1 / R7.2 — drives generateStaticParams, so unknown slugs 404 at build. */

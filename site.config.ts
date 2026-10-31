@@ -162,6 +162,17 @@ export const site = {
     cvLabel: "CV",
   },
 
+  /** Hero secondary action — the 30-second test's "best work" (v4.1). */
+  heroWorkLabel: "View work",
+
+  /** The block that ends every case study (v4.1). */
+  caseStudyEnd: {
+    heading: "What next",
+    links: "Project links",
+    next: "Next project",
+    cta: "Want something like this built? Tell me what you are working on.",
+  },
+
   /** `/work` — page metadata, its OG card and its h1 (§10). */
   workArchive: {
     title: "All work",

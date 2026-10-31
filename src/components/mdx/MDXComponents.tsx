@@ -71,7 +71,8 @@ export const mdxComponents = {
     <blockquote {...props} />
   ),
   code: (props: ComponentPropsWithoutRef<"code">) => <code {...props} />,
-  pre: (props: ComponentPropsWithoutRef<"pre">) => <pre {...props} />,
+  // A scrollable code block must be reachable by keyboard to scroll it.
+  pre: (props: ComponentPropsWithoutRef<"pre">) => <pre tabIndex={0} {...props} />,
   a: MdxAnchor,
   img: MdxImage,
   // Authored explicitly inside MDX:

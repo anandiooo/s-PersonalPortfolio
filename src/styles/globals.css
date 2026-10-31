@@ -336,6 +336,12 @@
     border: 1px solid var(--border);
     border-radius: var(--radius);
     overflow-x: auto;
+    /* v4.1 — readable code on a phone: scroll, never wrap or shrink. */
+    font-size: var(--step--1);
+    line-height: 1.6;
+    tab-size: 2;
+    white-space: pre;
+    -webkit-overflow-scrolling: touch;
   }
 
   .prose pre code {

@@ -14,6 +14,24 @@ recorded here is a departure from anything.
 
 ---
 
+## v4.1 — interactive-portfolio pass (2026-10-31)
+
+Applied `docs/interactive-portfolio.md` (30-second test, hero formula, project
+card elements, case-study structure, "visitors don't know what to do next").
+
+- **Hero:** a "View work" link to `#work` beside the contact actions; Email
+  stays the one filled action.
+- **Cards:** the entry's `outcome` (results / proof of impact) returns as one
+  line, on `/` and `/work`. Reverses the v3.3 removal.
+- **Case-study end:** a "What next" block after Related work: project links
+  again, a "Next project" card (archive order, wrapping), and the contact
+  actions. Satisfies R11.1's "… → related → contact".
+- **Code blocks:** keyboard-focusable, horizontal scroll, readable size.
+- Not done, by decision: a `featured` pin (preview stays the three newest);
+  testimonials (no section until there are real quotes).
+
+---
+
 ## v4.0 — Apple HIG pass (2026-10-31)
 
 Reviewed against `docs/apple-hig-skills/SKILL.md` (rated "Critical issues"
