@@ -39,8 +39,10 @@ if (!fs.existsSync(APP)) {
  */
 const ROUTES = [
   { route: "/", file: "index.html", indexable: true, chrome: true, contact: true },
-  // §10 — the filterable archive.
-  { route: "/work", file: "work.html", indexable: true, chrome: true, contact: true },
+  // §10 — the filterable archive. v4.3: the footer contact actions were removed
+  // at the owner's request and this route has no hero/contact of its own, so it
+  // carries no mailto — asserted in the negative below.
+  { route: "/work", file: "work.html", indexable: true, chrome: true, contact: false },
   // R7.2 — one case study stands in for all; they share a single template.
   {
     route: "/work/chiro",

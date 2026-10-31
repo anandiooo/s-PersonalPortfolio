@@ -1,13 +1,13 @@
-import { ContactActions } from "@/components/layout/ContactActions";
 import { site } from "@site";
 
 /**
- * Site footer — SRS §8.2, R8.8, R8.9, R8.10.
+ * Site footer — SRS §8.2, R8.8, R8.9.
  *
  * Renders on every content route from `(site)/layout.tsx`, and deliberately not
- * on the two status pages (`/maintenance`, the 404). It carries the contact
- * actions so email and CV are one step away on `/work` and every case study,
- * not only on `/`.
+ * on the two status pages (`/maintenance`, the 404).
+ *
+ * v4.3 — the contact actions are removed at the owner's request; the footer is
+ * the copyright line only, centred.
  *
  * Server component — no client JS (§25). The year is fixed at build time.
  */
@@ -16,9 +16,8 @@ export function Footer() {
 
   return (
     <footer className="border-border mt-s-32 border-t">
-      <div className="mx-auto flex w-full max-w-[var(--page)] flex-col items-start gap-s-6 px-s-6 py-s-12">
-        <ContactActions />
-        <p className="text-text-muted text-step-n1">
+      <div className="mx-auto w-full max-w-[var(--page)] px-s-6 py-s-12">
+        <p className="text-text-muted text-step-n1 text-center">
           © {year} {site.name}
         </p>
       </div>
