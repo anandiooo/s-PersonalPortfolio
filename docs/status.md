@@ -14,6 +14,54 @@ recorded here is a departure from anything.
 
 ---
 
+## v3.9 — hybrid routing, server chrome, quality gates (2026-10-31)
+
+Supersedes the v3.8 modal design and the uncommitted one-page rollback.
+
+| route          | what it is now                                                                 |
+| -------------- | ------------------------------------------------------------------------------ |
+| `/`            | one page: Hero, 01 Work (3 newest + `<details>` with the rest + link to `/work`), 02 Trajectory, 03 About, 04 Contact |
+| `/work`        | static archive, filters synced to `?year=&type=` (chips are links; shareable)  |
+| `/work/[slug]` | full-page case study; Related work (R11.8) restored                            |
+| modal / `@modal` | **removed** — no intercepting routes                                          |
+
+- **`/work` redirect removed** from `next.config.ts`. `/about` and `/photography`
+  still 308 to `/#about`.
+- **Filters.** `WorkArchive` (client) reads `useSearchParams` inside `<Suspense>`;
+  the fallback is the unfiltered `ArchiveView`, so the static HTML carries all
+  entries. Without JS a filter link loads the full list. Selected chips are
+  `bg-accent text-surface` (the old `text-accent` on `bg-accent` was invisible).
+- **Trajectory** links to `/work?year=YYYY` (non-numeric stages → `/work`).
+- **Server chrome.** `(site)/layout.tsx` is a server component again. The
+  case-study title is passed to `Header` as a slug → title map, so the breadcrumb
+  is prerendered (no post-hydration flash). `BreadcrumbContext`,
+  `CaseStudyBreadcrumb` and the `@modal` slot are deleted.
+- **`WorkCard`** is shared by `/` and `/work`: `next/image` cover with `coverAlt`
+  (previously a CSS background, so alt never rendered), labelled links with
+  per-card `aria-label`. Links to `github.com/placeholder/*` are hidden
+  (`lib/links.ts`) and never reach the client payload.
+- **Contact.** `ContactActions` gains the CV download; the footer now carries
+  `ContactActions`, so email + CV are on every content route (R8.10, R14.2).
+- **SEO.** Person `sameAs` includes Instagram; case studies emit `CreativeWork`
+  + `BreadcrumbList`; `/work` emits `CollectionPage`; `manifest.ts` and
+  `apple-icon.tsx` (rendered with `next/og`, no sharp). `/work` is in the sitemap
+  (0.9) and has an OG card.
+- **`site.url` guard.** `scripts/validate-content.ts` warns (never fails) while
+  `site.url` is `example.com`.
+- **Dead code removed:** `Lightbox.tsx`, `getWorkByYear`.
+- **Tooling.** Vitest (`pnpm test`, in `verify`), `.github/workflows/ci.yml`
+  (lint, typecheck, test, build, audit:html; budget report-only). Node engine
+  `>=22.18.0`. Stray `package-lock.json` removed.
+
+Gate state at v3.9: lint, typecheck, test (33), build, audit:html (5 routes) and
+contrast green. `pnpm budget` still red on the framework floor (131.2 KB vs the
+120 KB row); project JS is 9.8 KB on `/`, 11.5 KB on `/work`, 10.1 KB on a case
+study.
+
+Earlier sections below describe v3.0–v3.8 and are kept as history.
+
+---
+
 ## How to check any claim in this document
 
 Everything marked "verified" below was checked with one of these, not asserted:
@@ -991,6 +1039,8 @@ rendering, and the OG previews in Slack/LinkedIn/WhatsApp. These are §37 manual
 items and cannot be closed from this environment.
 
 ### `Lightbox.tsx` is unreferenced and its deletion was blocked
+
+_Resolved in v3.9: the file and `components/photography/` are deleted._
 
 `src/components/photography/Lightbox.tsx` still exists and **nothing imports
 it**. It was `PhotoGrid`'s only consumer, and `PhotoGrid` went with the

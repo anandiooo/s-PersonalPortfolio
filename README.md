@@ -3,6 +3,10 @@
 Statically generated portfolio and engineering archive.
 Next.js (App Router) · TypeScript · Tailwind CSS · MDX · no backend.
 
+Requires **Node 22.18+** (`pnpm build` runs `scripts/validate-content.ts` with
+Node's built-in type stripping) and pnpm 11. CI runs the same gates on every
+push and PR (`.github/workflows/ci.yml`).
+
 The specification is [`portfolio-srs-v2.0.md`](./docs/portfolio-srs-v2.0.md) — it is
 the source of truth for every requirement (`R#.#`, `E#`). The implementation
 brief lives in [`agent/brief1.md`](./agent/brief1.md).
@@ -16,6 +20,7 @@ brief lives in [`agent/brief1.md`](./agent/brief1.md).
 | `pnpm start`                        | Serve the production build                                            |
 | `pnpm lint`                         | ESLint                                                                |
 | `pnpm typecheck`                    | `next typegen` + `tsc --noEmit`                                       |
+| `pnpm test`                         | Vitest unit tests (content layer, filters, links, metadata/JSON-LD)   |
 | `pnpm format` / `pnpm format:check` | Prettier                                                              |
 | `pnpm analyze`                      | Build with the bundle analyzer (R27.5 gate)                           |
 | `pnpm placeholders`                 | Generate any missing placeholder asset (`-- --force` to regenerate)   |
@@ -24,7 +29,7 @@ brief lives in [`agent/brief1.md`](./agent/brief1.md).
 | `pnpm layout`                       | Real-viewport geometry at 375×667 — R9.1, R28.7, R28.8 (needs Chrome) |
 | `pnpm run layout:desktop`           | The same checks at 1440×900                                           |
 | `pnpm budget`                       | Per-route JS budget (§30.1) and the R27.5 dependency ban              |
-| `pnpm verify`                       | lint → typecheck → build → audit:html → budget, in order              |
+| `pnpm verify`                       | lint → typecheck → test → build → audit:html → budget, in order       |
 | `bash scripts/check-maintenance.sh` | The `SITE_MODE` pause in both directions (starts `next start` twice)   |
 | `pnpm images`                       | **Not implemented** — see the note below                              |
 
@@ -220,8 +225,8 @@ study needs a URL of its own to preview when it is pasted into LinkedIn (§6.2).
 because that is where Next 16 looks for it — `middleware.ts` under its new name,
 exporting `proxy` and defaulting to the Node.js runtime. It holds the `SITE_MODE`
 pause (`docs/status.md` §8) and nothing else; `next.config.ts` keeps a pointer
-comment to it. `src/components/photography/Lightbox.tsx` is now unreferenced
-dead code whose deletion was blocked — see the note in `docs/status.md`.
+comment to it. `src/components/photography/Lightbox.tsx` was unreferenced dead
+code and was deleted in v3.9.
 
 `src/app/(site)/@modal/` is what makes a case study open as a dialog over `/`
 without giving up that URL. `@modal` is a **slot, not a route segment** — which

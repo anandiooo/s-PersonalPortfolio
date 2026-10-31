@@ -42,6 +42,10 @@ const STATIC = path.join(ROOT, ".next");
  * than lowered — see the note in `docs/status.md`; the measurement is reported
  * below either way, and a budget lowered to whatever today happens to weigh
  * stops being a budget and starts being a description.
+ *
+ * v3.9 — `/work` is a plain static archive (no modal); its only client code is
+ * `WorkArchive`, which reads `?year=&type=`. `/` lost the BreadcrumbProvider
+ * and its client layout, so the Header is its one client component again.
  */
 const BUDGETS = [
   { route: "/", html: "index.html", kb: 120 },
