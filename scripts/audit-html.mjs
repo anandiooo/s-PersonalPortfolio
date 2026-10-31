@@ -391,6 +391,13 @@ check(
   !/<span[^>]*aria-hidden="true"[^>]*>0[1-9]<\/span>/.test(markup),
 );
 
+// v4.0 — Trajectory years deep-link into the filtered archive (R9.10).
+check(
+  "/",
+  "R9.10 trajectory years link to /work?year=YYYY",
+  /id="trajectory"[\s\S]*?href="\/work\?year=\d{4}"/.test(markup),
+);
+
 // R9.12 — no project is drawn twice on `/` any more, and now nothing can be: the
 // preview is the only list on the route. Asserted rather than assumed, because
 // the `data-archive-preview` machinery that used to guarantee this by hiding the
