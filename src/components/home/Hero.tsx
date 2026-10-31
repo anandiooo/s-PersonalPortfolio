@@ -56,7 +56,7 @@ export function Hero() {
         The subtraction is the sticky bar's own height (R8.4's `min-h-14`), so
         the hero fills the space *under* the bar rather than the whole window.
       */
-      className="flex min-h-[calc(100dvh-3.5rem)] flex-col gap-s-12 py-s-16"
+      className="flex min-h-[calc(100dvh-3rem)] flex-col gap-s-12 py-s-16"
     >
       {/*
         Two columns from `lg`: the text takes the room it needs, the portrait

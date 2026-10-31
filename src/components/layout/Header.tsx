@@ -54,11 +54,11 @@ const NAV = [
 ] as const;
 
 /**
- * R8.4 — the bar's own height, `min-h-14`. The spy band starts below it so a
+ * The bar's own height, `min-h-12` (48px). The spy band starts below it so a
  * section counts as active once it is actually clear of the bar rather than
  * when its first pixel reaches the top of the window.
  */
-const HEADER_PX = 56;
+const HEADER_PX = 48;
 
 export function Header({
   titles,
@@ -176,14 +176,14 @@ export function Header({
               (pathname === `/${item.id}` || pathname.startsWith(`/${item.id}/`));
 
           const className = [
-            // R28.7 — full-height tap target.
-            "flex min-h-14 items-center px-s-3",
-            // v4.4 — font weight matches <p> (normal) in every state; the
-            // underline alone carries the active state (R29.9).
-            "text-text text-step-0 leading-[1.6] no-underline transition-colors duration-200 ease-out",
+            // Shorter bar, smaller labels — the original design restored.
+            "flex min-h-12 items-center px-s-3",
+            "text-step-n1 no-underline transition-colors duration-200 ease-out",
+            // Weight and underline carry the active state, never colour alone
+            // (R29.9).
             active
-              ? "underline decoration-2 underline-offset-4"
-              : "hover:underline hover:decoration-1 hover:underline-offset-4",
+              ? "text-text font-semibold underline decoration-2 underline-offset-4"
+              : "text-text-muted hover:text-text",
           ].join(" ");
 
           const link = isHome ? (
@@ -208,13 +208,13 @@ export function Header({
             return (
               <li key={item.id} className="flex items-center gap-s-1">
                 {link}
-                <span className="text-text-muted text-step-0 leading-[1.6]" aria-hidden="true">
+                <span className="text-text-muted text-step-n1" aria-hidden="true">
                   /
                 </span>
                 <span
                   aria-current="page"
                   title={caseStudyTitle}
-                  className="text-text flex min-h-14 max-w-[40vw] items-center px-s-3 text-step-0 leading-[1.6] font-semibold"
+                  className="text-text flex min-h-12 max-w-[40vw] items-center px-s-3 text-step-n1 font-semibold"
                 >
                   <span className="truncate">{caseStudyTitle}</span>
                 </span>

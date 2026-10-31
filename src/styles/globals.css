@@ -182,10 +182,10 @@
      Applied to `[id]` rather than to a list of the seven section ids, so a
      section added later cannot silently forget it — and `scroll-margin` only has
      an effect when something is scrolled *to*, so nothing else on the page
-     moves. 3.5rem is the bar's own height (R8.4's `min-h-14`), plus one step of
+     moves. 3rem is the bar's own height (`min-h-12`), plus one step of
      breathing room. */
   [id] {
-    scroll-margin-top: calc(3.5rem + var(--s-4));
+    scroll-margin-top: calc(3rem + var(--s-4));
   }
 
   body {
