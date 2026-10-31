@@ -14,6 +14,26 @@ recorded here is a departure from anything.
 
 ---
 
+## v4.5 — storytelling pass (2026-10-31)
+
+Evaluated against `docs/visual-storytelling-design` (rubric ≈ 2.9/5 before,
+pulled down by Opening, Annotation and Framing). Structure now carries the
+story the prose already told, so a 30-second skim gets it too.
+
+- **Hero thesis** (`site.thesis`): a differentiating line under the role —
+  "I build small systems to answer questions I couldn't answer by reading — and
+  kill the ones that don't hold up." Lead with insight, not topic.
+- **Work takeaway** (`site.workIntro`): a lead line under the Work heading, so
+  the section states what the body of work is.
+- **Metric framing** (`metricSchema.from` / `.note`): each figure can carry a
+  baseline ("from X") and a one-line "so what". Filled on the three preview
+  entries (chiro, mooks, tetani) and weruh, using only numbers already in each
+  entry's prose.
+- Case-study hook: no change needed — `CaseStudyHero` already renders
+  `shortDescription` as the lead above the body.
+
+---
+
 ## v4.2 — owner edits (2026-10-31)
 
 - CV button removed from the contact actions everywhere (Hero, Contact,

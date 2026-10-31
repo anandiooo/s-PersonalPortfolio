@@ -27,6 +27,10 @@ const yearMonth = z.string().regex(/^\d{4}-\d{2}$/, "expected YYYY-MM");
 const metricSchema = z.object({
   label: z.string().min(1),
   value: z.string().min(1),
+  /** v4.5 — optional baseline, rendered "from X" above the value (framing). */
+  from: z.string().min(1).optional(),
+  /** v4.5 — optional one-line "so what" under the number (annotation). */
+  note: z.string().min(1).optional(),
 });
 
 /**

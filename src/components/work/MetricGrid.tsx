@@ -10,7 +10,12 @@
 export function MetricGrid({
   metrics,
 }: {
-  metrics?: readonly { label: string; value: string }[];
+  metrics?: readonly {
+    label: string;
+    value: string;
+    from?: string;
+    note?: string;
+  }[];
 }) {
   if (!metrics || metrics.length === 0) return null;
 
@@ -22,9 +27,22 @@ export function MetricGrid({
             {metric.label}
           </dt>
           {/* The numbers are the point of this block (E3), so they are set at
-              display weight — a reader who skims the prose still gets them. */}
-          <dd className="text-step-3 font-semibold tabular-nums tracking-[-0.02em]">
-            {metric.value}
+              display weight — a reader who skims the prose still gets them.
+              v4.5 — `from` frames the figure against a baseline and `note` says
+              what it means, so a skimmed number is not left unexplained
+              (visual-storytelling: annotate the insight, provide context). */}
+          <dd className="flex flex-col gap-s-1">
+            {metric.from ? (
+              <span className="text-text-muted text-step-n1 tabular-nums">
+                from {metric.from}
+              </span>
+            ) : null}
+            <span className="text-step-3 font-semibold tabular-nums tracking-[-0.02em]">
+              {metric.value}
+            </span>
+            {metric.note ? (
+              <span className="text-text-muted text-step-n1">{metric.note}</span>
+            ) : null}
           </dd>
         </div>
       ))}

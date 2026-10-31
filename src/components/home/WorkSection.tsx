@@ -24,6 +24,10 @@ export function WorkSection() {
         Work
       </SectionHeading>
 
+      {/* v4.5 — the section's takeaway, so a skimmed Work section says what the
+          body of work is, not just that there is one (visual-storytelling). */}
+      <p className="text-text-muted max-w-[var(--measure)]">{site.workIntro}</p>
+
       <div className="flex flex-col gap-s-6">
         <ul data-work-preview className="grid gap-s-6 sm:grid-cols-2 lg:grid-cols-3">
           {preview.map((entry) => (

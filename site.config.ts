@@ -53,6 +53,14 @@ export const site = {
   // v4.2 — the hero's "Currently building" line is removed at the owner's
   // request; the hero is name, role and the contact actions.
 
+  // v4.5 — the hero thesis (visual-storytelling: lead with insight, not topic).
+  // Rendered muted under the role line.
+  thesis:
+    "I build small systems to answer questions I couldn't answer by reading — and kill the ones that don't hold up.",
+
+  // v4.5 — the lead line under the home Work heading (the section's takeaway).
+  workIntro: "Systems I built to answer a question I couldn't answer by reading.",
+
   /**
    * v3.4 — the availability line ("Open to SWE / ML internships, 2027.") is gone,
    * at your request, from all four places it rendered.

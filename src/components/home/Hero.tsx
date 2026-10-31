@@ -89,6 +89,13 @@ export function Hero() {
             <p className="text-step-2 max-w-[var(--measure)]">
               {site.role}, {site.focus}.
             </p>
+
+            {/* v4.5 — the thesis line. Lead with insight, not topic
+                (visual-storytelling). Muted and body-size so the role stays the
+                louder line and this reads as the sentence under it. */}
+            <p className="text-text-muted text-step-0 max-w-[var(--measure)]">
+              {site.thesis}
+            </p>
           </div>
 
           {/* R8.2 - the shared contact actions (v4.2: name, role, contact). */}
