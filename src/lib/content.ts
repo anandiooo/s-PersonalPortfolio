@@ -4,6 +4,7 @@ import path from "node:path";
 import matter from "gray-matter";
 
 import { monthIndex, startYear } from "./dates.ts";
+import { visibleLinks } from "./links.ts";
 import {
   gallerySchema,
   workSchema,
@@ -72,7 +73,8 @@ export function toArchiveItem(entry: WorkEntry): ArchiveItem {
     cover: entry.cover,
     coverAlt: entry.coverAlt,
     technologies: entry.technologies,
-    links: entry.links,
+    // Placeholder links never reach the client payload.
+    links: Object.fromEntries(visibleLinks(entry.links)) as WorkEntry["links"],
     year: startYear(entry.startDate),
   };
 }

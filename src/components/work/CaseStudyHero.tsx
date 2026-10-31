@@ -1,13 +1,6 @@
 import type { WorkEntry } from "@/lib/content";
 import { formatDateRange } from "@/lib/dates";
-
-const LINK_LABELS: Record<string, string> = {
-  live: "Live",
-  github: "Code",
-  demo: "Demo",
-  figma: "Design",
-  paper: "Paper",
-};
+import { linkLabel, visibleLinks } from "@/lib/links";
 
 /**
  * Case-study hero — SRS §11.1.
@@ -44,9 +37,7 @@ export function CaseStudyHero({
 }) {
   const Heading = headingLevel === 1 ? "h1" : "h2";
 
-  const links = Object.entries(entry.links).filter(
-    ([, href]) => typeof href === "string" && href.length > 0,
-  ) as [string, string][];
+  const links = visibleLinks(entry.links);
 
   const classification = [
     entry.type,
@@ -127,7 +118,7 @@ export function CaseStudyHero({
                 rel="noopener noreferrer"
                 className="hover:decoration-accent inline-flex min-h-11 items-center text-step-0 underline decoration-1 underline-offset-4"
               >
-                {LINK_LABELS[key] ?? key} ↗
+                {linkLabel(key)} <span aria-hidden="true">↗</span>
               </a>
             </li>
           ))}

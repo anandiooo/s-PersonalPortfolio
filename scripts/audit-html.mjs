@@ -335,8 +335,15 @@ const workSection = (() => {
   const end = markup.indexOf('id="trajectory"', start);
   return markup.slice(start, end === -1 ? undefined : end);
 })();
+// v3.9 — the section holds the preview list (`data-work-preview`), a native
+// <details> with the rest, and a link to `/work`. Only the preview list counts.
+const previewList = (() => {
+  const start = workSection.indexOf("data-work-preview");
+  if (start === -1) return "";
+  return workSection.slice(start, workSection.indexOf("</ul>", start));
+})();
 const preview = new Set(
-  [...workSection.matchAll(/href="\/work\/([a-z0-9-]+)"/g)].map((m) => m[1]),
+  [...previewList.matchAll(/href="\/work\/([a-z0-9-]+)"/g)].map((m) => m[1]),
 );
 check(
   "/",
@@ -345,15 +352,8 @@ check(
   `${preview.size} distinct: ${[...preview].join(", ")}`,
 );
 
-// R9.13 — the way to the rest. An anchor link to the work section on the same
-// page: `/` no longer holds the archive as a separate route, so the link points
-// to `/#work` which scrolls to the work section. This is also what keeps the
-// section reachable without JavaScript (R9.12, R29.8).
-check(
-  "/",
-  "§9.3 / links to the work section anchor",
-  /href="\/#work"/.test(workSection),
-);
+// R9.13 — the way to the rest: the filterable archive at `/work`.
+check("/", "§9.3 / links to the /work archive", /href="\/work"/.test(workSection));
 
 // §9.4 — the case study routes hold every project. This is the check that fails
 // if the tiles are ever built from a different read than the route's list (§24.2):
