@@ -50,11 +50,8 @@ export const site = {
     graduation: "2028",
   },
 
-  // SRS §9.2 — hero line 2. `href` must resolve to a real case study (M2).
-  currentBuild: {
-    text: "Currently building Chiro — a personal AI agent that turns ideas into actions.",
-    href: "/work/chiro",
-  },
+  // v4.2 — the hero's "Currently building" line is removed at the owner's
+  // request; the hero is name, role and the contact actions.
 
   /**
    * v3.4 — the availability line ("Open to SWE / ML internships, 2027.") is gone,
@@ -159,11 +156,7 @@ export const site = {
     body: "Whether it is an AI system, a product idea, or a problem that needs measuring — tell me what you are working on.",
     /** v4.0 — the primary action's visible label (buttons.md › Content). */
     emailLabel: "Email me",
-    cvLabel: "CV",
   },
-
-  /** Hero secondary action — the 30-second test's "best work" (v4.1). */
-  heroWorkLabel: "View work",
 
   /** The block that ends every case study (v4.1). */
   caseStudyEnd: {
@@ -194,9 +187,6 @@ export const site = {
   // only placeholder string that still shows on the rendered page.
   // R32.5: rendered as a plain mailto:, never obfuscated.
   email: "anandhio123@gmail.com",
-
-  /** Static file at public/cv.pdf (R14.1). */
-  cv: "/cv.pdf",
 
   /**
    * v3.4 — the portrait, now the hero's one image rather than About's.

@@ -1,7 +1,8 @@
 import { site } from "@site";
 
 /**
- * R8.10 / R14.1–R14.2 — email, CV and profiles, all from site.config.ts.
+ * R8.10 — email and profiles, all from site.config.ts. (v4.2: the CV button is
+ * removed at the owner's request; R14.1–R14.2 retire.)
  *
  * v4.0 (HIG):
  *   - Email is the site's conversion path, so it is a labelled button, filled
@@ -32,23 +33,6 @@ function MailIcon() {
     >
       <rect x="2.75" y="4.75" width="18.5" height="14.5" rx="2" />
       <path d="m3.5 6.5 8.5 6 8.5-6" />
-    </svg>
-  );
-}
-
-function DownloadIcon() {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={ICON}
-    >
-      <path d="M12 3.75v11.5m0 0 4.5-4.5M12 15.25l-4.5-4.5M4.75 20.25h14.5" />
     </svg>
   );
 }
@@ -107,17 +91,6 @@ export function ContactActions({ emphasis = false }: { emphasis?: boolean }) {
         >
           <MailIcon />
           {site.contact.emailLabel}
-        </a>
-      </li>
-      <li>
-        <a
-          href={site.cv}
-          download={`${site.name.replace(/\s+/g, "-")}-CV.pdf`}
-          aria-label={`Download ${site.contact.cvLabel} (PDF)`}
-          className={`${QUIET} ${PILL}`}
-        >
-          <DownloadIcon />
-          {site.contact.cvLabel}
         </a>
       </li>
       {socials.map(({ href, label, Icon }) => (

@@ -181,7 +181,9 @@ export function Header({
             // v4.0 — body size and full-contrast text: navigation, not a caption
             // (typography.md › Conveying hierarchy). Weight and underline carry
             // the active state (R29.9).
-            "text-text text-step-0 no-underline transition-colors duration-200 ease-out",
+            // v4.2 — same size and line height as body copy (e.g. About's
+            // photography note): --step-0, 16px, leading 1.6.
+            "text-text text-step-0 leading-[1.6] no-underline transition-colors duration-200 ease-out",
             active
               ? "font-semibold underline decoration-2 underline-offset-4"
               : "hover:underline hover:decoration-1 hover:underline-offset-4",
@@ -209,13 +211,13 @@ export function Header({
             return (
               <li key={item.id} className="flex items-center gap-s-1">
                 {link}
-                <span className="text-text-muted text-step-0" aria-hidden="true">
+                <span className="text-text-muted text-step-0 leading-[1.6]" aria-hidden="true">
                   /
                 </span>
                 <span
                   aria-current="page"
                   title={caseStudyTitle}
-                  className="text-text flex min-h-14 max-w-[40vw] items-center px-s-3 text-step-0 font-semibold"
+                  className="text-text flex min-h-14 max-w-[40vw] items-center px-s-3 text-step-0 leading-[1.6] font-semibold"
                 >
                   <span className="truncate">{caseStudyTitle}</span>
                 </span>

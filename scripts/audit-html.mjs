@@ -122,23 +122,16 @@ for (const { route, file, indexable, chrome, contact } of ROUTES) {
   // deliberate act, not something that slips past a check nobody was making.
   if (contact) {
     check(route, "R8.10 real mailto: link", /href="mailto:[^"]+@/.test(html));
-    // R14.2 — both attributes on one anchor, in either order. Attribute order is
-    // not meaningful in HTML, and it is not stable here either: React serializes
-    // props in the order the component passes them, so a link built by `Button`
-    // and one hand-written in a footer legitimately differ. The lookaheads assert
-    // the pair without asserting a sequence.
-    check(
-      route,
-      "R14.2 CV link uses download attribute",
-      /<a\b(?=[^>]*href="\/cv\.pdf")(?=[^>]*\bdownload=)[^>]*>/.test(html),
-    );
   } else {
     check(
       route,
-      "R8.10/R14.2 no contact actions (page carries headline only)",
-      !/href="mailto:[^"]+@/.test(html) && !/href="\/cv\.pdf"/.test(html),
+      "R8.10 no contact actions (page carries headline only)",
+      !/href="mailto:[^"]+@/.test(html),
     );
   }
+  // v4.2 — the CV button is removed at the owner's request (R14.1–R14.2
+  // retire). Asserted absent so it cannot quietly return.
+  check(route, "v4.2 no CV link", !/href="\/cv\.pdf"/.test(html));
 
   // R29.7 — the skip link must be the *first* focusable element, not merely
   // present, or it lands after other controls.
@@ -398,9 +391,10 @@ check(
   /id="trajectory"[\s\S]*?href="\/work\?year=\d{4}"/.test(markup),
 );
 
-// v4.1 — interactive-portfolio: hero "View work" CTA; case studies end on a
-// next step (next project + contact).
-check("/", "v4.1 hero has a View work link", /id="home"[\s\S]*?href="#work"/.test(markup));
+// v4.1 — interactive-portfolio: case studies end on a next step (next project
+// + contact). (v4.2: the hero "View work" link was removed at the owner's
+// request.)
+check("/", "v4.2 hero has no View work link", !/View work/.test(markup));
 {
   const cs = caseStudyMarkup;
   const end = cs.slice(cs.indexOf('id="case-end-heading"'));

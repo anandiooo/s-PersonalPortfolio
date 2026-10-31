@@ -1,6 +1,4 @@
 import Image from "next/image";
-import Link from "next/link";
-
 import { ContactActions } from "@/components/layout/ContactActions";
 import { isPlaceholderSrc } from "@/lib/placeholder";
 import { site } from "@site";
@@ -93,36 +91,9 @@ export function Hero() {
             </p>
           </div>
 
-          <p className="max-w-[var(--measure)]">
-            <Link
-              href={site.currentBuild.href}
-              className="text-accent underline underline-offset-2"
-            >
-              {site.currentBuild.text}
-            </Link>
-          </p>
-
-          {/*
-            R8.2 — email and CV read as actions, not links. All three actions
-            come from the shared group so the hero cannot drift from the contact
-            section and the 404; before v3.4 this markup hand-rolled a plain
-            GitHub link beside two buttons.
-          */}
+          {/* R8.2 - the shared contact actions (v4.2: name, role, contact). */}
           <ContactActions emphasis />
-
-          {/* interactive-portfolio hero formula: a "View work" CTA beside
-              Contact. A quiet text link so Email stays the one filled action. */}
-          <p>
-            <a
-              href="#work"
-              className="hover:decoration-accent text-text inline-flex min-h-11 items-center gap-s-2 text-step-0 font-medium underline decoration-1 underline-offset-4"
-            >
-              {site.heroWorkLabel}
-              <span aria-hidden="true">↓</span>
-            </a>
-          </p>
         </div>
-
         {/*
           The portrait. Sized to match the About section's old rule — 240px is
           where a face stops reading as an avatar and starts reading as a
