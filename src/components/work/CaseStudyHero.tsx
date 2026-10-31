@@ -116,6 +116,7 @@ export function CaseStudyHero({
                 href={href}
                 target="_blank"
                 rel="noopener noreferrer"
+                aria-label={`${linkLabel(key)} for ${entry.title} (opens in a new tab)`}
                 className="hover:decoration-accent inline-flex min-h-11 items-center text-step-0 underline decoration-1 underline-offset-4"
               >
                 {linkLabel(key)} <span aria-hidden="true">↗</span>

@@ -61,7 +61,7 @@ export function ContactSection({
         </p>
       </div>
 
-      <ContactActions />
+      <ContactActions emphasis />
     </section>
   );
 }

@@ -65,7 +65,7 @@ export function Button({
       <a
         href={href}
         className={classes}
-        aria-label={ariaLabel}
+        aria-label={ariaLabel ? `${ariaLabel} (opens in a new tab)` : undefined}
         target="_blank"
         rel="noopener noreferrer"
       >

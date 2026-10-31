@@ -108,7 +108,7 @@ export function Hero() {
             section and the 404; before v3.4 this markup hand-rolled a plain
             GitHub link beside two buttons.
           */}
-          <ContactActions />
+          <ContactActions emphasis />
         </div>
 
         {/*

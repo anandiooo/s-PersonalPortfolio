@@ -157,6 +157,9 @@ export const site = {
   contact: {
     headline: "Let's build something that ships.",
     body: "Whether it is an AI system, a product idea, or a problem that needs measuring — tell me what you are working on.",
+    /** v4.0 — the primary action's visible label (buttons.md › Content). */
+    emailLabel: "Email me",
+    cvLabel: "CV",
   },
 
   /** `/work` — page metadata, its OG card and its h1 (§10). */

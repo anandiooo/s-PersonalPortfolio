@@ -257,6 +257,15 @@ for (const { route, file, indexable, chrome, contact } of ROUTES) {
     unsafe.slice(0, 2).join(" "),
   );
 
+  // ---- v4.0 — every new-tab link says so in its accessible name ----------
+  const newTab = tags(html, "a").filter((t) => /target="_blank"/.test(t));
+  check(
+    route,
+    "v4.0 new-tab links announce it",
+    newTab.every((t) => /aria-label="[^"]*\(opens in a new tab\)"/.test(t)),
+    newTab.filter((t) => !/opens in a new tab/.test(t)).slice(0, 1).join(" "),
+  );
+
   // ---- R32.1 no third-party anything --------------------------------------
   const thirdParty = [
     ...html.matchAll(/<script\b[^>]*src="(https?:[^"]+)"/g),
