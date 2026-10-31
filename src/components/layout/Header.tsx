@@ -91,16 +91,11 @@ export function Header({
     tracked && tracked.path === pathname ? tracked.id : null;
 
   /**
-   * R8.6 — the scroll-spy. An IntersectionObserver rather than a scroll
-   * listener: it fires only when a boundary is crossed, and R27.2 forbids the
-   * kind of scroll handling that would justify the cost of one.
-   *
-   * The band is a thin strip just under the bar (`rootMargin` top `-56px`,
-   * bottom `-70%`), so "active" means "the section currently under the bar"
-   * rather than "a section that is on screen somewhere". Intersecting ids are
-   * tracked in a Set because the callback only reports entries that *changed* —
-   * filtering the callback's own entries would lose a section that is still in
-   * the band but did not move this frame.
+   * R8.6 — the scroll-spy. On every scroll (throttled to one read per frame)
+   * it picks the section whose top is closest to, but not past, the line just
+   * under the bar. That is robust to sections of wildly different heights: the
+   * tall hero no longer stays active once Work's heading scrolls under the bar,
+   * which the previous IntersectionObserver band got wrong.
    */
   useEffect(() => {
     if (!isHome) return;
@@ -110,33 +105,32 @@ export function Header({
     );
     if (sections.length === 0) return;
 
-    const inBand = new Set<string>();
+    let frame = 0;
+    const line = HEADER_PX + 4; // the active line, just under the bar
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) inBand.add(entry.target.id);
-          else inBand.delete(entry.target.id);
-        }
+    const read = () => {
+      frame = 0;
+      // The last section whose top has reached the line. Default to the first,
+      // so the top of the page lights Home.
+      let current = sections[0].id;
+      for (const section of sections) {
+        if (section.getBoundingClientRect().top <= line) current = section.id;
+      }
+      setTracked({ path: pathname, id: current });
+    };
 
-        // Two sections can share the band on a short viewport. The topmost wins,
-        // read off the DOM rather than from this array, so the answer does not
-        // depend on NAV being in document order — it is in R8.5's order, which
-        // is a different thing.
-        const topmost = [...inBand]
-          .map((id) => document.getElementById(id))
-          .filter((el): el is HTMLElement => el !== null)
-          .sort(
-            (a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top,
-          )[0];
+    const onScroll = () => {
+      if (frame === 0) frame = requestAnimationFrame(read);
+    };
 
-        setTracked({ path: pathname, id: topmost?.id ?? null });
-      },
-      { rootMargin: `-${HEADER_PX}px 0px -70% 0px` },
-    );
-
-    for (const section of sections) observer.observe(section);
-    return () => observer.disconnect();
+    read();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
+    return () => {
+      if (frame) cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
   }, [isHome, pathname]);
 
   /**
