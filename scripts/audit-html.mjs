@@ -455,6 +455,29 @@ if (check("/robots.txt", "R31.3 generated", fs.existsSync(robots))) {
   check("/robots.txt", "R31.3 references the sitemap", /[Ss]itemap:/.test(txt));
 }
 
+// ---- v4.0 — /work filters (HIG: color.md, segmented-controls.md, loading.md)
+{
+  const work = fs
+    .readFileSync(path.join(APP, "work.html"), "utf8")
+    .replace(/<script\b[\s\S]*?<\/script>/g, "");
+  check(
+    "/work",
+    "v4.0 one navigation landmark (filters are groups, not nav)",
+    (work.match(/<nav\b/g) ?? []).length === 1,
+  );
+  check(
+    "/work",
+    "v4.0 two labelled filter groups",
+    (work.match(/role="group"[^>]*aria-labelledby=/g) ?? []).length === 2,
+  );
+  check(
+    "/work",
+    "v4.0 prerendered fallback selects no chip",
+    !/aria-current="true"/.test(work),
+  );
+  check("/work", "v4.0 prerendered grid is aria-busy", /aria-busy="true"/.test(work));
+}
+
 // ---- v4.0 — system display settings (accessibility.md › Vision) ----------
 {
   const cssDir = path.join(STATIC_DIR, "static", "chunks");

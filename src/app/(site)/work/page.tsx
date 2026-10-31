@@ -41,6 +41,7 @@ export default function WorkIndexPage() {
               years={years}
               types={types}
               filters={{ year: null, type: null }}
+              pending
             />
           }
         >

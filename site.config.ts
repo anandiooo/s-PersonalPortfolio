@@ -164,6 +164,14 @@ export const site = {
     title: "All work",
     description:
       "Every project, newest first — filterable by year and type.",
+    filterYear: "Year",
+    filterType: "Type",
+    allYears: "All years",
+    allTypes: "All types",
+    empty: "No projects match these filters.",
+    clear: "Clear filters",
+    /** Link from the home Work section to `/work`. */
+    homeLink: "Filter all work by year and type",
   },
 
   // TODO(mock): real mailbox. Left as the RFC 2606 reserved domain rather than a
