@@ -1,8 +1,6 @@
-"use client";
-
-import { BreadcrumbProvider } from "@/components/layout/BreadcrumbContext";
-import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
+import { Header } from "@/components/layout/Header";
+import { getAllWork } from "@/lib/content";
 
 /**
  * Site chrome — SRS §8, R8.1, R8.9.
@@ -19,32 +17,23 @@ import { Footer } from "@/components/layout/Footer";
  * That is a deliberate departure from R8.1/R8.9 as written; it is recorded in
  * `docs/status.md`, not hidden.
  *
- * ---------------------------------------------------------------------------
- * This returns a FRAGMENT, deliberately, and must keep doing so.
+ * A server component (§25): only `Header` is client. The case-study titles are
+ * read here and handed to it, so the breadcrumb is in the prerendered HTML.
  *
- * `<body>` is `flex min-h-dvh flex-col` and `Header` is `sticky top-0`. A
- * wrapper element would become body's only flex child: `flex-1` would then
- * resolve inside that wrapper instead of against the viewport, and `sticky`
- * would resolve against a new containing block. A fragment keeps body's
- * children as `Header`, `main`, `footer` — the same DOM as before this layout
- * existed.
- * ---------------------------------------------------------------------------
+ * This returns a FRAGMENT, deliberately. `<body>` is `flex min-h-dvh flex-col`
+ * and `Header` is `sticky top-0`; a wrapper element would become body's only
+ * flex child and break both.
  */
-export default function SiteLayout({
-  children,
-  modal,
-}: {
-  children: React.ReactNode;
-  modal?: React.ReactNode;
-}) {
+export default function SiteLayout({ children }: LayoutProps<"/">) {
+  const titles = Object.fromEntries(
+    getAllWork().map((entry) => [entry.slug, entry.title]),
+  );
+
   return (
-    <BreadcrumbProvider>
-      <>
-        <Header />
-        {children}
-        {modal}
-        <Footer />
-      </>
-    </BreadcrumbProvider>
+    <>
+      <Header titles={titles} />
+      {children}
+      <Footer />
+    </>
   );
 }

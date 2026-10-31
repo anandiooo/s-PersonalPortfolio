@@ -1,6 +1,5 @@
 import { notFound } from "next/navigation";
 
-import { CaseStudyBreadcrumb } from "@/components/work/CaseStudyBreadcrumb";
 import { CaseStudyContent } from "@/components/work/CaseStudyContent";
 import { getAllSlugs, getWorkBySlug } from "@/lib/content";
 import { buildMetadata } from "@/lib/metadata";
@@ -53,7 +52,6 @@ export default async function CaseStudyPage({
       id="main"
       className="mx-auto w-full max-w-[var(--page)] flex-1 px-s-6 py-s-16"
     >
-      <CaseStudyBreadcrumb title={entry.title} />
       <CaseStudyContent entry={entry} headingLevel={1} />
     </main>
   );

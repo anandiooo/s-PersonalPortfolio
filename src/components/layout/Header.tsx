@@ -4,7 +4,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
-import { useBreadcrumb } from "@/components/layout/BreadcrumbContext";
 
 /**
  * Site navigation — SRS §8.1, R8.4, R8.5, R8.6, R8.7, R28.7, and R8.13 (v3.0).
@@ -61,10 +60,14 @@ const NAV = [
  */
 const HEADER_PX = 56;
 
-export function Header() {
+export function Header({
+  titles,
+}: {
+  /** slug → title for every case study, from the server layout. */
+  titles: Record<string, string>;
+}) {
   const pathname = usePathname();
   const isHome = pathname === "/";
-  const { items: breadcrumb } = useBreadcrumb();
 
   const [tracked, setTracked] = useState<{
     path: string;
@@ -136,124 +139,80 @@ export function Header() {
     return () => observer.disconnect();
   }, [isHome, pathname]);
 
-  // On a case study the bar becomes: Home — Work / {Chiro} — About
-  // Work and title read as one unit (no slash before Work unless it IS the breadcrumb).
-  const isCaseStudy = pathname.startsWith("/work/") && pathname !== "/work";
-  const caseStudyTitle = isCaseStudy && breadcrumb.length > 0 ? breadcrumb[0]?.label ?? null : null;
-
-  if (caseStudyTitle) {
-    return (
-      <nav
-        aria-label="Main"
-        className="sticky top-0 z-50 bg-bg/85 border-border border-b backdrop-blur"
-      >
-        <ol className="mx-auto justify-center flex w-full max-w-[var(--page)] flex-wrap items-stretch gap-s-1 px-s-6">
-          {/* Home */}
-          <li className="flex min-h-14 items-center">
-            <Link
-              href="/"
-              className="text-text-muted hover:text-text flex min-h-14 items-center px-s-3 text-step-n1 no-underline transition-colors duration-200 ease-out"
-            >
-              Home
-            </Link>
-          </li>
-          {/* Work / Chiro — one unit, slash between */}
-          <li className="flex min-h-14 items-center gap-s-1 text-step-n1">
-            <Link
-              href="/#work"
-              className="text-text-muted hover:text-text flex min-h-14 items-center px-s-3 no-underline transition-colors duration-200 ease-out"
-            >
-              Work
-            </Link>
-            <span className="text-text-muted" aria-hidden="true">/</span>
-            <span
-              aria-current="page"
-              className="text-text flex min-h-14 items-center px-s-3 font-semibold"
-            >
-              {caseStudyTitle}
-            </span>
-          </li>
-          {/* About */}
-          <li className="flex min-h-14 items-center">
-            <Link
-              href="/#about"
-              className="text-text-muted hover:text-text flex min-h-14 items-center px-s-3 text-step-n1 no-underline transition-colors duration-200 ease-out"
-            >
-              About
-            </Link>
-          </li>
-        </ol>
-      </nav>
-    );
-  }
+  /**
+   * On a case study the Work item gains the entry's title: Home  Work / Chiro
+   * About. The title comes from `titles`, built on the server in
+   * `(site)/layout.tsx`, so it is in the prerendered HTML and never flashes in
+   * after hydration (and still shows with JavaScript disabled).
+   */
+  const caseSlug = pathname.startsWith("/work/") ? pathname.slice(6) : null;
+  const caseStudyTitle = caseSlug ? (titles[caseSlug] ?? null) : null;
 
   return (
     <nav
       aria-label="Main"
-      className={[
-        // R8.4 — sticky top bar. Carries its background at all times; it is the
-        // site's single translucency.
-        "sticky top-0 z-50",
-        "bg-bg/85 border-border border-b backdrop-blur",
-      ].join(" ")}
+      // R8.4 — sticky top bar; the site's single translucency.
+      className="bg-bg/85 border-border sticky top-0 z-50 border-b backdrop-blur"
     >
-      <ul className="mx-auto justify-center flex w-full max-w-[var(--page)] flex-wrap items-stretch gap-s-1 px-s-6">
+      <ul className="mx-auto flex w-full max-w-[var(--page)] flex-wrap items-stretch justify-center gap-s-1 px-s-6">
         {NAV.map((item) => {
-          /**
-           * On `/` an in-page anchor, anywhere else the same anchor reached
-           * through the home route. Rendered as a plain `<a>` on `/` so the jump
-           * is the browser's own — smooth via `scroll-behavior`, and working
-           * with JavaScript disabled (R29.8). Off `/` it is a `Link`, so
-           * returning to the page is a soft navigation.
-           */
+          // On `/` a plain in-page anchor (works without JS, R29.8); elsewhere a
+          // Link back to the home section.
           const href = isHome ? `#${item.id}` : `/#${item.id}`;
 
-          /**
-           * R8.6 — on `/` the active item is the section in view; elsewhere it
-           * is the route being read. `/work/[slug]` counts as Work: a case study
-           * is what the Work section links to.
-           */
+          // R8.6 — on `/` the section in view; elsewhere the route being read.
+          // On a case study the title carries `aria-current`, not Work.
           const active = isHome
             ? activeSection === item.id
-            : pathname === `/${item.id}` ||
-              pathname.startsWith(`/${item.id}/`);
+            : !caseStudyTitle &&
+              (pathname === `/${item.id}` || pathname.startsWith(`/${item.id}/`));
 
           const className = [
-            // R28.7 — a full-height tap target, never below 44px.
+            // R28.7 — full-height tap target.
             "flex min-h-14 items-center px-s-3",
             "text-step-n1 no-underline transition-colors duration-200 ease-out",
-            // R8.6 / R29.9 — weight and an underline carry the active state, so
-            // it never rests on colour alone.
+            // R29.9 — weight and underline, never colour alone.
             active
               ? "text-text font-semibold underline decoration-2 underline-offset-4"
               : "text-text-muted hover:text-text",
           ].join(" ");
 
-          return (
-            <li key={item.id}>
-              {isHome ? (
-                // `aria-current="location"` rather than `"page"`: the link names
-                // a place within this page, which is exactly what that token is
-                // for. Off `/` the same item leads to a different route, so
-                // `"page"` is the honest one there.
-                <a
-                  href={href}
-                  aria-current={active ? "location" : undefined}
-                  className={className}
-                >
-                  {item.label}
-                </a>
-              ) : (
-                <Link
-                  href={href}
-                  aria-current={active ? "page" : undefined}
-                  className={className}
-                >
-                  {item.label}
-                </Link>
-              )}
-            </li>
+          const link = isHome ? (
+            <a
+              href={href}
+              aria-current={active ? "location" : undefined}
+              className={className}
+            >
+              {item.label}
+            </a>
+          ) : (
+            <Link
+              href={href}
+              aria-current={active ? "page" : undefined}
+              className={className}
+            >
+              {item.label}
+            </Link>
           );
+
+          if (item.id === "work" && caseStudyTitle) {
+            return (
+              <li key={item.id} className="flex items-center gap-s-1">
+                {link}
+                <span className="text-text-muted text-step-n1" aria-hidden="true">
+                  /
+                </span>
+                <span
+                  aria-current="page"
+                  className="text-text flex min-h-14 items-center px-s-3 text-step-n1 font-semibold"
+                >
+                  {caseStudyTitle}
+                </span>
+              </li>
+            );
+          }
+
+          return <li key={item.id}>{link}</li>;
         })}
       </ul>
     </nav>
