@@ -101,6 +101,82 @@ export function personJsonLd() {
       "@type": "CollegeOrUniversity",
       name: site.education.institution,
     },
-    sameAs: [site.socials.github, site.socials.linkedin],
+    sameAs: [site.socials.github, site.socials.linkedin, site.socials.instagram],
   };
+}
+
+/** Absolute URL on the production origin, for structured data. */
+export function absoluteUrl(path: string): string {
+  return `${site.url}${path.startsWith("/") ? path : `/${path}`}`;
+}
+
+/** Fields of a work entry the case-study JSON-LD reads. */
+type CaseStudyLdInput = {
+  slug: string;
+  title: string;
+  shortDescription: string;
+  startDate: string;
+  endDate: string | null;
+  cover: string;
+  technologies: readonly string[];
+};
+
+/** v3.9 — `CreativeWork` for `/work/[slug]`, authored by the site's Person. */
+export function caseStudyJsonLd(entry: CaseStudyLdInput) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "CreativeWork",
+    name: entry.title,
+    description: entry.shortDescription,
+    url: absoluteUrl(`/work/${entry.slug}`),
+    image: absoluteUrl(entry.cover),
+    dateCreated: entry.startDate,
+    ...(entry.endDate ? { dateModified: entry.endDate } : {}),
+    ...(entry.technologies.length > 0
+      ? { keywords: entry.technologies.join(", ") }
+      : {}),
+    author: { "@type": "Person", name: site.name, url: site.url },
+  };
+}
+
+/** v3.9 — `BreadcrumbList` from root-relative `{ name, path }` items. */
+export function breadcrumbJsonLd(items: readonly { name: string; path: string }[]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: items.map((item, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      name: item.name,
+      item: absoluteUrl(item.path),
+    })),
+  };
+}
+
+/** v3.9 — `CollectionPage` for `/work`, listing every case study in order. */
+export function workCollectionJsonLd(
+  entries: readonly { slug: string; title: string }[],
+) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    name: site.workArchive.title,
+    description: site.workArchive.description,
+    url: absoluteUrl("/work"),
+    mainEntity: {
+      "@type": "ItemList",
+      numberOfItems: entries.length,
+      itemListElement: entries.map((entry, i) => ({
+        "@type": "ListItem",
+        position: i + 1,
+        name: entry.title,
+        url: absoluteUrl(`/work/${entry.slug}`),
+      })),
+    },
+  };
+}
+
+/** Serialises JSON-LD for an inline <script>, escaping `<` (XSS guard). */
+export function serializeJsonLd(data: unknown): string {
+  return JSON.stringify(data).replace(/</g, "\\u003c");
 }

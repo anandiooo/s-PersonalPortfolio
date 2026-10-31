@@ -1,8 +1,9 @@
 import { notFound } from "next/navigation";
 
 import { CaseStudyContent } from "@/components/work/CaseStudyContent";
+import { JsonLd } from "@/components/seo/JsonLd";
 import { getAllSlugs, getWorkBySlug } from "@/lib/content";
-import { buildMetadata } from "@/lib/metadata";
+import { breadcrumbJsonLd, buildMetadata, caseStudyJsonLd } from "@/lib/metadata";
 
 /**
  * Case study — SRS §11 / R7.1 / R7.2.
@@ -52,6 +53,14 @@ export default async function CaseStudyPage({
       id="main"
       className="mx-auto w-full max-w-[var(--page)] flex-1 px-s-6 py-s-16"
     >
+      <JsonLd data={caseStudyJsonLd(entry)} />
+      <JsonLd
+        data={breadcrumbJsonLd([
+          { name: "Home", path: "/" },
+          { name: "Work", path: "/work" },
+          { name: entry.title, path: `/work/${entry.slug}` },
+        ])}
+      />
       <CaseStudyContent entry={entry} headingLevel={1} />
     </main>
   );

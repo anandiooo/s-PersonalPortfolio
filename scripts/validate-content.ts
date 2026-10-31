@@ -21,6 +21,7 @@ import {
   getPhotos,
   getPreviewWork,
 } from "../src/lib/content.ts";
+import { site } from "../site.config.ts";
 
 /** R13.1 — the About page's word range. */
 const ABOUT_MIN_WORDS = 200;
@@ -172,6 +173,15 @@ try {
 
   if (about.body.includes(MOCK_MARKER)) {
     warnings.push("content/about.mdx still contains preview copy (R13.1)");
+  }
+
+  // R31.1 — canonical, OG, sitemap and JSON-LD URLs are all built from
+  // `site.url`. A warning, never a failure, so previews still build.
+  const host = new URL(site.url).hostname;
+  if (host === "example.com" || host.endsWith(".example.com")) {
+    warnings.push(
+      `site.url is still "${site.url}" — every canonical, OG, sitemap and JSON-LD URL points at it; set the production origin in site.config.ts`,
+    );
   }
 
   // Report

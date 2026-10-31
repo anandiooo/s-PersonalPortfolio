@@ -3,6 +3,7 @@ import { Hero } from "@/components/home/Hero";
 import { Trajectory } from "@/components/home/Trajectory";
 import { WorkSection } from "@/components/home/WorkSection";
 import { ContactSection } from "@/components/layout/ContactSection";
+import { JsonLd } from "@/components/seo/JsonLd";
 import { buildMetadata, personJsonLd } from "@/lib/metadata";
 import { site } from "@site";
 
@@ -49,12 +50,7 @@ export default function Home() {
         value here comes from site.config.ts, but the escape costs nothing and
         keeps the pattern correct if a field ever carries user-supplied text.
       */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(personJsonLd()).replace(/</g, "\\u003c"),
-        }}
-      />
+      <JsonLd data={personJsonLd()} />
 
       {/* The anchor the navbar's Home item targets. On a page this long, "go
           home" and "go to the top" are the same request. */}

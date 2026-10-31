@@ -1,9 +1,10 @@
 import { Suspense } from "react";
 
 import { ArchiveView } from "@/components/work/ArchiveView";
+import { JsonLd } from "@/components/seo/JsonLd";
 import { WorkArchive } from "@/components/work/WorkArchive";
 import { getAllTypes, getAllWork, getAllYears, toArchiveItem } from "@/lib/content";
-import { buildMetadata } from "@/lib/metadata";
+import { buildMetadata, workCollectionJsonLd } from "@/lib/metadata";
 import { site } from "@site";
 
 /**
@@ -26,6 +27,7 @@ export default function WorkIndexPage() {
 
   return (
     <main id="main" className="mx-auto w-full max-w-[var(--page)] flex-1 px-s-6 py-s-16">
+      <JsonLd data={workCollectionJsonLd(entries)} />
       <div className="flex flex-col gap-s-12">
         <header className="flex flex-col gap-s-4">
           <h1 className="text-step-4 font-semibold tracking-tight">{site.workArchive.title}</h1>

@@ -100,5 +100,5 @@ export function proxy(request: NextRequest) {
  * No route in §7 contains a dot, so this cannot swallow a real page.
  */
 export const config = {
-  matcher: "/((?!_next/|og/|.*\\.[a-z0-9]+$).*)",
+  matcher: "/((?!_next/|og/|apple-icon|.*\\.[a-z0-9]+$).*)",
 };
