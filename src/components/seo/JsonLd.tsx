@@ -1,10 +1,6 @@
 import { serializeJsonLd } from "@/lib/metadata";
 
-/**
- * Inline structured data (R31.4). A plain <script>, not next/script: JSON-LD is
- * not executable. Every value comes from site.config.ts or frontmatter, and `<`
- * is escaped regardless.
- */
+/** Facts for search engines. The browser never runs this script. */
 export function JsonLd({ data }: { data: unknown }) {
   return (
     <script

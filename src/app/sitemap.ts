@@ -3,48 +3,13 @@ import type { MetadataRoute } from "next";
 import { getAllWork } from "@/lib/content";
 import { site } from "@site";
 
-/**
- * Sitemap — SRS R31.3.
- *
- * Generated from content, so a new entry appears here without anyone editing
- * this file (R21.1). Priority reflects §3's audience ranking rather than any
- * guess at search weighting: the case studies are what a recruiter is here for,
- * and §31 says explicitly not to over-invest in SEO.
- *
- * `/404` is deliberately absent — it is not a page to index.
- *
- * v3.0 — `/work` and `/about` were dropped. Both now 301 to an anchor on `/`, a
- * URL that is already the first entry below; listing them would advertise two
- * redirects as if they were destinations. The case-study entries stay exactly as
- * they were: R31.1's per-entry card is the reason this site has a sitemap at
- * all, and v3.0 deliberately left `/work/[slug]` a real route so those URLs keep
- * working.
- *
- * v3.4 — `/photography` goes the same way as the other two. It 301s to `/#about`
- * now that photography is a paragraph inside About, so the last entry here is
- * gone and the sitemap is `/` plus the case studies.
- *
- * v3.9 - `/work` came back as the filterable archive; v4.6 retired it again
- * and moved case studies to the site root, which is what is listed below.
- */
-
-function lastModified(startDate: string, endDate: string | null): string {
-  return `${endDate ?? startDate}-01`;
-}
-
+/** The home page and every project. A new project appears by itself. */
 export default function sitemap(): MetadataRoute.Sitemap {
-  const entries = getAllWork();
-
   return [
-    {
-      url: `${site.url}/`,
-      changeFrequency: "monthly",
-      priority: 1,
-    },
-    // v4.6 — case studies live at the site root (`/[slug]`); `/work` is retired.
-    ...entries.map((entry) => ({
+    { url: `${site.url}/`, changeFrequency: "monthly", priority: 1 },
+    ...getAllWork().map((entry) => ({
       url: `${site.url}/${entry.slug}`,
-      lastModified: lastModified(entry.startDate, entry.endDate),
+      lastModified: `${entry.endDate ?? entry.startDate}-01`,
       changeFrequency: "yearly" as const,
       priority: 0.8,
     })),

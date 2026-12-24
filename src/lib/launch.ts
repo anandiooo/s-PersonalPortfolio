@@ -1,23 +1,6 @@
-/**
- * Launch blockers — everything that must be replaced before the site goes
- * live (§39.1: the highest-rated risk is shipping with stubs).
- *
- * One pure function, so `scripts/validate-content.ts` and the tests share it.
- * The script runs directly in Node (native type stripping), so this module
- * uses relative `.ts` imports only — no `@/` or `@site` aliases.
- *
- * The signals are deliberate markers, not visible wording: the preview
- * content is written to look finished, so a check that read the rendered
- * text would go quiet exactly when it matters.
- *   - `MOCK DATA` — the marker each preview file carries in an MDX comment.
- *   - `placeholder-*.svg` — the generated covers and portrait.
- *   - `example.com` — the RFC 2606 domain `site.url` starts on.
- *
- * Whether a blocker fails the build or only warns is the caller's decision
- * (production deploys fail; see validate-content.ts).
- */
 import { isPlaceholderSrc } from "./placeholder.ts";
 
+/** A preview text carries this in a comment, however finished it looks. */
 export const MOCK_MARKER = "MOCK DATA";
 
 export type LaunchInput = {
@@ -36,6 +19,10 @@ export type LaunchInput = {
   siteUrl: string;
 };
 
+/**
+ * Everything that has to be replaced or checked before the site goes live.
+ * `scripts/validate-content.ts` stops a live build on it and warns on a preview.
+ */
 export function findLaunchBlockers({
   entries,
   aboutBody,
@@ -65,7 +52,7 @@ export function findLaunchBlockers({
   }
 
   if (aboutBody.includes(MOCK_MARKER)) {
-    blockers.push("content/about.mdx still contains preview copy (R13.1)");
+    blockers.push("content/about.mdx still contains preview copy");
   }
 
   const host = new URL(siteUrl).hostname;
@@ -78,7 +65,7 @@ export function findLaunchBlockers({
   return blockers;
 }
 
-/** Mockups a live build leaves out, so a missing picture is never a surprise. */
+/** What a live build leaves out, so a missing picture is never a surprise. */
 export function findHiddenMocks({
   entries,
   portrait,

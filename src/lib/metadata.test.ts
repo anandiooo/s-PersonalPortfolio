@@ -67,7 +67,6 @@ describe("structured data", () => {
     const ld = caseStudyJsonLd(entry);
     expect(ld["@type"]).toBe("CreativeWork");
     expect(isAbsolute(ld.url)).toBe(true);
-    // v4.6 — case studies live at the site root, not under /work.
     expect(ld.url).toBe(`${site.url}/chiro`);
     expect(isAbsolute(ld.image)).toBe(true);
     expect(ld.keywords).toBe("Python, ONNX");

@@ -1,11 +1,4 @@
-/**
- * External evidence links on work entries (§17.1 `links`).
- *
- * No imports, so client components (WorkArchive → WorkCard) can use it without
- * pulling the content layer across the server/client boundary.
- */
-
-/** Human labels for frontmatter link keys. Unknown keys fall back to the key. */
+/** What the links of a project are called. */
 export const LINK_LABELS: Record<string, string> = {
   live: "Live",
   github: "See the code",
@@ -18,16 +11,12 @@ export function linkLabel(key: string): string {
   return LINK_LABELS[key] ?? key.charAt(0).toUpperCase() + key.slice(1);
 }
 
-/**
- * A link still pointing at a mock target. These are hidden rather than rendered
- * as dead links; repointing the frontmatter at the real URL brings them back
- * with no code change.
- */
+/** A link nobody has filled in yet. It is hidden instead of leading nowhere. */
 export function isPlaceholderHref(href: string): boolean {
   return /^https?:\/\/(www\.)?github\.com\/placeholder(\/|$)/i.test(href);
 }
 
-/** Non-empty, non-placeholder links as `[key, href]` pairs, in frontmatter order. */
+/** The links that can be shown, in the order of the content file. */
 export function visibleLinks(
   links: Record<string, string | null | undefined>,
 ): [string, string][] {

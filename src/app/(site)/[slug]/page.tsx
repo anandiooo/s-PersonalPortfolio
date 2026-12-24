@@ -10,24 +10,12 @@ import {
   caseStudyJsonLd,
 } from "@/lib/metadata";
 
-/**
- * Case study — SRS §11 / R7.1 / R7.2 (v4.6).
- *
- * Full-page case study at the site root (`/[slug]`). The `/work` archive route
- * is retired; this is the only project route. Slug collisions with reserved
- * paths are caught at build time in `loadWork()` (content.ts).
- */
-
-/** R7.1 — every case study is prerendered at build time. */
+/** A project's own page, at `/<slug>`. All of them are built ahead of time. */
 export function generateStaticParams() {
   return getAllSlugs().map((slug) => ({ slug }));
 }
 
-/**
- * R7.2 — an unknown slug is a 404, not an on-demand render. `dynamicParams`
- * false means `/anything` 404s rather than rendering at request time; combined
- * with the reserved-slug guard, a root case study can never shadow a real route.
- */
+/** Any other address is a 404. */
 export const dynamicParams = false;
 
 export async function generateMetadata({ params }: PageProps<"/[slug]">) {
@@ -50,13 +38,9 @@ export default async function CaseStudyPage({ params }: PageProps<"/[slug]">) {
   const { slug } = await params;
   const entry = getWorkBySlug(slug);
 
-  // R7.2
   if (!entry) notFound();
 
   return (
-    // §27 page transition — the same fade as `/` (see `(site)/page.tsx`).
-    // v4.9 — the same page frame as every route: `pt-page` at the top and
-    // the section gap again before the footer.
     <ViewTransition enter="page" exit="page" default="none">
       {/* The street toy is as wide as the window; clip the scrollbar's width. */}
       <main id="main" className="flex-1 overflow-x-clip">
@@ -65,8 +49,6 @@ export default async function CaseStudyPage({ params }: PageProps<"/[slug]">) {
           <JsonLd
             data={breadcrumbJsonLd([
               { name: "Home", path: "/" },
-              // Work has no route of its own now — the breadcrumb points at the
-              // home section the case study was reached from.
               { name: "Projects", path: "/#work" },
               { name: entry.title, path: `/${entry.slug}` },
             ])}

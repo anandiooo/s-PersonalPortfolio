@@ -6,20 +6,9 @@ import matter from "gray-matter";
 import { aboutSchema, workSchema, type WorkFrontmatter } from "./schema.ts";
 
 /**
- * Content layer — SRS §24.
- *
- * R24.1 — every read happens at build time in server components. Nothing here
- * may be imported from a client component.
- * R24.2 — results are memoized per build, so the filesystem is read once.
- * R24.4 — MDX bodies are returned raw and compiled per-slug in the route, never
- * eagerly for every entry.
- */
-
-/**
- * The content layer is the only module the app imports content types from, so
- * the schema-inferred types are re-exported here rather than reached for in
- * `schema.ts` directly — `schema.ts` is also loaded by `scripts/`, outside the
- * `@/` alias, and a component importing it would couple the two entry points.
+ * Reads `content/` while the site is built, checks it against `schema.ts` and
+ * keeps the result. A mistake stops the build and names the file. Never import
+ * this in a client component.
  */
 export type { WorkFrontmatter, WorkStatus } from "./schema.ts";
 
@@ -28,18 +17,10 @@ export type WorkEntry = WorkFrontmatter & {
   body: string;
 };
 
-/** R24.3 — every validation failure names the file, the field and the reason. */
+/** Lists every mistake at once: the file, the field and what is wrong. */
 export class ContentValidationError extends Error {
-  /**
-   * Declared and assigned explicitly rather than as a parameter property
-   * (`constructor(readonly problems: ...)`).
-   *
-   * A parameter property is not erasable syntax, so Node's strip-only TypeScript
-   * support throws ERR_UNSUPPORTED_TYPESCRIPT_SYNTAX on it. This file is loaded
-   * by `scripts/validate-content.ts`, which `pnpm build` runs *before*
-   * `next build` — so the shorthand would fail the build before it started.
-   * The long form behaves identically and runs under plain `node`.
-   */
+  // Written out in full: plain Node runs this file too (scripts/), and it
+  // can't read the short form.
   readonly problems: readonly string[];
 
   constructor(problems: readonly string[]) {
@@ -94,8 +75,7 @@ function loadWork(): WorkEntry[] {
       continue;
     }
 
-    // The filename is the slug. Keeping them in lockstep means the route, the
-    // asset folder and the frontmatter can never disagree.
+    // The file name is the address.
     const expectedSlug = file.replace(/\.mdx$/, "");
     if (parsed.data.slug !== expectedSlug) {
       problems.push(
@@ -106,7 +86,7 @@ function loadWork(): WorkEntry[] {
     entries.push({ ...parsed.data, body: content });
   }
 
-  // R17.2 — duplicate slugs are a build failure.
+  // Two projects can't share an address.
   const seen = new Map<string, string>();
   for (const entry of entries) {
     const previous = seen.get(entry.slug);
@@ -119,27 +99,27 @@ function loadWork(): WorkEntry[] {
     }
   }
 
-  // R17.2 — a cover path that does not exist on disk fails the build. Checking
-  // it here means a missing image is caught by `pnpm build`, not by a visitor.
+  // A missing picture stops the build, so no visitor finds it.
   const publicDir = path.join(process.cwd(), "public");
   for (const entry of entries) {
     if (!entry.cover) continue;
     const coverPath = path.join(publicDir, entry.cover.replace(/^\//, ""));
     if (!fs.existsSync(coverPath)) {
       problems.push(
-        `${entry.slug}.mdx → cover: "${entry.cover}" does not exist (looked in public/). `,
+        `${entry.slug}.mdx → cover: "${entry.cover}" does not exist in public/`,
       );
     }
   }
 
   if (problems.length > 0) throw new ContentValidationError(problems);
 
-  // v4.6 — a root case study (`/[slug]`) must not shadow a real route. The
-  // generateStaticParams/dynamicParams pair keeps unknown paths 404ing, but a
-  // slug that *equals* a reserved path would win, so it is a build failure.
+  // Projects live at the root, so they can't take the address of a real page.
   const RESERVED = new Set([
     "work",
+    "projects",
     "about",
+    "contact",
+    "photography",
     "maintenance",
     "og",
     "sitemap.xml",
@@ -155,7 +135,7 @@ function loadWork(): WorkEntry[] {
     throw new ContentValidationError(
       collisions.map(
         (slug) =>
-          `${slug}.mdx → slug: "${slug}" collides with a reserved route; a root-level case study cannot use it`,
+          `${slug}.mdx → slug: "${slug}" is the address of another page`,
       ),
     );
   }
@@ -172,12 +152,11 @@ export function getAllWork(): WorkEntry[] {
   return loadWork();
 }
 
-/** §24.1 — null rather than a throw, so the route can call `notFound()` (R7.2). */
+/** Null when there is no such project, so the page can answer with a 404. */
 export function getWorkBySlug(slug: string): WorkEntry | null {
   return loadWork().find((entry) => entry.slug === slug) ?? null;
 }
 
-/** R7.1 / R7.2 — drives generateStaticParams, so unknown slugs 404 at build. */
 export function getAllSlugs(): string[] {
   return loadWork().map((entry) => entry.slug);
 }
@@ -224,15 +203,7 @@ export function getAbout(): {
   return { body: content, wordCount: countWords(content), parts };
 }
 
-/**
- * R13.1 — counts prose, not markup. Comments are guidance for the author,
- * headings are structure, and emphasis markers are punctuation; none of them
- * are words a reader sees.
- *
- * Both comment syntaxes are stripped: MDX expression comments are the only ones
- * that compile, and HTML comments are rejected by `scripts/validate-content.ts`,
- * but the count must not change depending on which one a draft happens to use.
- */
+/** Counts what a reader reads: no headings, comments or markup. */
 export function countWords(markdown: string): number {
   return markdown
     .replace(/<!--[\s\S]*?-->/g, " ")

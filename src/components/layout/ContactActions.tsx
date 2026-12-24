@@ -1,22 +1,5 @@
 import { site } from "@site";
 
-/**
- * R8.10 — email and profiles, all from site.config.ts. (v4.2: the CV button is
- * removed at the owner's request; R14.1–R14.2 retire.)
- *
- * v4.0 (HIG):
- *   - Email is the site's conversion path, so it is a labelled button, filled
- *     with the accent where the page asks for it (`emphasis`, Hero and
- *     Contact) — buttons.md › Style: "use style … to visually distinguish the
- *     preferred choice"; buttons.md › Content: text when it communicates more
- *     clearly than an icon. Elsewhere (footer, 404) it stays outlined.
- *   - Hover strengthens a control (fills the surface, darkens the edge) instead
- *     of fading its label to the muted colour.
- *   - One icon language (icons.md › Best practices): outline glyphs at 1.5
- *     stroke, brand marks filled, all at 20px.
- *   - Every new-tab link says so in its accessible name.
- */
-
 const ICON = "h-5 w-5 shrink-0";
 
 function MailIcon() {
@@ -81,16 +64,16 @@ function InstagramIcon() {
   );
 }
 
-// §27 hover/focus CSS, 150ms ease-out (R27.1). `active:scale-[0.97]` is the
-// press feedback. Tailwind v4's `scale-*` sets the `scale` property, so that is
-// what is transitioned; the row around it does not reflow.
 const BASE =
   "inline-flex h-11 items-center justify-center rounded-full border no-underline transition-[color,background-color,border-color,scale] duration-150 ease-out motion-safe:active:scale-[0.97]";
 const QUIET = `${BASE} border-border text-text hover:border-text hover:bg-surface`;
 const PILL = "gap-s-2 px-s-4 text-step-n1 font-medium";
 
-/** `address` writes the address on the email button, for people whose email
-    lives in a browser tab and not in an app that `mailto:` can open. */
+/**
+ * Email and profiles, from site.config.ts. `address` writes the address on the
+ * email button, for people whose email lives in a browser tab and not in an app
+ * that `mailto:` can open.
+ */
 export function ContactActions({ address }: { address?: boolean }) {
   const socials = [
     {
@@ -121,10 +104,7 @@ export function ContactActions({ address }: { address?: boolean }) {
           className={`${BASE} ${PILL} bg-text border-text text-bg hover:bg-bg hover:text-text forced-colors:border-[ButtonText]`}
         >
           <MailIcon />
-          {/* The label is trimmed to its cap height and baseline, so the
-              visible letters (not the font's line box, which carries extra
-              room above them) are what `items-center` centres. Browsers
-              without `text-box` keep the old layout. */}
+          {/* Trimmed to its letters, so the label and the icon line up. */}
           <span className="[text-box:trim-both_cap_alphabetic]">
             {address ? site.email : site.contact.emailLabel}
           </span>

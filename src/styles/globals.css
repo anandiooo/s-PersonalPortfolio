@@ -1,53 +1,25 @@
 @import "tailwindcss";
 @import "./toys.css";
 
-/* v4.0 — Reduce Transparency (accessibility.md › Vision, liquid-glass.md):
-   `reduce-transparency:` swaps the header's blur for an opaque fill.
-   `contrast-more:` and `forced-colors:` are built into Tailwind v4. */
+/* For people who asked their device for less transparency. */
 @custom-variant reduce-transparency (@media (prefers-reduced-transparency: reduce));
 
-/* ============================================================================
-   Design tokens — SRS §26.1
-   Declared verbatim under the names the spec uses, so R26.5 (tokens structured
-   for a later dark mode) is satisfied by redefining these six colour values
-   under a different selector. Nothing else needs to change.
-   ========================================================================= */
 :root {
-  /* v4.0 — light only, declared, so browser auto-darkening cannot recolour the
-     site. Dark mode was considered and declined (docs/status.md). */
+  /* Light only, so a browser can't darken the colours by itself. */
   color-scheme: light;
 
-  /* colour: white page, blue-black ink, one quiet grey. Every other colour
-     belongs to a toy and stays inside it (toys.css). */
+  /* White page, blue-black ink, one quiet grey. Every other colour belongs to a
+     toy and stays inside it (toys.css). */
   --bg: #ffffff;
   --surface: #f3f4f8;
   --text: #17182b;
   --text-muted: #595b73;
   --border: #d5d7e0;
 
-  /* type scale — 1.25 through --step-2, then ~1.333 above it (§26.1, amended
-     v2.1). The original 1.25 ratio ran the whole way up, which left --step-3
-     and --step-4 too close to separate a page heading from a card title; the
-     result was that R26.2 ("hierarchy MUST be carried by type scale and
-     spacing") was not actually met. Only the upper steps moved, so every body
-     and UI size — and therefore measure, contrast and the R9.1 fold — is
-     unchanged. */
   --step--1: 0.8rem;
   --step-0: 1rem;
   --step-1: 1.25rem;
-  --step-2: 1.563rem;
-  --step-3: 2.083rem;
-  --step-4: 2.777rem;
-  --step-5: 3.702rem;
 
-  /* Display step — at most one element per page (§26.1, amended v2.1).
-     Fluid because a size that fits 375px cannot be an apex at 1440px.
-     Both bounds and the preferred value's constant are rem, deliberately: a
-     vw-only expression ignores browser zoom, which would fail WCAG 1.4.4 and
-     the Dynamic Type principle. ~34px at 375px, ~54px at 1280px. */
-  --step-6: clamp(2.125rem, 1.6rem + 2.2vw, 3.375rem);
-
-  /* space (4px base) */
   --s-1: 0.25rem;
   --s-2: 0.5rem;
   --s-3: 0.75rem;
@@ -56,63 +28,37 @@
   --s-8: 2rem;
   --s-12: 3rem;
   --s-16: 4rem;
-  --s-24: 6rem;
-  --s-32: 8rem;
-  /* Between-section spacing (§26.1, amended v2.1 and v2.2). All four numbered
-     home sections use --s-40. The tighter grouping of the first two went in
-     v2.2: the 01–04 ordinals in the headings already declare four peers, so the
-     tighter pair was a second signal for the same thing. */
-  --s-40: 10rem;
-  --s-48: 12rem;
-
-  /* v4.9 — the page rhythm, one value per tier, used by every route so the
-     gaps no longer differ from page to page (docs/status.md):
-       --space-page     top of every page's content
-       --space-section  between the sections of a page, and before the footer
-     Inside a section the tiers are Tailwind steps: s-8 from a heading to its
-     content and between blocks, s-4 inside a block. The section gap is fluid:
-     6rem on a phone, 8rem from about 1080px up. */
+  /* The top of every page, and the space between its sections. */
   --space-page: var(--s-16);
   --space-section: clamp(6rem, 4.5rem + 4vw, 8rem);
 
   --radius: 20px;
-  /* Capsule radius for interactive targets only — buttons, chips, badges
-     (§26.1, amended v2.1). Surfaces keep --radius. Rounding only what fingers
-     touch is what keeps the page crisp while following the HIG convention for
-     controls. */
   --radius-pill: 999px;
-  --measure: 68ch; /* R11.4 / R28.6 — body copy never exceeds this */
-  /* The site's content column (§26.1, amended v3.2). One token because the
-     header, the footer and every content route share one frame: a page narrower
-     than the bar above it reads as a mistake, and three copies of a magic number
-     is how they drift apart. Narrowed from Tailwind's 5xl (64rem). */
+  /* The longest comfortable line of text, and the width of the page. */
+  --measure: 68ch;
   --page: 74rem;
+
+  /* Starts at once, then settles slowly. And: speeds up, then brakes. */
+  --ease-out-strong: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out-strong: cubic-bezier(0.65, 0, 0.35, 1);
 }
 
-/* v4.0 — Increase Contrast (accessibility.md › Vision: "provide a higher
-   contrast color scheme when the system setting Increase Contrast is on").
-   Muted text 7.39:1; borders 4.63:1 so every control edge clears 3:1. */
+/* For people who asked their device for more contrast. */
 @media (prefers-contrast: more) {
   :root {
-    --text-muted: #52525b;
-    --border: #71717a;
+    --text-muted: #45475c;
+    --border: #6b6e83;
   }
 }
 
-/* v4.0 — Windows High Contrast / forced colours. The browser repaints with
-   system colours; keep the focus ring in the system highlight colour. */
+/* For Windows high contrast. Outside the layers, so it wins everywhere. */
 @media (forced-colors: active) {
   :focus-visible {
     outline-color: Highlight;
   }
 }
 
-/* ============================================================================
-   Tailwind theme mapping — SRS §26 / §28
-   `@theme inline` re-exposes the tokens above as Tailwind utilities without
-   duplicating their values. Fonts live here only (not in :root) because the
-   values come from next/font; defining them in both places would be circular.
-   ========================================================================= */
+/* The values above as Tailwind classes, such as `text-step-1` and `px-s-6`. */
 @theme inline {
   --color-bg: var(--bg);
   --color-surface: var(--surface);
@@ -120,18 +66,13 @@
   --color-text-muted: var(--text-muted);
   --color-border: var(--border);
 
-  /* One self-hosted family (src/lib/fonts.ts). `font-mono` resolves to it too. */
+  /* One family for everything (src/lib/fonts.ts), code included. */
   --font-sans: var(--font-jakarta), system-ui, sans-serif;
   --font-mono: var(--font-jakarta), system-ui, sans-serif;
 
   --text-step-n1: var(--step--1);
   --text-step-0: var(--step-0);
   --text-step-1: var(--step-1);
-  --text-step-2: var(--step-2);
-  --text-step-3: var(--step-3);
-  --text-step-4: var(--step-4);
-  --text-step-5: var(--step-5);
-  --text-step-6: var(--step-6);
 
   --spacing-s-1: var(--s-1);
   --spacing-s-2: var(--s-2);
@@ -141,79 +82,43 @@
   --spacing-s-8: var(--s-8);
   --spacing-s-12: var(--s-12);
   --spacing-s-16: var(--s-16);
-  --spacing-s-24: var(--s-24);
-  --spacing-s-32: var(--s-32);
-  --spacing-s-40: var(--s-40);
-  --spacing-s-48: var(--s-48);
-  /* v4.9 — `pt-page`, `gap-section`, `pb-section` … */
   --spacing-page: var(--space-page);
   --spacing-section: var(--space-section);
 }
 
-/* ============================================================================
-   Base layer
-   ========================================================================= */
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;
-    /* R27.2 as amended v3.0 — smooth scrolling *to an anchor* is permitted. What
-       R27.2 prohibits is hijacking the scroll gesture (preventDefault on wheel or
-       touchmove), pinning, and parallax on text; none of those happen here, and
-       none of them are possible from this property alone. The v1.1 reading of
-       "no smooth-scroll" was written when the nav was route links and there was
-       nothing on a page to scroll to.
-
-       The reduced-motion override below still forces `auto !important`, which is
-       what makes this safe to turn on: a reader who has asked for less motion
-       gets the instant jump they asked for. */
     scroll-behavior: smooth;
-
-    /* v5 — a minimalist page scrollbar. Firefox gets the thin variant in the
-       token colours; WebKit/Chromium is styled below. A thin, muted bar that
-       reads as part of the page rather than the OS chrome. */
     scrollbar-width: thin;
     scrollbar-color: color-mix(in oklch, var(--text-muted) 55%, transparent)
       transparent;
   }
 
-  /* WebKit/Chromium: a slim track-less thumb that darkens on hover. The
-       carousel and nav opt out of scrollbars entirely with their own rules;
-       this is only the main document scrollbar. */
+  /* The same thin scrollbar for browsers that don't know the two lines above. */
   ::-webkit-scrollbar {
     width: 11px;
     height: 11px;
   }
-
   ::-webkit-scrollbar-track {
     background: transparent;
   }
-
   ::-webkit-scrollbar-thumb {
     background-color: color-mix(in oklch, var(--text-muted) 55%, transparent);
     border: 3px solid var(--bg);
     border-radius: var(--radius-pill);
   }
-
   ::-webkit-scrollbar-thumb:hover {
     background-color: var(--text-muted);
   }
 
-  /* v3.0 — an anchor target must clear the sticky bar (R8.4). Without this, a
-     jump to #work lands with the section's own heading hidden behind the bar.
-
-     Applied to `[id]` rather than to a list of the seven section ids, so a
-     section added later cannot silently forget it — and `scroll-margin` only has
-     an effect when something is scrolled *to*, so nothing else on the page
-     moves. 3rem is the bar's own height (`min-h-12`), plus one step of
-     breathing room. */
+  /* A link to a section stops below the header, which is 3rem high. */
   [id] {
     scroll-margin-top: calc(3rem + var(--s-4));
   }
 
   body {
-    /* Copy deterrent (owner request, v5): text cannot be selected, so it
-       cannot be copied with the mouse or Ctrl+A / Ctrl+C. A deterrent only:
-       view-source, devtools and reader mode still expose everything. */
+    /* The owner doesn't want the text copied. */
     -webkit-user-select: none;
     user-select: none;
     background-color: var(--bg);
@@ -221,50 +126,30 @@
     font-family: var(--font-sans);
     font-size: var(--step-0);
     line-height: 1.6;
-    /* Break a word only when it would otherwise overflow its container. This is
-       what keeps a long token — an email address, or "Designer" inside a narrow
-       grid cell at 200% zoom — from scrolling the page sideways. Normal prose is
-       unaffected, because `break-word` only acts when there is no other option. */
+    /* Only a word that doesn't fit at all is broken. Never hide sideways
+       overflow here: it would stop the header from sticking. */
     overflow-wrap: break-word;
-    /* Note: no `overflow-x: hidden` here. It is the usual way to mask R28.8
-       violations, but making <body> a scroll container breaks the sticky header
-       required by R8.4. Overflow is fixed at its cause and tested instead. */
   }
 
-  /* R26.2 — hierarchy comes from type and space, not from decoration. */
   h1,
   h2,
   h3,
   h4 {
     line-height: 1.15;
     text-wrap: balance;
-    /* A single long word at display size cannot wrap, and at 200% text zoom on a
-       narrow viewport one word ("Photography" at ~89px) is wider than the
-       column — which scrolls the whole document sideways. Breaking mid-word is
-       ugly; losing content off-screen is worse (WCAG 1.4.4, and R28.8 in
-       spirit). */
-    overflow-wrap: break-word;
   }
-
   p {
     text-wrap: pretty;
   }
-
-  /* Download deterrent: images cannot be dragged out to the desktop. The
-     right-click "Save image" menu is blocked in RevealObserver. */
   img {
     -webkit-user-drag: none;
   }
 
-  /* R29.3 — every interactive element is keyboard reachable with a visible
-     focus ring. Colour alone never carries the indicator. */
   :focus-visible {
     outline: 2px solid var(--text);
     outline-offset: 2px;
     border-radius: 2px;
   }
-
-  /* R27.4 — non-essential motion is disabled on request. */
   @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
@@ -472,27 +357,13 @@
 }
 
 /* ============================================================================
-   Motion — SRS §27 (v4.7, strengthened in v4.9 at the owner's request)
-   One vocabulary for every entrance: fade in from a soft blur while rising
-   24px, 700ms on ease-out-expo, staggered 90ms. Only opacity, transform and a
-   small blur animate, so nothing reflows. v4.9 runs longer and travels further
-   than R27.1's 150–250ms; the departure is recorded in docs/status.md.
+   Entrances
+   Everything arrives the same way: it fades in while it rises a little.
    ========================================================================= */
-:root {
-  /* ease-out-expo: the element moves at once and then settles slowly, which
-     is what makes a long entrance read as smooth rather than slow. */
-  --ease-out-strong: cubic-bezier(0.16, 1, 0.3, 1);
-  /* For things already on screen that move (the morph): accelerate, then brake. */
-  --ease-in-out-strong: cubic-bezier(0.65, 0, 0.35, 1);
-  --motion-enter: 700ms;
-  --motion-rise: 24px;
-}
-
-/* Text and blocks. The blur is kept light (2px since v5) (well under the 20px Safari limit). */
 @keyframes rise-in {
   from {
     opacity: 0;
-    transform: translateY(var(--motion-rise));
+    transform: translateY(24px);
     filter: blur(2px);
   }
 }
@@ -505,33 +376,22 @@
 }
 
 @layer components {
-  /* First paint. CSS-only, so it also runs with JavaScript off and never waits
-     for hydration. `backwards` holds the start state through the delay, then
-     hands the element back to its own styles. The LCP candidates (hero name,
-     portrait, case-study title and cover) keep a 0ms delay. */
+  /* On a first visit. */
   .enter {
-    animation: rise-in var(--motion-enter) var(--ease-out-strong) backwards;
-    animation-delay: var(--enter-delay, 0ms);
+    animation: rise-in 700ms var(--ease-out-strong) backwards;
   }
-
-  /* After the first client navigation the page transition (below) is what
-     brings a new page in, so the first-paint cascade stands down rather than
-     playing a second entrance inside the first. `RevealObserver` sets the flag
-     just before the router swaps the page. */
+  /* After a link on this site, the page transition below brings the page in. */
   :root[data-nav="client"] .enter {
     animation: none;
   }
 
-  /* Scroll reveal. `RevealObserver` only sets `data-reveal-state` on elements
-     that were below the fold when it ran, so the server HTML, a no-JS visit
-     and anything already on screen are never hidden (R15.3, R29.8). */
+  /* On scroll. PageEffects sets the state, and only hides what is out of view. */
   [data-reveal-state="pending"] {
     opacity: 0;
   }
-
   [data-reveal-state="shown"] {
-    animation: rise-in var(--motion-enter) var(--ease-out-strong) backwards;
-    animation-delay: var(--reveal-delay, 0ms);
+    animation: rise-in 700ms var(--ease-out-strong) var(--reveal-delay, 0ms)
+      backwards;
   }
 
   /* The steps arrive one after the other, in order. */
@@ -548,16 +408,14 @@
   }
 
   [data-reveal="steps"][data-reveal-state="shown"] > li {
-    animation: rise-in var(--motion-enter) var(--ease-out-strong) backwards;
-    animation-delay: calc(var(--i) * 160ms);
+    animation: rise-in 700ms var(--ease-out-strong) calc(var(--i) * 160ms)
+      backwards;
   }
-
   [data-reveal="steps"][data-reveal-state="shown"] > li::after {
-    animation: draw 500ms var(--ease-in-out-strong) backwards;
-    animation-delay: calc(var(--i) * 160ms + 250ms);
+    animation: draw 500ms var(--ease-in-out-strong)
+      calc(var(--i) * 160ms + 250ms) backwards;
   }
 
-  /* R27.4 — every entrance above is switched off, not shortened. */
   @media (prefers-reduced-motion: reduce) {
     .enter,
     [data-reveal-state="shown"],
@@ -580,16 +438,9 @@
 }
 
 /* ============================================================================
-   Page transition and morph — SRS §27 ("View Transitions API")
-   Driven by React's <ViewTransition> on each page's <main>, and by named
-   pairs that exist on both pages: a work card's cover and title on `/` are
-   the same elements as the case study's cover and title, so the browser
-   morphs one into the other. Only runs on a client navigation.
-
-   Everything shares one clock: the old page leaves in 220ms, the new one
-   arrives over 500ms after a 100ms beat, and the morph travels for 600ms on
-   ease-in-out (it is movement between two places on screen, not an
-   entrance).
+   From page to page
+   The old page fades out and the new one rises in, while the name and the icon
+   of the project travel from their place on one page to their place on the other.
    ========================================================================= */
 ::view-transition-old(.page) {
   animation: 220ms ease-out both page-out;
@@ -615,8 +466,7 @@
   }
 }
 
-/* The morph: the group moves and resizes; mid-flight a light blur hides the
-   pixel interpolation between the two snapshots. */
+/* What travels. The light blur hides that it changes size on the way. */
 ::view-transition-group(.morph),
 ::view-transition-group(.morph-text) {
   animation-duration: 600ms;
@@ -627,8 +477,7 @@
   animation: 600ms var(--ease-in-out-strong) both morph-blur;
 }
 
-/* Text keeps its height and lets the width follow, so a title scales rather
-   than stretches on its way from card size to page size. */
+/* The name scales, it is never stretched. */
 ::view-transition-old(.morph-text),
 ::view-transition-new(.morph-text) {
   height: 100%;
@@ -643,7 +492,7 @@
   }
 }
 
-/* The bar is the reader's anchor: it does not move or fade with the page. */
+/* The header stays where it is. */
 ::view-transition-group(site-header) {
   animation: none;
   z-index: 100;
@@ -657,14 +506,13 @@
   animation: none;
 }
 
-/* Clicks during the transition still reach the live page. */
+/* Clicks still reach the page underneath. */
 ::view-transition {
   pointer-events: none;
 }
 
-/* R27.4 — the global `*` rule does not reach these pseudo-elements, so they
-   get their own. With reduced motion the page swaps instantly. The class
-   selectors are listed explicitly because a class outranks `(*)`. */
+/* The rule for `*` above doesn't reach these. Both kinds are needed, because a
+   class counts for more than `(*)`. */
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-old(*),
   ::view-transition-new(*),
@@ -682,17 +530,16 @@
 }
 
 /* ============================================================================
-   Splash screen — see components/layout/Splash.tsx.
-   Timeline: "hi there" rises in letter by letter (60ms apart, 0–1.0s), holds,
-   then the layer slides up like a curtain while the
-   text drifts up and fades (1.6–2.2s). `forwards` leaves the layer off
-   screen and `visibility: hidden`, so it never covers anything afterwards.
+   Splash
+   "hi there" rises in letter by letter, waits, and slides up after 1.6 seconds.
+   It ends hidden, so it can never stay in front of the page.
    ========================================================================= */
 .splash {
   animation: splash-curtain 600ms var(--ease-in-out-strong) 1600ms forwards;
 }
 
 .splash > p {
+  font-size: clamp(2.125rem, 1.6rem + 2.2vw, 3.375rem);
   animation: splash-text-out 500ms var(--ease-in-out-strong) 1550ms forwards;
 }
 
@@ -729,7 +576,7 @@
   }
 }
 
-/* Already played in this session (set by the inline script in layout.tsx). */
+/* Already seen on this visit (the script in layout.tsx). */
 :root[data-splash="seen"] .splash {
   display: none;
 }

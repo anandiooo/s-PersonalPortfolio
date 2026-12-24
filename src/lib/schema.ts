@@ -1,15 +1,10 @@
 import { z } from "zod";
 
 /**
- * Content schemas — SRS §17, Appendix C.
+ * The rules for everything in `content/`. A typo or an unknown field stops the
+ * build.
  *
- * This file deliberately has **no relative imports**. It is loaded from two
- * places: `src/lib/content.ts` (bundled by Next) and `scripts/validate-content.ts`
- * (run directly by Node's TypeScript support). Keeping it dependency-free means
- * both can resolve it without a path-alias or extension-resolution shim.
- *
- * R17.4 — schemas are strict: an unknown frontmatter key fails the build, which
- * is what catches typos before they silently do nothing.
+ * No relative imports here: Next and plain Node (`scripts/`) both load this file.
  */
 
 export const workStatusSchema = z.enum(["in-progress", "shipped", "archived"]);
@@ -27,9 +22,8 @@ export const toySchema = z.enum([
 const yearMonth = z.string().regex(/^\d{4}-\d{2}$/, "expected YYYY-MM");
 
 /**
- * §16.2 — competitions never get their own entry; they attach to the build.
- * R16.1 / R17.2 — if `event` is set, `eventNote` is mandatory: without it the
- * credential is invisible to a reader who has never heard of GEMASTIK.
+ * The competition a project was built for. `eventNote` explains it to readers who
+ * have never heard of it.
  */
 const contextSchema = z
   .object({
@@ -39,7 +33,7 @@ const contextSchema = z
   })
   .strict()
   .refine((c) => !(c.event && !c.eventNote), {
-    message: "context.event requires context.eventNote (R16.1)",
+    message: "context.event requires context.eventNote",
     path: ["eventNote"],
   });
 
@@ -129,13 +123,13 @@ export const workSchema = z
     /** What made the owner curious. Shown above the project's toy. */
     question: z.string().endsWith("?").max(60),
 
-    // R17.3 — keeps cards to one line.
+    /** What it does. Shown next to its icon, and in link previews. */
     shortDescription: z.string().min(1).max(120),
 
-    // §34 — role and contribution are the evidence the whole site exists to show.
     /** What the owner did, as one "I ..." sentence. */
     role: z.string().startsWith("I ").max(110),
     teamSize: z.number().int().positive(),
+    /** The same with more detail, on the project's own page. */
     contribution: z.string().min(1),
 
     /** The competition it was built for. */
@@ -144,7 +138,6 @@ export const workSchema = z
     /** A project shows its toy, or a cover picture when it has no toy. */
     toy: toySchema.optional(),
     cover: z.string().min(1).optional(),
-    // R11.6 — a cover without alt text is a build failure, not a warning.
     coverAlt: z.string().min(1).optional(),
 
     /** The people it helps, starting with "For". */

@@ -10,7 +10,7 @@
     isolation: isolate;
   }
   /* Nothing moves by itself until the toy is on screen, and it stops again when
-     it leaves. RevealObserver sets `data-awake`. */
+     it leaves. PageEffects sets `data-awake`. */
   .stage,
   .laptop {
     --play: paused;

@@ -2,10 +2,7 @@ import type { MetadataRoute } from "next";
 
 import { site } from "@site";
 
-/**
- * Web app manifest (v3.9). Identity from site.config.ts; colours duplicate
- * `--bg` in globals.css, as icon.svg and the OG route already do.
- */
+/** What a phone shows when someone puts the site on their home screen. */
 export default function manifest(): MetadataRoute.Manifest {
   return {
     name: site.title,
