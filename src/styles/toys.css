@@ -369,6 +369,8 @@
     font-weight: 600;
   }
   .toy-slider input {
+    --done: var(--text);
+    --rest: #dcdee7;
     appearance: none;
     inline-size: min(22rem, 48vw);
     block-size: 2.75rem;
@@ -389,14 +391,14 @@
   .toy-slider input::-webkit-slider-runnable-track {
     block-size: 6px;
     border-radius: 3px;
-    background: linear-gradient(var(--text), var(--text)) no-repeat 0 0 /
-      calc(var(--open) * 100%) 100% #dcdee7;
+    background: linear-gradient(var(--done), var(--done)) no-repeat 0 0 /
+      calc(var(--open) * 100%) 100% var(--rest);
   }
   .toy-slider input::-moz-range-track {
     block-size: 6px;
     border-radius: 3px;
-    background: linear-gradient(var(--text), var(--text)) no-repeat 0 0 /
-      calc(var(--open) * 100%) 100% #dcdee7;
+    background: linear-gradient(var(--done), var(--done)) no-repeat 0 0 /
+      calc(var(--open) * 100%) 100% var(--rest);
   }
   .toy-slider input::-webkit-slider-thumb {
     appearance: none;
@@ -1203,6 +1205,10 @@
     .sky-map li::before,
     .wallet {
       forced-color-adjust: none;
+    }
+    .toy-slider input {
+      --done: CanvasText;
+      --rest: GrayText;
     }
     .toy-button,
     .more,
