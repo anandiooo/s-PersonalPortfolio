@@ -61,18 +61,18 @@ export function pictureProblem(
     return `start with a slash and leave "public" out, like "/about/me.jpg"`;
 
   // Windows finds me.jpg when the file is called Me.JPG. The server does not.
-  let file = folder;
-  for (const part of src.slice(1).split("/")) {
-    const names = fs.existsSync(file) ? fs.readdirSync(file) : [];
-    const name = names.find((n) => n.toLowerCase() === part.toLowerCase());
-    if (!name) return `there is no public${src}`;
-    if (name !== part)
-      return `the file is called "${name}", not "${part}". Online, capitals count`;
-    file = path.join(file, name);
-  }
+  // (`turbopackIgnore`: only the build reads these files. Without it Next.js
+  // packs the whole project for the server, to be safe.)
+  const file = fs
+    .readdirSync(/* turbopackIgnore: true */ folder, { recursive: true })
+    .map((name) => `/${String(name).replaceAll("\\", "/")}`)
+    .find((name) => name.toLowerCase() === src.toLowerCase());
+  if (!file) return `there is no public${src}`;
+  if (file !== src)
+    return `the file is called "${file}", not "${src}". Online, capitals count`;
   if (isPlaceholderSrc(src)) return null;
 
-  const bytes = fs.readFileSync(file);
+  const bytes = fs.readFileSync(/* turbopackIgnore: true */ folder + file);
   const start = bytes.toString("latin1", 0, 16);
   if (!TYPES.some((type) => type.test(start)))
     return `browsers can't show public${src}. An iPhone saves HEIC, so save it as a JPEG first`;

@@ -61,7 +61,7 @@ describe("pictureProblem", () => {
     expect(problem("/public/about/me.jpg")).toContain("slash");
     expect(problem("/about/you.jpg")).toContain("there is no");
     expect(problem("/nowhere/me.jpg")).toContain("there is no");
-    expect(problem("/about/team.jpg")).toContain('called "Team.JPG"');
+    expect(problem("/about/team.jpg")).toContain('called "/about/Team.JPG"');
   });
 
   it("looks inside the file, not at its name", () => {
