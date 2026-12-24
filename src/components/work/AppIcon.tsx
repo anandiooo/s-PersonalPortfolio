@@ -1,3 +1,5 @@
+import type { CSSProperties } from "react";
+
 import type { ToyName } from "@/lib/schema";
 
 /** Behind each drawing. The share cards use these too. */
@@ -42,6 +44,8 @@ export function IconArt({ name, size }: { name: ToyName; size?: number }) {
           {WAVE.map((h, i) => (
             <rect
               key={i}
+              className="icon-wave"
+              style={{ "--i": i } as CSSProperties}
               x={12.75 + i * 11}
               y={60 - h / 2}
               width="6.5"
@@ -55,7 +59,7 @@ export function IconArt({ name, size }: { name: ToyName; size?: number }) {
     case "laptop":
       return (
         <svg {...box}>
-          {plate(85, "#aab0c3", "#838aa1")}
+          <g className="icon-down">{plate(85, "#aab0c3", "#838aa1")}</g>
           {plate(61, "#1c7f67", "#0f5443")}
           <path d="M44 61l12-6 12 6-12 6Z" fill="#12352c" />
           <path
@@ -64,14 +68,16 @@ export function IconArt({ name, size }: { name: ToyName; size?: number }) {
             strokeWidth="3"
             strokeLinecap="round"
           />
-          {plate(35, "#1d1f2e", "#0d0e16")}
-          <path d="M29 35 60 20.3 91 35 60 49.7Z" fill="#4a63f5" />
-          <path
-            d="M50 35.5 66 28"
-            stroke="#fff"
-            strokeWidth="3.5"
-            strokeLinecap="round"
-          />
+          <g className="icon-up">
+            {plate(35, "#1d1f2e", "#0d0e16")}
+            <path d="M29 35 60 20.3 91 35 60 49.7Z" fill="#4a63f5" />
+            <path
+              d="M50 35.5 66 28"
+              stroke="#fff"
+              strokeWidth="3.5"
+              strokeLinecap="round"
+            />
+          </g>
         </svg>
       );
     case "sidewalk":
@@ -83,7 +89,7 @@ export function IconArt({ name, size }: { name: ToyName; size?: number }) {
             stroke="#fff"
             strokeWidth="4"
           />
-          <g transform="translate(9 23) scale(.68)">
+          <g className="icon-drive" transform="translate(9 23) scale(.68)">
             <path d="M104 25 101 9" stroke="#5c6176" strokeWidth="3" />
             <ellipse cx="99" cy="7" rx="7" ry="4.5" fill="#5c6176" />
             <path
@@ -121,6 +127,8 @@ export function IconArt({ name, size }: { name: ToyName; size?: number }) {
             <circle cx="13" cy="60" r="1.2" />
           </g>
           <path
+            className="icon-path"
+            pathLength="1"
             d="M20 92 44 70 67 82 89 38"
             fill="none"
             stroke="#fff"
@@ -131,6 +139,7 @@ export function IconArt({ name, size }: { name: ToyName; size?: number }) {
           <circle cx="44" cy="70" r="5.5" fill="#fff" />
           <circle cx="67" cy="82" r="5.5" fill="#fff" />
           <path
+            className="icon-star"
             d="M89 14c2.6 16 7 20.5 22 23-15 2.5-19.4 7-22 23-2.6-16-7-20.5-22-23 15-2.5 19.4-7 22-23Z"
             fill="#ffc95e"
           />
@@ -139,7 +148,7 @@ export function IconArt({ name, size }: { name: ToyName; size?: number }) {
     case "wallet":
       return (
         <svg {...box}>
-          <g transform="rotate(-6 60 44)">
+          <g className="icon-up" transform="rotate(-6 60 44)">
             <rect x="17" y="20" width="86" height="50" rx="4" fill="#3f9d78" />
             <rect
               x="22"
@@ -174,12 +183,24 @@ export function IconArt({ name, size }: { name: ToyName; size?: number }) {
   }
 }
 
-/** A project's icon. Without a toy it is the first letter of the title. */
-export function AppIcon({ title, toy }: { title: string; toy?: ToyName }) {
+/**
+ * A project's icon. Without a toy it is the first letter of the title. It moves
+ * when its link is pointed at, or with `greet` once when it scrolls into view.
+ */
+export function AppIcon({
+  title,
+  toy,
+  greet,
+}: {
+  title: string;
+  toy?: ToyName;
+  greet?: boolean;
+}) {
   return (
     <span
       aria-hidden="true"
       className="app-icon"
+      data-reveal={greet ? "icon" : undefined}
       style={toy ? { background: ICON_BACKGROUND[toy] } : undefined}
     >
       {toy ? <IconArt name={toy} /> : title.charAt(0)}

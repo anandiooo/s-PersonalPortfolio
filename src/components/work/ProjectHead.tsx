@@ -60,7 +60,7 @@ export function ProjectHead({
 
   return (
     <header className={ownPage ? "project-head enter" : "project-head"}>
-      <AppIcon title={entry.title} toy={entry.toy} />
+      <AppIcon title={entry.title} toy={entry.toy} greet />
       <Heading className="display">
         <ViewTransition
           name={`work-title-${entry.slug}`}

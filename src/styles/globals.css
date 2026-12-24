@@ -539,6 +539,14 @@
     animation: none;
   }
 
+  /* An icon is never hidden, it only plays its move once (see .app-icon). */
+  [data-reveal="icon"][data-reveal-state="pending"] {
+    opacity: 1;
+  }
+  [data-reveal="icon"][data-reveal-state="shown"] {
+    animation: none;
+  }
+
   [data-reveal="steps"][data-reveal-state="shown"] > li {
     animation: rise-in var(--motion-enter) var(--ease-out-strong) backwards;
     animation-delay: calc(var(--i) * 160ms);
@@ -762,6 +770,53 @@
   }
 }
 
+/* The project icons. Sizes are in the drawing's own units, 120 wide. */
+@keyframes icon-wave {
+  50% {
+    scale: 1 0.4;
+  }
+}
+@keyframes icon-lift {
+  35%,
+  65% {
+    translate: 0 var(--by);
+  }
+}
+@keyframes icon-drive {
+  0% {
+    animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.5);
+  }
+  50% {
+    translate: 125px 0;
+    animation-timing-function: step-end;
+  }
+  51% {
+    translate: -125px 0;
+    animation-timing-function: cubic-bezier(0.1, 0.5, 0.4, 1);
+  }
+}
+@keyframes icon-draw {
+  from {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes icon-star {
+  0%,
+  45% {
+    scale: 0;
+    rotate: -90deg;
+  }
+  75% {
+    scale: 1.2;
+    rotate: 0deg;
+  }
+}
+
 @layer components {
   .display {
     font-weight: 700;
@@ -930,6 +985,41 @@
   .app-icon svg {
     inline-size: 100%;
     block-size: 100%;
+  }
+  /* What each drawing does when it moves: the wave speaks, the laptop comes
+     apart, the scooter drives by, the path draws itself up to its star, and
+     the note peeks out of the wallet. */
+  .lineup a:is(:hover, :focus-visible) .app-icon,
+  .app-icon[data-reveal-state="shown"] {
+    --wave: icon-wave;
+    --lift: icon-lift;
+    --drive: icon-drive;
+    --draw: icon-draw;
+    --star: icon-star;
+  }
+  .icon-wave {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: var(--wave, none) 600ms calc(var(--i) * 50ms) ease-in-out 2;
+  }
+  .icon-up,
+  .icon-down {
+    --by: -9px;
+    animation: var(--lift, none) 1100ms var(--ease-in-out-strong);
+  }
+  .icon-down {
+    --by: 9px;
+  }
+  .icon-drive {
+    animation: var(--drive, none) 1300ms linear;
+  }
+  .icon-path {
+    animation: var(--draw, none) 700ms var(--ease-in-out-strong) backwards;
+  }
+  .icon-star {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: var(--star, none) 1100ms ease-out backwards;
   }
 
   .work {
@@ -1304,6 +1394,9 @@
     }
     .lineup a:is(:hover, :focus-visible) .app-icon {
       translate: none;
+    }
+    .app-icon * {
+      animation: none !important;
     }
   }
   /* Forced colours paint a box behind text. At this size the name's box would
