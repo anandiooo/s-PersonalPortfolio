@@ -12,11 +12,11 @@ import { Note } from "@/components/toys/art";
 import { useDrag } from "@/components/toys/useDrag";
 
 const NOTES = [
-  { value: 100_000, colour: "#cf4a4e" },
-  { value: 50_000, colour: "#3d6ec2" },
-  { value: 20_000, colour: "#36946a" },
-  { value: 10_000, colour: "#8560b8" },
-  { value: 5_000, colour: "#b0793a" },
+  { value: 100_000, colour: "#b3363b" },
+  { value: 50_000, colour: "#2f5fb5" },
+  { value: 20_000, colour: "#1c744b" },
+  { value: 10_000, colour: "#754fab" },
+  { value: 5_000, colour: "#8a5a21" },
 ];
 const MAX = 9;
 const LUNCH = 75_000;

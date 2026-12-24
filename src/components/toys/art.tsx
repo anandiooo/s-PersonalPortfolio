@@ -114,7 +114,7 @@ export function Note({ value, colour }: { value: string; colour: string }) {
         height="76"
         rx="3"
         fill="#fff"
-        fillOpacity=".2"
+        fillOpacity=".1"
       />
       <g fill="none" stroke="#fff" strokeOpacity=".5">
         {[10, 17, 24, 31].map((r) => (

@@ -199,6 +199,7 @@
     --side: 17rem;
     --closed: 1.4;
     --cx: calc(50% - var(--open) * (50% - var(--open-cx)));
+    --scale: calc(var(--closed) - var(--open) * (var(--closed) - 1));
     --spin: -34deg;
     position: relative;
     block-size: clamp(35rem, var(--room), 48rem);
@@ -207,36 +208,30 @@
   .laptop-scene {
     position: absolute;
     inset: 0 0 5rem;
-    perspective: 2600px;
-    perspective-origin: var(--cx) 50%;
     cursor: grab;
     touch-action: pan-y;
   }
   .laptop-scene:active {
     cursor: grabbing;
   }
-  .laptop-body,
-  .laptop-part {
-    position: absolute;
-    transform-style: preserve-3d;
-  }
-  .laptop-body {
-    inset-inline-start: var(--cx);
-    inset-block-start: 50%;
-    transform: scale(calc(var(--closed) - var(--open) * (var(--closed) - 1)))
-      rotateX(57deg) rotateZ(var(--spin));
-  }
+  /* Every part is tilted by itself around the middle of the laptop, and lies
+     on top of the one before it. No 3D scene, so it looks the same everywhere. */
   .laptop-part,
   .laptop-shadow {
+    --z: calc(var(--level) * (7px + var(--open) * (var(--gap) - 7px)));
+    position: absolute;
+    inset-inline-start: var(--cx);
+    inset-block-start: 50%;
     inline-size: calc(var(--w, 380) * var(--u));
     block-size: calc(var(--h, 260) * var(--u));
     margin-inline-start: calc(var(--w, 380) * var(--u) / -2);
     margin-block-start: calc(
       var(--h, 260) * var(--u) / -2 + var(--off, 0) * var(--u)
     );
-    transform: translateZ(
-      calc(var(--level) * (7px + var(--open) * (var(--gap) - 7px)))
-    );
+    transform-origin: calc(var(--w, 380) * var(--u) / 2)
+      calc((var(--h, 260) / 2 - var(--off, 0)) * var(--u));
+    transform: perspective(2600px) scale(var(--scale)) rotateX(57deg)
+      rotateZ(var(--spin)) translateZ(var(--z));
   }
   .laptop-part[data-part="board"] {
     --off: -56;
@@ -244,18 +239,22 @@
   .laptop-part[data-part="battery"] {
     --off: 64;
   }
-  /* The part's thickness: the same outline, two steps further down. */
+  /* The part's thickness: the same outline, two steps further down the screen,
+     whichever way the laptop is turned. */
   .laptop-part::before,
   .laptop-part::after {
+    --down: 4.6px;
     content: "";
     position: absolute;
+    z-index: -1;
     inset: 0;
     border-radius: calc(18 * var(--u));
     background: var(--edge);
-    transform: translateZ(-3px);
+    translate: calc(sin(var(--spin)) * var(--down))
+      calc(cos(var(--spin)) * var(--down));
   }
   .laptop-part::after {
-    transform: translateZ(-6px);
+    --down: 9.2px;
   }
   .laptop-part[data-part="case"] {
     --edge: #8d93a3;
@@ -292,9 +291,7 @@
     overflow: visible;
   }
   .laptop-shadow {
-    --level: -2;
-    position: absolute;
-    translate: 0 0 -16px;
+    --z: calc(-30px - var(--open) * 2 * (var(--gap) - 7px));
     border-radius: 24px;
     background: rgb(23 24 43 / 0.34);
     filter: blur(22px);
@@ -546,9 +543,9 @@
   }
   .street-car span {
     position: absolute;
-    inset-block-start: 100%;
+    inset-block-end: 100%;
     inset-inline-end: 0;
-    margin-block-start: 6px;
+    margin-block-end: 6px;
     padding: 0.1rem 0.6rem;
     border-radius: 99px;
     background: #fff;

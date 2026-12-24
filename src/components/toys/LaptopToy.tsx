@@ -244,37 +244,33 @@ export function LaptopToy() {
       style={{ "--open": open } as CSSProperties}
     >
       <div className="laptop-scene" {...drag}>
-        <div className="laptop-body">
-          <div className="laptop-shadow" />
-          {PARTS.map((part, i) => {
-            const [w, h] = ART[part.id].box;
-            return (
-              <div
-                key={part.id}
-                className="laptop-part"
-                data-part={part.id}
-                style={
-                  { "--level": i - 2, "--w": w, "--h": h } as CSSProperties
-                }
-              >
-                <div className="laptop-face">
-                  {part.id === "screen" ? (
-                    <div aria-hidden="true" className="laptop-screen">
-                      <span>Reinstalling</span>
-                      <span className="laptop-progress" />
-                      <span>{percent}%</span>
-                    </div>
-                  ) : (
-                    <svg aria-hidden="true" viewBox={`0 0 ${w} ${h}`}>
-                      {ART[part.id].art}
-                    </svg>
-                  )}
-                  {part.id === "board" ? <Fan /> : null}
-                </div>
+        <div className="laptop-shadow" />
+        {PARTS.map((part, i) => {
+          const [w, h] = ART[part.id].box;
+          return (
+            <div
+              key={part.id}
+              className="laptop-part"
+              data-part={part.id}
+              style={{ "--level": i - 2, "--w": w, "--h": h } as CSSProperties}
+            >
+              <div className="laptop-face">
+                {part.id === "screen" ? (
+                  <div aria-hidden="true" className="laptop-screen">
+                    <span>Reinstalling</span>
+                    <span className="laptop-progress" />
+                    <span>{percent}%</span>
+                  </div>
+                ) : (
+                  <svg aria-hidden="true" viewBox={`0 0 ${w} ${h}`}>
+                    {ART[part.id].art}
+                  </svg>
+                )}
+                {part.id === "board" ? <Fan /> : null}
               </div>
-            );
-          })}
-        </div>
+            </div>
+          );
+        })}
       </div>
       <dl className="laptop-names">
         {PARTS.map((part, i) => (
