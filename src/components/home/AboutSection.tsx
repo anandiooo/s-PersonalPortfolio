@@ -23,7 +23,11 @@ export function AboutSection() {
       </div>
       <ol>
         {getAbout().parts.map(({ title, text, photo }) => (
-          <li key={title} data-reveal>
+          <li
+            key={title}
+            data-reveal
+            data-photo={photo?.src || (photo && showMocks) ? "" : undefined}
+          >
             {photo?.src ? (
               <Image
                 src={photo.src}

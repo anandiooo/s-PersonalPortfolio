@@ -719,10 +719,12 @@
     aspect-ratio: 1;
     animation: land 950ms var(--start) backwards;
   }
+  /* Here and in the story, a tall photo keeps its top, where the face is. */
   .face img {
     inline-size: 100%;
     block-size: 100%;
     object-fit: cover;
+    object-position: 50% 25%;
     border-radius: 50%;
   }
   .face:hover img {
@@ -1080,6 +1082,7 @@
     margin-block-end: var(--s-3);
     border-radius: 24px;
     object-fit: cover;
+    object-position: 50% 25%;
   }
   .story-space {
     display: grid;
@@ -1111,8 +1114,23 @@
       block-size: 21rem;
     }
     /* No photos yet: two even columns. */
-    .story ol:not(:has(img, .story-space)) li {
+    .story ol:not(:has([data-photo])) li {
       grid-column: span 6;
+    }
+    /* Some photos: a part without one says it louder, next to its neighbour.
+       Two of those in one row start at the same height. */
+    .story ol:has([data-photo]) li:not([data-photo]) {
+      align-self: center;
+      gap: var(--s-3);
+    }
+    .story li:nth-child(odd):not([data-photo]):has(+ :not([data-photo])),
+    .story li:not([data-photo]) + li:nth-child(even):not([data-photo]) {
+      align-self: start;
+    }
+    .story ol:has([data-photo]) li:not([data-photo]) > h3 {
+      font-size: clamp(1.75rem, 3.2vw, 2.75rem);
+      letter-spacing: -0.035em;
+      line-height: 1.1;
     }
   }
   .outside {
@@ -1130,6 +1148,11 @@
     color: var(--text-muted);
   }
   @media (min-width: 48rem) {
+    .outside dl {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  @media (min-width: 64rem) {
     .outside dl {
       grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
     }
@@ -1379,6 +1402,21 @@
   }
   .story li {
     grid-column: auto !important;
+  }
+  .story li:has(img) {
+    grid-template-columns: 7rem minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    column-gap: var(--s-4);
+  }
+  .story img {
+    grid-row: span 2;
+    aspect-ratio: 1;
+    block-size: auto;
+    margin: 0;
+    border-radius: 14px;
+  }
+  .outside dl {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
   .story {
     gap: var(--s-8);
