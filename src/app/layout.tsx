@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 import { Splash } from "@/components/layout/Splash";
-import { fontSans, previewFonts } from "@/lib/fonts";
+import { fontSans } from "@/lib/fonts";
 import { site } from "@site";
 
 import "@/styles/globals.css";
@@ -46,7 +46,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       data-scroll-behavior="smooth"
       // The splash script sets `data-splash` before hydration.
       suppressHydrationWarning
-      className={`${fontSans.variable} ${previewFonts} h-full antialiased`}
+      className={`${fontSans.variable} h-full antialiased`}
     >
       <body className="bg-bg text-text flex min-h-dvh flex-col">
         {/*
@@ -57,7 +57,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         */}
         <a
           href="#main"
-          className="bg-accent sr-only rounded-[var(--radius)] px-s-4 py-s-3 font-medium text-white focus:not-sr-only focus:absolute focus:top-s-3 focus:left-s-3 focus:z-100"
+          className="bg-text text-bg sr-only rounded-full px-s-4 py-s-3 font-medium focus:not-sr-only focus:absolute focus:top-s-3 focus:left-s-3 focus:z-100"
         >
           Skip to content
         </a>

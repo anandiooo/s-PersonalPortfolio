@@ -54,7 +54,8 @@ export type ArchiveItem = Pick<
   | "coverAlt"
   | "technologies"
   | "role"
-  | "modelLine"
+  | "madeFor"
+  | "teamSize"
   | "links"
   | "outcome"
 > & {
@@ -73,7 +74,8 @@ export function toArchiveItem(entry: WorkEntry): ArchiveItem {
     coverAlt: entry.coverAlt,
     technologies: entry.technologies,
     role: entry.role,
-    modelLine: entry.modelLine,
+    madeFor: entry.madeFor,
+    teamSize: entry.teamSize,
     placement:
       entry.context?.event && entry.context.placement
         ? `${entry.context.placement}, ${entry.context.event}`

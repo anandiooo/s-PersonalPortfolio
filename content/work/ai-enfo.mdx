@@ -9,26 +9,14 @@ status: "archived"
 startDate: "2025-09"
 endDate: "2025-12"
 shortDescription: "Take a photo of old electronics and find out what is in it and what it is worth."
-role: "The model, the API and the web app"
+role: "I trained the detector, then built the API and the web app around it."
 teamSize: 1
 contribution: "I trained the detector, built the Flask API around it, connected Gemini for the material and price estimates, and built the React interface."
-modelLine: "YOLOv8, 0.62 mAP50 on 38 kinds of device"
-models:
-  question: "How good is the detector?"
-  test: "Validation scores saved in the trained model file, after 40 epochs. The public e-waste dataset has 38 kinds of device."
-  measures:
-    - { label: "mAP50", better: "higher", max: 1 }
-    - { label: "Precision", better: "higher", max: 1 }
-    - { label: "Recall", better: "higher", max: 1 }
-  options:
-    - name: "YOLOv8"
-      by: "Trained on 38 kinds of device"
-      picked: true
-      values: [0.62, 0.71, 0.55]
-      note: "When it names something it is right about 7 times in 10. It still misses close to half of what is there."
+madeFor: "For anyone with a drawer of dead electronics"
 limits:
-  - "In the test photo on this page it found the laptop (0.92) and the circuit board (0.34), but missed the old monitor and the phone. Monitors are one of the devices it was trained on."
-  - "Prices are Gemini's estimates. Nobody has checked them against a real scrap dealer."
+  - "When it names something it is right about 7 times in 10, but it misses close to half of what is there."
+  - "In the test photo drawn on this page it found the laptop and the circuit board, but missed the old monitor and the phone."
+  - "Prices are Gemini’s estimates. Nobody has checked them against a real scrap dealer."
 shots:
   - caption: "Upload a photo and get labelled devices back"
   - caption: "Material breakdown and estimated value in rupiah"
@@ -38,7 +26,7 @@ context:
   placement: null
   duration: null
 cover: "/work/ai-enfo/cover.svg"
-coverAlt: "Line drawing of a real result: the laptop and circuit board are boxed with their scores, the old monitor and phone are marked missed"
+coverAlt: "Line drawing of a real result: the laptop and circuit board it recognised are highlighted, the old monitor and phone it missed are not"
 technologies: ["YOLOv8", "Gemini", "Flask", "React", "Three.js"]
 links:
   github: "https://github.com/anandiooo/u-AOL-AI-enfo"
@@ -46,7 +34,7 @@ links:
 
 ## The problem
 
-Old electronics hold copper, gold and other materials worth recovering, but most people can't tell what a broken device contains or where to take it.
+Old electronics hold copper, gold and other materials worth recovering, but most people can’t tell what a broken device contains or where to take it.
 
 ## How it works
 
@@ -54,6 +42,6 @@ You upload a photo. YOLOv8 finds the devices and draws a box around each one. Th
 
 Splitting the work this way keeps each model on the job it suits: the detector says what is there, and the language model explains what that means.
 
-## What I'd do next
+## What I’d do next
 
-Recall is the weak spot, so I'd start with the devices it misses most, then test a newer and a larger detector on the same photos before changing anything else.
+Recall is the weak spot, so I’d start with the devices it misses most, then test a newer and a larger detector on the same photos before changing anything else.

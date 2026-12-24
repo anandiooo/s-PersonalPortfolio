@@ -16,21 +16,16 @@
      site. Dark mode was considered and declined (docs/status.md). */
   color-scheme: light;
 
-  /* colour */
-  --bg: #f3f5f7;
-  --surface: #ffffff;
-  --text: #14161a;
-  /* v4.0 — #71717a (4.63:1, 3% headroom) → #696970: 5.21:1 on bg, 5.45:1 on
-     surface (accessibility.md › Vision, 4.5:1 for text up to 17pt). */
-  --text-muted: #59606a;
-  --border: #cfd5dc;
-  --accent: #d6005c; /* single accent, links + CTAs only — R26.1 */
-  /* The accent marks one thing only: what was picked. */
-  --on-accent: #ffffff;
-  --face-display: var(--font-archivo), system-ui, sans-serif;
-  --face-body: var(--font-archivo), system-ui, sans-serif;
-  --display-weight: 680;
-  --display-stretch: 112%;
+  /* colour: white paper, blue-black ink, one highlighter */
+  --bg: #ffffff;
+  --surface: #f2f3f7;
+  --text: #17182b;
+  --text-muted: #595b73;
+  --border: #d5d7e0;
+  /* The highlighter. It only ever marks the owner: the "hi" in the name, the
+     face, and the part they did. Always a background, never a text colour. */
+  --accent: #ffdf3d;
+  --on-accent: #17182b;
 
   /* type scale — 1.25 through --step-2, then ~1.333 above it (§26.1, amended
      v2.1). The original 1.25 ratio ran the whole way up, which left --step-3
@@ -82,7 +77,7 @@
   --space-page: var(--s-16);
   --space-section: clamp(6rem, 4.5rem + 4vw, 8rem);
 
-  --radius: 0px;
+  --radius: 20px;
   /* Capsule radius for interactive targets only — buttons, chips, badges
      (§26.1, amended v2.1). Surfaces keep --radius. Rounding only what fingers
      touch is what keeps the page crisp while following the HIG convention for
@@ -128,17 +123,9 @@
   --color-border: var(--border);
   --color-accent: var(--accent);
 
-  /*
-    Inter everywhere — a single self-hosted family (R26.3).
-
-    Inter is downloaded and self-hosted by next/font and bundled at build time,
-    so R26.4 (no runtime font request) holds. `system-ui` / `sans-serif` are
-    only the fallback stack used before Inter loads.
-  */
-  --font-sans: var(--face-body);
-  /* The `font-mono` utility still exists in the markup; it now resolves to the
-     same Inter family so the whole site renders in one font. */
-  --font-mono: var(--face-body);
+  /* One self-hosted family (src/lib/fonts.ts). `font-mono` resolves to it too. */
+  --font-sans: var(--font-jakarta), system-ui, sans-serif;
+  --font-mono: var(--font-jakarta), system-ui, sans-serif;
 
   --text-step-n1: var(--step--1);
   --text-step-0: var(--step-0);
@@ -422,15 +409,14 @@
   .prose a {
     color: var(--text);
     text-decoration: underline;
-    text-decoration-color: var(--accent);
     text-decoration-thickness: 1.5px;
     text-underline-offset: 3px;
     /* §27 hover CSS, the same 200ms as every other link on the site. */
-    transition: color 200ms ease-out;
+    transition: background-color 200ms ease-out;
   }
 
   .prose a:hover {
-    color: var(--accent);
+    background: var(--accent);
   }
 
   .prose figure {
@@ -482,12 +468,6 @@
   }
 }
 
-@keyframes draw-x {
-  from {
-    transform: scaleX(0);
-  }
-}
-
 @layer components {
   /* First paint. CSS-only, so it also runs with JavaScript off and never waits
      for hydration. `backwards` holds the start state through the delay, then
@@ -532,14 +512,6 @@
     animation-delay: var(--reveal-delay, 0ms);
   }
 
-  /* The hairline beside each section heading draws out across the column
-     while the heading rises, and inherits its heading's delay. */
-  [data-reveal-state="shown"] [data-rule] {
-    animation: draw-x 1000ms var(--ease-out-strong) backwards;
-    animation-delay: calc(var(--reveal-delay, 0ms) + 120ms);
-    transform-origin: left;
-  }
-
   /* A disclosure's content rises in when it opens, 90ms apart. */
   details[open] > [data-open-stagger] > * {
     animation: rise-in-card var(--motion-enter) var(--ease-out-strong) backwards;
@@ -568,7 +540,6 @@
     [data-reveal-state="shown"],
     [data-reveal="card"][data-reveal-state="shown"],
     [data-reveal="image"][data-reveal-state="shown"],
-    [data-reveal-state="shown"] [data-rule],
     details[open] > [data-open-stagger] > * {
       animation: none;
     }
@@ -741,75 +712,261 @@
   display: none;
 }
 
-/* ---------- Second look: echo's own green and yellow. Remove if not picked. */
-:root:has([data-look="read-along"]) {
-  color-scheme: dark;
-  --bg: #0f2a22;
-  --surface: #16362c;
-  --text: #f5efe4;
-  --text-muted: #b4d3c5;
-  --border: #35594c;
-  --accent: #ffc21a;
-  --on-accent: #0f2a22;
-  --radius: 14px;
-  --face-display: var(--font-besley), Georgia, serif;
-  --face-body: var(--font-onest), system-ui, sans-serif;
-  --display-weight: 600;
-  --display-stretch: 100%;
+/* ============================================================================
+   The highlighter, the first screen and the home page rows
+   ========================================================================= */
+@keyframes draw-x {
+  from {
+    transform: scaleX(0);
+  }
 }
 
-/* ---------- Home, model picker and project rows. */
+@keyframes sweep {
+  from {
+    background-size: 0% var(--mark-height);
+  }
+}
+
+/* The face drops onto the i and settles as its dot. */
+@keyframes land {
+  0% {
+    opacity: 0;
+    transform: translateY(-150%);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6);
+  }
+  15% {
+    opacity: 1;
+  }
+  52% {
+    transform: translateY(0);
+    animation-timing-function: cubic-bezier(0.1, 0.6, 0.4, 1);
+  }
+  70% {
+    transform: translateY(-14%);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6);
+  }
+  86% {
+    transform: translateY(0);
+    animation-timing-function: cubic-bezier(0.1, 0.6, 0.4, 1);
+  }
+  93% {
+    transform: translateY(-3%);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6);
+  }
+}
+
+@keyframes hop {
+  40% {
+    transform: translateY(-12%) rotate(-6deg);
+  }
+}
+
 @layer components {
   .display {
-    font-family: var(--face-display);
-    font-weight: var(--display-weight);
-    font-stretch: var(--display-stretch);
-    letter-spacing: -0.02em;
-    line-height: 1.08;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    word-spacing: 0.06em;
+    line-height: 1.05;
   }
 
-  .hero {
-    display: grid;
-    gap: var(--s-12);
-    align-items: center;
-    padding-block: var(--s-12) 0;
+  /* Real highlighter: on a sentence that wraps, the ink runs line by line. */
+  .mark {
+    --mark-height: 100%;
+    color: var(--on-accent);
+    background: linear-gradient(var(--accent), var(--accent)) no-repeat 0 50% /
+      100% var(--mark-height);
+    padding: 0.06em 0.18em 0.1em;
+    border-radius: 0.15em;
   }
-  .hero-line {
-    font-size: clamp(2.1rem, 1.35rem + 3vw, 3.6rem);
-    text-wrap: balance;
+  /* At the start of a line, the words stay on the page's left edge. */
+  .mark[data-reveal] {
+    margin-inline-start: -0.18em;
+  }
+  .display .mark {
+    padding-inline: 0.1em;
+    margin-inline: -0.02em;
+  }
+  .mark[data-reveal-state="pending"] {
+    opacity: 1;
+    background-size: 0% var(--mark-height);
+  }
+  .mark[data-reveal-state="shown"] {
+    animation: sweep 900ms ease-in-out backwards;
+    animation-delay: calc(var(--reveal-delay, 0ms) + 200ms);
+  }
+
+  /* The first screen. `--n` is the size of the name: as wide as the page, but
+     never so tall that it pushes the buttons off the first screen. `--face` and
+     `--gap` are fractions of it. The other fractions are measurements of the
+     typeface: 0.65 is an i without its dot, 0.092 is the space under a letter. */
+  .hello {
+    --n: min(23.3cqi, max(30svh, (100svh - 17rem) / 1.9));
+    --face: 1.6;
+    --gap: 0.1;
+    --start: 250ms;
+    container-type: inline-size;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-block: var(--s-6) 0;
+  }
+  :root:not([data-splash="seen"]) .hello {
+    --start: 2150ms;
   }
   @media (min-width: 64rem) {
-    .hero {
-      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    .hello {
+      --face: 1.2;
+      --gap: 0.045;
+      min-height: calc(100svh - 3rem);
+      padding-block: var(--s-4);
+    }
+  }
+  /* No portrait yet: keep only the room "I'm" needs above the name. */
+  .hello:not([data-face]) {
+    --face: 0.6;
+  }
+  .name {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    min-height: calc(var(--n) * (0.65 + var(--gap) + var(--face)));
+  }
+  .name-side {
+    font-size: max(2rem, calc(var(--n) * 0.22));
+  }
+  .name-line {
+    font-size: var(--n);
+    line-height: 1;
+    letter-spacing: -0.05em;
+    white-space: nowrap;
+  }
+  .name-hi {
+    position: relative;
+    isolation: isolate;
+  }
+  .name-hi::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset-inline: 0 -0.018em;
+    inset-block-start: 0.225em;
+    block-size: 0.885em;
+    background: var(--accent);
+    transform-origin: left;
+    animation: draw-x 500ms var(--ease-out-strong) var(--start) backwards;
+  }
+  .name-i {
+    position: relative;
+    display: inline-block;
+  }
+  .face {
+    position: absolute;
+    inset-inline-start: calc(50% + 0.02em);
+    inset-block-end: calc((0.65 + var(--gap)) * 1em);
+    inline-size: calc(var(--face) * 1em);
+    margin-inline-start: calc(var(--face) * -0.5em);
+    aspect-ratio: 1;
+    animation: land 950ms calc(var(--start) + 350ms) backwards;
+  }
+  .face img {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    border-radius: 50%;
+  }
+  .face:hover img {
+    animation: hop 420ms ease-out;
+  }
+  :root[data-nav="client"] .name-hi::before,
+  :root[data-nav="client"] .face {
+    animation: none;
+  }
+  .hello-rest {
+    display: grid;
+    gap: var(--s-6);
+  }
+  @media (min-width: 64rem) {
+    .hello-rest {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: var(--s-12);
+    }
+  }
+
+  .work-row {
+    position: relative;
+    display: grid;
+    gap: var(--s-8);
+    align-items: center;
+  }
+  @media (min-width: 56rem) {
+    .work-row {
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
       gap: var(--s-16);
-      min-height: calc(100dvh - 3rem);
-      padding-block: var(--s-8);
     }
   }
+  .work-row:hover h3 {
+    text-decoration: underline;
+    text-decoration-thickness: 0.07em;
+    text-underline-offset: 0.14em;
+  }
+  .work-row:has([data-card-link]:focus-visible) {
+    outline: 2px solid var(--text);
+    outline-offset: var(--s-4);
+    border-radius: 4px;
+  }
 
-  /* The headline fills in word by word, the way echo follows a reader. */
-  [data-look="read-along"] .hero-line > span {
-    animation: heard 420ms ease-out backwards;
-    animation-delay: calc(300ms + var(--i) * 170ms);
+  .cover {
+    overflow: hidden;
+    border-radius: var(--radius);
+    background: var(--surface);
   }
-  :root:not([data-splash="seen"]) [data-look="read-along"] .hero-line > span {
-    animation-delay: calc(2100ms + var(--i) * 170ms);
+  .cover svg {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
   }
-  @keyframes heard {
-    from {
-      color: color-mix(in oklch, var(--text) 38%, var(--bg));
+
+  .about {
+    display: grid;
+    gap: var(--s-12);
+  }
+  @media (min-width: 56rem) {
+    .about {
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+      gap: var(--s-16);
     }
   }
+  .traits {
+    display: grid;
+    align-content: start;
+    gap: var(--s-6);
+  }
+  .traits dt {
+    font-weight: 700;
+  }
 
+  .mockup {
+    display: grid;
+    place-items: center;
+    padding: var(--s-3);
+    border: 1.5px dashed var(--text-muted);
+    border-radius: 12px;
+    color: var(--text-muted);
+    font-size: var(--step--1);
+    text-align: center;
+  }
+
+  /* The voice comparison at the end of echo's page. */
   .tag {
     background: var(--accent);
     color: var(--on-accent);
     font-size: var(--step--1);
-    font-weight: 650;
-    line-height: 1.5;
-    padding-inline: 0.45em;
+    font-weight: 700;
+    padding-inline: 0.5em;
+    border-radius: 0.3em;
+    order: 1;
+    margin-inline-start: auto;
   }
-
   .picker {
     display: flex;
     flex-direction: column;
@@ -822,17 +979,15 @@
   .picker > legend {
     float: left;
     font-size: var(--step-1);
-    font-weight: 650;
+    font-weight: 700;
     line-height: 1.25;
   }
   .picker-options {
     display: grid;
-    gap: var(--s-3);
+    gap: var(--s-2);
     clear: both;
-    padding-top: var(--s-4);
   }
   .picker-option {
-    position: relative;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -840,16 +995,18 @@
     min-height: 2.75rem;
     padding: var(--s-2) var(--s-4);
     border: 1px solid var(--border);
-    border-radius: calc(var(--radius) * 0.6);
+    border-radius: 12px;
+    background: var(--bg);
     cursor: pointer;
+  }
+  .picker-option:hover,
+  .picker-option:has(:checked) {
+    border-color: var(--text);
   }
   .picker-option input {
     accent-color: var(--text);
     inline-size: 1.1rem;
     block-size: 1.1rem;
-  }
-  .picker-option:hover {
-    border-color: var(--text);
   }
   .picker-option input:focus-visible {
     outline: none;
@@ -857,23 +1014,6 @@
   .picker-option:has(:focus-visible) {
     outline: 2px solid var(--text);
     outline-offset: 3px;
-  }
-  .picker-option[data-picked] {
-    border-color: transparent;
-    box-shadow: 0 0 0 2px var(--accent);
-  }
-  .picker-option .tag {
-    position: absolute;
-    inset-block-end: 100%;
-    inset-inline-start: -2px;
-  }
-  [data-look="read-along"] .picker-options {
-    padding-top: 0;
-  }
-  [data-look="read-along"] .picker-option .tag {
-    inset-block-end: auto;
-    inset-inline: auto var(--s-4);
-    border-radius: 999px;
   }
   .picker-panel {
     display: flex;
@@ -904,7 +1044,7 @@
   }
   .picker-panel dd {
     font-size: var(--step-1);
-    font-weight: 650;
+    font-weight: 700;
     font-variant-numeric: tabular-nums;
     line-height: 1;
   }
@@ -914,70 +1054,37 @@
     block-size: 4px;
     inline-size: var(--v);
     background: var(--text);
-    border-radius: var(--radius);
-  }
-
-  .mockup {
-    display: grid;
-    place-items: center;
-    padding: var(--s-3);
-    border: 1.5px dashed var(--text-muted);
-    border-radius: var(--radius);
-    color: var(--text-muted);
-    font-size: var(--step--1);
-    text-align: center;
-  }
-
-  .cover {
-    overflow: hidden;
-    border-radius: var(--radius);
-    background: var(--surface);
-  }
-  .cover svg {
-    display: block;
-    inline-size: 100%;
-    block-size: auto;
-    font-family: var(--face-body);
-  }
-
-  .work-row {
-    position: relative;
-    display: grid;
-    gap: var(--s-6);
-    align-items: center;
-  }
-  @media (min-width: 56rem) {
-    .work-row {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-      gap: var(--s-12);
-    }
-  }
-  /* Hovering or focusing a project picks it, so it gets the box. */
-  .work-row-cover {
-    border-radius: var(--radius);
-    box-shadow: 0 0 0 1px var(--border);
-    transition: box-shadow 160ms ease-out;
-  }
-  .work-row:hover .work-row-cover,
-  .work-row:has([data-card-link]:focus-visible) .work-row-cover {
-    box-shadow: 0 0 0 4px var(--accent);
-  }
-  .work-row-facts {
-    display: grid;
-    gap: var(--s-2);
-  }
-  .work-row-facts > div {
-    display: grid;
-    grid-template-columns: 6rem minmax(0, 1fr);
-    gap: var(--s-4);
-  }
-  .work-row-facts dt {
-    color: var(--text-muted);
+    border-radius: 2px;
   }
 
   @media (prefers-reduced-motion: reduce) {
-    [data-look="read-along"] .hero-line > span {
+    .name-hi::before,
+    .face,
+    .face:hover img,
+    .mark[data-reveal-state="shown"] {
       animation: none;
+    }
+    .mark[data-reveal-state="pending"] {
+      background-size: 100% var(--mark-height);
+    }
+  }
+  /* The browser's own highlight colours replace ours. */
+  @media (forced-colors: active) {
+    .mark {
+      background: Mark;
+      color: MarkText;
+    }
+    /* Forced colours paint a box behind text. At this size the name's box would
+       cover the lines around it, so the name picks the same colours itself. */
+    .name {
+      forced-color-adjust: none;
+      color: CanvasText;
+    }
+    .name-hi {
+      color: MarkText;
+    }
+    .name-hi::before {
+      background: Mark;
     }
   }
 }

@@ -51,7 +51,7 @@ export function CaseStudyHero({
   ].filter(Boolean);
 
   const facts: { label: string; value: string }[] = [
-    { label: "Role", value: entry.role },
+    { label: "Made", value: entry.madeFor },
     {
       label: "Team",
       value: entry.teamSize === 1 ? "Solo" : `${entry.teamSize} people`,
@@ -126,7 +126,7 @@ export function CaseStudyHero({
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={`${linkLabel(key)} for ${entry.title} (opens in a new tab)`}
-                className="group hover:decoration-accent inline-flex min-h-11 items-center text-step-0 underline decoration-1 underline-offset-4 transition-colors duration-200 ease-out"
+                className="group hover:decoration-2 inline-flex min-h-11 items-center text-step-0 underline decoration-1 underline-offset-4 transition-colors duration-200 ease-out"
               >
                 {linkLabel(key)}{" "}
                 <span

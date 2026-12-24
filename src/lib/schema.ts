@@ -132,7 +132,8 @@ export const workSchema = z
     shortDescription: z.string().min(1).max(120),
 
     // §34 — role and contribution are the evidence the whole site exists to show.
-    role: z.string().min(1),
+    /** What the owner did, as one "I ..." sentence. Highlighted on the home page. */
+    role: z.string().startsWith("I ").max(110),
     teamSize: z.number().int().positive(),
     contribution: z.string().min(1),
 
@@ -147,8 +148,8 @@ export const workSchema = z
     // R11.6 — a cover without alt text is a build failure, not a warning.
     coverAlt: z.string().min(1),
 
-    /** One line for the home page: the model and its real score, if any. */
-    modelLine: z.string().min(1).max(90),
+    /** The people it helps, starting with "For". Shown under the title. */
+    madeFor: z.string().startsWith("For ").max(70),
     models: modelsSchema.optional(),
     /** What it gets wrong. */
     limits: z.array(z.string().min(1)).optional(),

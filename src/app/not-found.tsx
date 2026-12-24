@@ -77,7 +77,7 @@ export default function NotFound() {
             <li key={route.href} className="border-border border-b">
               <Link
                 href={route.href}
-                className="hover:text-accent flex flex-wrap items-baseline justify-between gap-s-2 py-s-6 no-underline transition-colors duration-200 ease-out"
+                className="flex underline-offset-4 hover:underline flex-wrap items-baseline justify-between gap-s-2 py-s-6 no-underline "
               >
                 <span className="text-step-1 font-medium">{route.label}</span>
                 <span className="text-text-muted text-step-n1">

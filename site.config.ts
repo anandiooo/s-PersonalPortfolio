@@ -40,16 +40,38 @@ export const site = {
   // SRS §9.2 — hero line 1. Reference copy, final wording is the author's.
   role: "Computer Science undergraduate at BINUS University",
   // v4.8 — from the owner's About text.
-  focus: "putting AI models into apps people can use",
+  focus: "putting AI into apps people can use",
 
-  // v5 — the hero's second line: what I do and how, in the owner's chosen
-  // words. `role` and `focus` stay for the page description and JSON-LD.
+  // The first screen reads as one sentence: hello, name, headline, level.
+  // The headline is from the owner's own About text.
+  hello: "I’m",
   headline:
-    "I find the right AI model for the job, then build it into an app people can use.",
-  /** Level and proof, under the headline. */
-  level: "CS student at BINUS University. Garuda Hacks 6.0 finalist.",
-  /** Which home page look is live: "detector" or "read-along". */
-  look: "detector" as "detector" | "read-along",
+    "I love solving real-world problems with AI, trying things out, and building alongside other people.",
+  level:
+    "Computer Science student at BINUS University. Garuda Hacks 6.0 finalist.",
+
+  /** Above the projects: what the highlighter means. */
+  workNote: {
+    before: "Some of these were team projects. ",
+    marked: "This marks the part I did.",
+    after: "",
+  },
+
+  /** Beside the About text. The owner's own words, shortened. */
+  traits: [
+    {
+      label: "What I’m good at",
+      text: "Talking through technical direction, breaking big problems into smaller ones, and making calls under pressure.",
+    },
+    {
+      label: "What I’m still learning",
+      text: "Delegating, keeping a team motivated, and helping everyone feel the project is theirs too.",
+    },
+    {
+      label: "What I’m curious about",
+      text: "Design, business and marketing, so I can look at problems from more than an engineer’s angle.",
+    },
+  ],
 
   // SRS R13.5 — rendered as plain text on /about. Kept here rather than typed
   // into the page because §8.4 forbids personal strings in components.
@@ -98,7 +120,7 @@ export const site = {
   maintenance: {
     headline: "Back soon!",
     message:
-      "I'm giving this site a little refresh. The work hasn't gone anywhere, it's just tucked away for a moment.",
+      "I’m giving this site a little refresh. The work hasn’t gone anywhere, it’s just tucked away for a moment.",
   },
 
   /**
@@ -116,8 +138,8 @@ export const site = {
    * carries no date, so it cannot go stale the way the removed line could.
    */
   contact: {
-    headline: "Say hi, I'd love to hear from you.",
-    body: "Whether it's an AI system, a product idea, or a problem you're stuck on, tell me what you're working on, or just say hello.",
+    headline: "Say hi, I’d love to hear from you.",
+    body: "Whether it’s an AI system, a product idea, or a problem you’re stuck on, tell me what you’re working on, or just say hello.",
     /** v4.0 — the primary action's visible label (buttons.md › Content). */
     emailLabel: "Email me",
   },
@@ -131,18 +153,18 @@ export const site = {
   story: {
     chapters: [
       { id: "home", nav: "Hello", title: "Hello" },
-      { id: "work", nav: "Work", title: "What I've built" },
-      { id: "about", nav: "About", title: "Where I'm coming from" },
-      { id: "contact", nav: "Contact", title: "What's next" },
+      { id: "work", nav: "Work", title: "Who I’ve built for" },
+      { id: "about", nav: "About", title: "What I’m like to work with" },
+      { id: "contact", nav: "Contact", title: "What’s next" },
     ],
   },
 
   /** The block that ends every case study (v4.1). */
   caseStudyEnd: {
-    heading: "What's next",
+    heading: "What’s next",
     links: "Project links",
     next: "Next project",
-    cta: "Liked this one? I'm always happy to chat about it.",
+    cta: "Liked this one? I’m always happy to chat about it.",
   },
 
   // TODO(mock): real mailbox. Left as the RFC 2606 reserved domain rather than a
@@ -153,20 +175,13 @@ export const site = {
   email: "anandhio123@gmail.com",
 
   /**
-   * v3.4 — the portrait, now the hero's one image rather than About's.
+   * The portrait: the dot on the i in the owner's name. Square, 600px or wider,
+   * face in the middle. Put it under `public/about/` and point this at it.
    *
-   * Here rather than as a literal in `Hero.tsx` for the reason R23.1 gives: the
-   * photograph of the person the site is about is identity content, and swapping
-   * the placeholder for the real photograph should be an edit to this file and
-   * nothing else. A `.tsx` is the wrong place for it, and the hero is now the
-   * most visible place on the site for it to be wrong.
-   *
-   * TODO(mock): a generated placeholder. Drop the real portrait anywhere under
-   * `public/` and point this at it — 4:5, at least 1200px wide, and keep the
-   * `placeholder-` prefix out of the filename, which is what `isPlaceholderSrc`
-   * keys on to decide whether to skip the image optimizer (§30.3).
+   * TODO(mock): a `placeholder-` file shows in previews only. This one is the
+   * picture on the owner's GitHub profile.
    */
-  portrait: "/about/placeholder-portrait.svg",
+  portrait: "/about/placeholder-cat.jpg",
 
   // TODO(mock): profile URLs. Used in hero, footer, About, and JSON-LD sameAs
   // (R31.4). Left pointing at the bare origin on purpose: these render as the

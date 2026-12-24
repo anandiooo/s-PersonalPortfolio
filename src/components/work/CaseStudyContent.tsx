@@ -93,11 +93,6 @@ export function CaseStudyContent({
             following it. §27 — the narrative rises in as one block; figures,
             callouts and metric grids inside it reveal on their own. Single
             paragraphs do not, so reading never waits on an animation. */}
-        {entry.models ? (
-          <div className="max-w-[44rem]">
-            <ModelPicker models={entry.models} id={`model-${entry.slug}`} />
-          </div>
-        ) : null}
         <div data-reveal className="prose">
           <MDXRemote source={entry.body} components={components} />
         </div>
@@ -112,6 +107,11 @@ export function CaseStudyContent({
           </section>
         ) : null}
         <Shots shots={entry.shots} />
+        {entry.models ? (
+          <div className="max-w-[44rem]">
+            <ModelPicker models={entry.models} id={`model-${entry.slug}`} />
+          </div>
+        ) : null}
       </div>
 
       {entry.retrospective ? (

@@ -32,15 +32,17 @@ export function ContributionBlock({
       className="border-border flex flex-col gap-s-4 border-t pt-s-8"
     >
       <h2 id="contribution-heading" className="text-text-muted text-step-n1">
-        {solo ? "What I built" : "My contribution"}
+        {solo ? "What I built" : "My part"}
       </h2>
-      <p className="text-step-2 max-w-[var(--measure)] tracking-[-0.01em]">
-        {contribution}
+      <p className="text-step-2 max-w-[var(--measure)] leading-[1.5] font-medium tracking-[-0.015em]">
+        <mark data-reveal="mark" className="mark">
+          {contribution}
+        </mark>
       </p>
       {solo ? null : (
         <p className="text-text-muted text-step-n1">
-          On a team of {teamSize} — the rest of this page describes the whole
-          build.
+          We were a team of {teamSize}. The rest of this page is about the whole
+          project.
         </p>
       )}
     </section>

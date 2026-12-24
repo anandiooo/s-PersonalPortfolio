@@ -9,13 +9,13 @@ status: "in-progress"
 startDate: "2026-09"
 endDate: null
 shortDescription: "A personal assistant that looks up the answer instead of making one up."
-role: "Everything, solo"
+role: "I designed and built all of it on my own."
 teamSize: 1
 contribution: "I designed and built the agent, its tools and permission checks, the API and the tests."
-modelLine: "Swappable by design, and still to be chosen"
+madeFor: "For myself, to keep track of money, deadlines and grades"
 limits:
   - "It has never run against a live database, only against its tests."
-  - "The language model is faked in those tests, so I can't say yet which one works best."
+  - "The language model is faked in those tests, so I can’t say yet which one works best."
   - "There is no interface yet beyond Telegram and the API."
 shots:
   - caption: "Asking for a balance in Telegram"
@@ -25,7 +25,7 @@ context:
   placement: null
   duration: null
 cover: "/work/chiro/cover.svg"
-coverAlt: "Diagram: the question 'What is my balance?' goes to the database for its answer, not to the language model"
+coverAlt: "Diagram: the question 'What is my balance?' goes to the database for its answer, never to a guess"
 technologies: ["Python", "FastAPI", "PostgreSQL", "Telegram"]
 links:
   github: "https://github.com/anandiooo/s-Chiro-PersonalAssistant"

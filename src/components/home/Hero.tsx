@@ -1,43 +1,74 @@
-import Link from "next/link";
-import type { CSSProperties } from "react";
+import Image from "next/image";
 
 import { ContactActions } from "@/components/layout/ContactActions";
-import { ModelPicker } from "@/components/work/ModelPicker";
-import { getAllWork } from "@/lib/content";
+import { showMocks } from "@/lib/mock";
+import { isPlaceholderSrc } from "@/lib/placeholder";
 import { site } from "@site";
 
-/** Who this is, the one line to remember, and the model picker as proof. */
+/**
+ * The greeting is inside the name: its "hi" is highlighted, and the portrait is
+ * the dot on the i. Without a real portrait, a live build keeps the plain dot.
+ */
 export function Hero() {
-  const lead = getAllWork().find((entry) => entry.models);
+  const [first, ...rest] = site.name.split(" ");
+  const at = first.toLowerCase().indexOf("hi");
+  const portrait =
+    isPlaceholderSrc(site.portrait) && !showMocks ? null : site.portrait;
+
   return (
-    <section aria-labelledby="hero-name" className="hero">
-      <div className="flex flex-col gap-s-6">
-        <h1 id="hero-name" className="text-step-1 font-semibold">
-          {site.name}
-        </h1>
-        <p className="hero-line display">
-          {site.headline.split(" ").map((word, i) => (
-            <span key={i} style={{ "--i": i } as CSSProperties}>
-              {word}{" "}
-            </span>
-          ))}
+    <section
+      aria-labelledby="hero-name"
+      className="hello"
+      data-face={portrait ? "" : undefined}
+    >
+      <h1 id="hero-name" className="sr-only">
+        {site.hello} {site.name}
+      </h1>
+      <div aria-hidden="true" className="name display">
+        <p className="name-side">{site.hello}</p>
+        <p className="name-line">
+          {at < 0 ? (
+            first
+          ) : (
+            <>
+              {first.slice(0, at)}
+              <span className="name-hi">
+                {first[at]}
+                <span className="name-i">
+                  {portrait ? "ı" : first[at + 1]}
+                  {portrait ? (
+                    <span className="face">
+                      <Image
+                        src={portrait}
+                        alt=""
+                        width={460}
+                        height={460}
+                        sizes="(min-width: 64rem) 18rem, 10rem"
+                        preload
+                      />
+                    </span>
+                  ) : null}
+                </span>
+              </span>
+              {first.slice(at + 2)}
+            </>
+          )}
         </p>
-        <p className="text-text-muted text-step-1">{site.level}</p>
-        <ContactActions />
       </div>
-      {lead?.models ? (
-        <div className="flex flex-col gap-s-3">
-          <ModelPicker models={lead.models} id="hero-model" />
-          <p className="text-step-n1">
-            <Link
-              href={`/${lead.slug}`}
-              className="inline-flex min-h-11 items-center underline underline-offset-4"
-            >
-              Read how {lead.title} was built
-            </Link>
-          </p>
+      <div className="hello-rest">
+        <p aria-hidden="true" className="name-side display">
+          {rest.join(" ")}
+        </p>
+        <div className="flex flex-col gap-s-6">
+          <div className="flex flex-col gap-s-3">
+            <p className="text-step-2 leading-[1.35] font-medium tracking-[-0.015em]">
+              {site.headline}
+            </p>
+            <p className="text-text-muted">{site.level}</p>
+          </div>
+          <ContactActions />
         </div>
-      ) : null}
+      </div>
     </section>
   );
 }

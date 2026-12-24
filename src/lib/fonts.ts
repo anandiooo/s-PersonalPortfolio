@@ -1,24 +1,8 @@
-import { Archivo, Besley, Onest } from "next/font/google";
+import { Plus_Jakarta_Sans } from "next/font/google";
 
-/** The site's one family. The width axis does the work a second face would. */
-export const fontSans = Archivo({
-  subsets: ["latin"],
-  axes: ["wdth"],
-  display: "swap",
-  variable: "--font-archivo",
-});
-
-/** Only for the "read-along" look at /looks/read-along. Not preloaded. */
-const besley = Besley({
+/** The site's one family, drawn in Indonesia for the city of Jakarta. */
+export const fontSans = Plus_Jakarta_Sans({
   subsets: ["latin"],
   display: "swap",
-  variable: "--font-besley",
-  preload: false,
+  variable: "--font-jakarta",
 });
-const onest = Onest({
-  subsets: ["latin"],
-  display: "swap",
-  variable: "--font-onest",
-  preload: false,
-});
-export const previewFonts = `${besley.variable} ${onest.variable}`;

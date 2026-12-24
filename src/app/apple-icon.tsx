@@ -1,10 +1,6 @@
 import { ImageResponse } from "next/og";
 
-/**
- * Apple touch icon (v3.9) — the same mark as `icon.svg`, rasterised at build
- * time with `next/og` so no image tooling (sharp) is needed. The accent
- * duplicates `--accent` in globals.css.
- */
+/** The same mark as `icon.svg`, drawn as a PNG at build time. */
 export const size = { width: 180, height: 180 };
 export const contentType = "image/png";
 
@@ -17,18 +13,17 @@ export default function AppleIcon() {
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        backgroundColor: "#d6005c",
+        backgroundColor: "#ffdf3d",
       }}
     >
-      <svg width="120" height="120" viewBox="0 0 32 32">
+      <svg width="150" height="150" viewBox="0 0 32 32">
         <path
-          d="M13 9.5 19.5 16 13 22.5"
+          d="M7.5 7v18M7.5 18.2a4.6 4.6 0 0 1 9.2 0V25M23.7 14.5V25"
           fill="none"
-          stroke="#ffffff"
-          strokeWidth="3.4"
-          strokeLinecap="round"
-          strokeLinejoin="round"
+          stroke="#17182b"
+          strokeWidth="3.8"
         />
+        <circle cx="23.7" cy="8.6" r="3" fill="#17182b" />
       </svg>
     </div>,
     size,

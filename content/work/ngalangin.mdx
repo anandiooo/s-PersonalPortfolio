@@ -9,36 +9,14 @@ status: "shipped"
 startDate: "2026-05"
 endDate: "2026-06"
 shortDescription: "Measures how much of a sidewalk is blocked by carts and motorbikes, from a photo or video."
-role: "The labelled dataset and the detection model"
+role: "I ran the dataset of 412 street photos and trained the detector."
 teamSize: 5
 contribution: "I ran the labelled dataset of 412 photos from Jalan Rawa Belong and trained the model that outlines what is blocking the way."
-modelLine: "YOLO11 segmentation, 0.57 mAP50 on our own photos"
-models:
-  question: "Which model should outline the obstacles?"
-  test: "Mask scores saved in the trained model file, from 33 validation photos. The model trained on 362 others."
-  measures:
-    - { label: "mAP50", better: "higher", max: 1 }
-    - { label: "Precision", better: "higher", max: 1 }
-    - { label: "Recall", better: "higher", max: 1 }
-  options:
-    - name: "YOLO11, fine-tuned"
-      by: "Trained on our photos"
-      picked: true
-      values: [0.57, 0.57, 0.56]
-      note: "Small enough to run on live video. It finds a little over half of the obstacles, which is a start, not a finished tool."
-    - name: "A larger YOLO11"
-      by: "Same photos"
-      mock: true
-      values: [null, null, null]
-      note: "Would a bigger model help, or are 362 photos the real limit?"
-    - name: "No training at all"
-      by: "Off the shelf"
-      mock: true
-      values: [null, null, null]
-      note: "Can a general model outline a vendor cart it was never trained on?"
+madeFor: "For people pushed off the sidewalk into traffic"
 limits:
-  - "The dataset is small and comes from one street, so it may do worse elsewhere."
-  - "The area in square metres depends on someone marking the sidewalk's corners correctly."
+  - "It finds a little over half of the obstacles, which is a start, not a finished tool."
+  - "The dataset is small and mostly from one street, so it may do worse elsewhere."
+  - "The area in square metres depends on someone marking the sidewalk’s corners correctly."
 shots:
   - caption: "The sidewalk seen from above, with blocked area marked"
   - caption: "The dashboard scoring a live video"
@@ -48,7 +26,7 @@ context:
   placement: null
   duration: null
 cover: "/work/ngalangin/cover.svg"
-coverAlt: "Outlines of motorbikes and carts traced from one labelled street photo in the dataset"
+coverAlt: "Outlines of motorbikes and carts traced from one labelled street photo, the biggest one highlighted"
 technologies: ["YOLO11", "OpenCV", "PyTorch", "Streamlit"]
 links:
   github: "https://github.com/anandiooo/u-AOL-CV-NGALANGIN"
@@ -60,10 +38,10 @@ On streets like Jalan Rawa Belong, vendor carts and parked motorbikes push peopl
 
 ## How it works
 
-Two models look at each frame. One, trained on our own photos, outlines the obstacles. The other, a stock model, outlines the surroundings. A second check on image detail throws out outlines that don't look like real objects.
+Two models look at each frame. One, trained on our own photos, outlines the obstacles. The other, a stock model, outlines the surroundings. A second check on image detail throws out outlines that don’t look like real objects.
 
 The frame is then warped into a view from above, so the blocked and clear areas can be measured in square metres and turned into one accessibility score.
 
-## What I'd do next
+## What I’d do next
 
 Test a larger model and an untrained one on the same photos. If neither wins clearly, the answer is more photos, not a bigger model.

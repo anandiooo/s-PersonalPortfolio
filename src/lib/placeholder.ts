@@ -23,5 +23,5 @@
  * This only ever sees a path from `content/`. Nothing user-authored reaches it.
  */
 export function isPlaceholderSrc(src: string): boolean {
-  return src.includes("placeholder-") && src.endsWith(".svg");
+  return src.includes("placeholder-");
 }

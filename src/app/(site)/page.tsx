@@ -16,7 +16,7 @@ export default function HomePage() {
     <ViewTransition enter="page" exit="page" default="none">
       <div className="flex flex-1 flex-col">
         <JsonLd data={personJsonLd()} />
-        <Home look={site.look} />
+        <Home />
       </div>
     </ViewTransition>
   );

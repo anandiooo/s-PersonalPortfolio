@@ -4,31 +4,16 @@ import { ViewTransition } from "react";
 import { Cover } from "@/components/work/Cover";
 import type { ArchiveItem } from "@/lib/content";
 
-/** One project: what it is, who did what, which model, what it is built with. */
+const list = new Intl.ListFormat("en-GB");
+
+/** One project: who it is for, what it does, and the owner's part, highlighted. */
 export function WorkRow({ entry }: { entry: ArchiveItem }) {
-  const facts = [
-    { label: "My part", value: entry.role },
-    { label: "Model", value: entry.modelLine },
-    { label: "Built with", value: entry.technologies.join(", ") },
-  ];
+  const team = entry.teamSize === 1 ? "Solo" : `Team of ${entry.teamSize}`;
   return (
     <article className="work-row">
-      <ViewTransition
-        name={`work-cover-${entry.slug}`}
-        share={{ "open-case": "morph", default: "none" }}
-        default="none"
-      >
-        <div className="work-row-cover">
-          <Cover
-            src={entry.cover}
-            alt={entry.coverAlt}
-            sizes="(min-width: 1024px) 34rem, 100vw"
-          />
-        </div>
-      </ViewTransition>
       <div className="flex flex-col gap-s-4">
-        <div className="flex flex-col gap-s-2">
-          <h3 className="display text-step-3">
+        <div>
+          <h3 className="display text-step-4">
             <Link
               href={`/${entry.slug}`}
               data-card-link
@@ -44,20 +29,34 @@ export function WorkRow({ entry }: { entry: ArchiveItem }) {
               </ViewTransition>
             </Link>
           </h3>
-          <p className="text-step-1">{entry.shortDescription}</p>
-          {entry.placement ? (
-            <p className="font-semibold">{entry.placement}</p>
-          ) : null}
+          <p className="text-text-muted text-step-1">{entry.madeFor}</p>
         </div>
-        <dl className="work-row-facts">
-          {facts.map((fact) => (
-            <div key={fact.label}>
-              <dt>{fact.label}</dt>
-              <dd>{fact.value}</dd>
-            </div>
-          ))}
-        </dl>
+        <p className="text-step-1">{entry.shortDescription}</p>
+        <p className="text-step-1">
+          <mark data-reveal="mark" className="mark">
+            {entry.role}
+          </mark>
+        </p>
+        <p className="text-text-muted">
+          {entry.placement ? (
+            <span className="text-text font-semibold">{entry.placement}. </span>
+          ) : null}
+          {team}, built with {list.format(entry.technologies)}.
+        </p>
       </div>
+      <ViewTransition
+        name={`work-cover-${entry.slug}`}
+        share={{ "open-case": "morph", default: "none" }}
+        default="none"
+      >
+        <div className="work-row-cover">
+          <Cover
+            src={entry.cover}
+            alt={entry.coverAlt}
+            sizes="(min-width: 1024px) 34rem, 100vw"
+          />
+        </div>
+      </ViewTransition>
     </article>
   );
 }

@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
 import { ContactActions } from "@/components/layout/ContactActions";
+import { SayHi } from "@/components/ui/SayHi";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { site } from "@site";
 
@@ -53,7 +54,9 @@ export function ContactSection({
       aria-labelledby={id}
       className="flex flex-col gap-s-8"
     >
-      <SectionHeading id={id}>{site.contact.headline}</SectionHeading>
+      <SectionHeading id={id}>
+        <SayHi text={site.contact.headline} />
+      </SectionHeading>
       <p data-reveal className="text-text-muted max-w-[var(--measure)]">
         {note ?? site.contact.body}
       </p>

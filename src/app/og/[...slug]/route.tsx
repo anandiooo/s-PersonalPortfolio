@@ -28,11 +28,11 @@ export const dynamicParams = false;
 const SIZE = { width: 1200, height: 630 };
 
 const COLOURS = {
-  bg: "#f3f5f7",
-  text: "#14161a",
-  muted: "#71717a",
-  border: "#cfd5dc",
-  accent: "#d6005c",
+  bg: "#ffffff",
+  text: "#17182b",
+  muted: "#595b73",
+  border: "#d5d7e0",
+  accent: "#ffdf3d",
 } as const;
 
 type Card = { eyebrow: string; title: string; subtitle: string };
@@ -63,7 +63,7 @@ function resolveCard(slug: string[]): Card | null {
     const entry = getWorkBySlug(first);
     if (!entry) return null;
     return {
-      eyebrow: `${site.name} · ${entry.category}`,
+      eyebrow: site.name,
       title: entry.title,
       subtitle: entry.shortDescription,
     };
@@ -91,6 +91,12 @@ export async function GET(
   if (!card) {
     return new Response("Not found", { status: 404 });
   }
+
+  // The home card shows the owner's name the way the page does.
+  const at = card.title === site.name ? site.name.indexOf("hi") : -1;
+  const before = at < 0 ? card.title : card.title.slice(0, at);
+  const hi = at < 0 ? "" : "hi";
+  const after = at < 0 ? "" : card.title.slice(at + 2).replace(" ", "\u00a0");
 
   /**
    * Hierarchy is carried by size, colour and space rather than by weight.
@@ -130,27 +136,18 @@ export async function GET(
             lineHeight: 1.1,
           }}
         >
-          {card.title}
+          {before}
+          {hi ? (
+            <span style={{ backgroundColor: COLOURS.accent }}>{hi}</span>
+          ) : null}
+          {after}
         </div>
-
-        {/* A short accent rule, not a bar behind the text: R26.1 keeps the
-              accent for links and CTAs, and §26.2 keeps hierarchy out of
-              decoration. */}
-        <div
-          style={{
-            display: "flex",
-            width: 88,
-            height: 6,
-            marginTop: 32,
-            marginBottom: 32,
-            backgroundColor: COLOURS.accent,
-          }}
-        />
 
         <div
           style={{
             display: "flex",
             fontSize: 34,
+            marginTop: 32,
             color: COLOURS.muted,
             lineHeight: 1.4,
           }}
