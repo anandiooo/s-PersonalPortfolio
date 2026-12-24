@@ -17,6 +17,7 @@
     "format:check": "prettier --check .",
     "analyze": "next experimental-analyze",
     "validate": "node scripts/validate-content.ts",
+    "photo": "node scripts/photo.mjs",
     "audit:html": "node scripts/audit-html.mjs && node scripts/check-contrast.mjs",
     "layout": "node scripts/check-layout.mjs",
     "check:pause": "node scripts/check-pause.mjs",

@@ -31,9 +31,8 @@ export const site = {
   nowLabel: "What I’m doing now",
 
   /**
-   * The photo on the first screen. Square, 900px or wider, face in the middle.
-   * Put it under `public/about/` and point this at it. A `placeholder-` file
-   * shows in previews only.
+   * The photo on the first screen, in a circle. `pnpm photo` makes one ready and
+   * says what to write here. A `placeholder-` file shows in previews only.
    */
   portrait: "/about/placeholder-cat.jpg",
 

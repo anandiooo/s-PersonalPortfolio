@@ -3,6 +3,7 @@ import path from "node:path";
 
 import matter from "gray-matter";
 
+import { pictureProblem } from "./pictures.ts";
 import { aboutSchema, workSchema, type WorkFrontmatter } from "./schema.ts";
 
 /**
@@ -48,6 +49,17 @@ function describeIssues(
     (issue) =>
       `${file} → ${issue.path.map(String).join(".") || "(root)"}: ${issue.message}`,
   );
+}
+
+/** A wrong picture stops the build, so no visitor finds it. */
+function describePictures(
+  file: string,
+  pictures: readonly (readonly [field: string, src: string | undefined])[],
+): string[] {
+  return pictures.flatMap(([field, src]) => {
+    const problem = src && pictureProblem(src);
+    return problem ? [`${file} → ${field}: ${problem}`] : [];
+  });
 }
 
 function loadWork(): WorkEntry[] {
@@ -99,17 +111,13 @@ function loadWork(): WorkEntry[] {
     }
   }
 
-  // A missing picture stops the build, so no visitor finds it.
-  const publicDir = path.join(process.cwd(), "public");
-  for (const entry of entries) {
-    if (!entry.cover) continue;
-    const coverPath = path.join(publicDir, entry.cover.replace(/^\//, ""));
-    if (!fs.existsSync(coverPath)) {
-      problems.push(
-        `${entry.slug}.mdx → cover: "${entry.cover}" does not exist in public/`,
-      );
-    }
-  }
+  for (const { slug, cover, shots = [] } of entries)
+    problems.push(
+      ...describePictures(`${slug}.mdx`, [
+        ["cover", cover],
+        ...shots.map(({ src }, i) => [`shots.${i}.src`, src] as const),
+      ]),
+    );
 
   if (problems.length > 0) throw new ContentValidationError(problems);
 
@@ -181,6 +189,11 @@ export function getAbout(): {
       describeIssues("content/about.mdx", about.error.issues),
     );
   }
+  const pictures = describePictures(
+    "content/about.mdx",
+    about.data.photos.map(({ src }, i) => [`photos.${i}.src`, src]),
+  );
+  if (pictures.length > 0) throw new ContentValidationError(pictures);
 
   const parts = content
     .split(/^## /m)

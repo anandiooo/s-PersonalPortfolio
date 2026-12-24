@@ -25,6 +25,7 @@ pnpm dev
 | `pnpm dev`         | Local site with live reload                                             |
 | `pnpm build`       | Checks the content, then builds                                         |
 | `pnpm validate`    | Checks the content and lists what is missing before it can go live      |
+| `pnpm photo`       | Makes a photo ready for the site                                        |
 | `pnpm test`        | Unit tests                                                              |
 | `pnpm analyze`     | Shows what is in the JavaScript                                         |
 | `pnpm verify`      | Lint, types, tests, a build, and the next two                           |
@@ -57,9 +58,9 @@ Each project is one file in `content/work/`. No code changes.
    `shortDescription`. Then write the `question` that made you curious. It shows
    above the toy.
 4. Pick a `toy` (`echo`, `laptop`, `sidewalk`, `sky` or `wallet`). The icon comes
-   with it. Or leave it out and put a picture in `public/work/<slug>/` with
-   `cover` and `coverAlt`, 1600 by 1000 pixels. The icon is then the first letter
-   of the title.
+   with it. Or leave it out and give it a picture with `cover` and `coverAlt`, 1600
+   by 1000 pixels: `pnpm photo <picture> work/<slug>/cover`. The icon is then the
+   first letter of the title.
 5. Say who it is for in `madeFor` ("For ..."), and what you did in `role`
    ("I ...").
 6. List how it works as three to six short `steps`. They show as numbered steps
@@ -78,13 +79,22 @@ pictures from a phone are fine too.
 Your words are in `site.config.ts` (first screen, contact) and
 `content/about.mdx` (your story, one part per heading).
 
-Photos go in `public/about/`:
+**Photos.** This makes a photo ready and puts it in `public/about/me.jpg`:
 
-- **You:** a square picture. Point `portrait` in `site.config.ts` at it.
+```bash
+pnpm photo "C:/Users/you/Downloads/IMG_1234.jpg" me
+```
+
+It turns the photo upright, makes it smaller and takes out the place where it was
+taken, which phones write into every file. The original stays where it is. Then:
+
+- **You:** point `portrait` in `site.config.ts` at it. Your face goes in the middle
+  of a circle.
 - **Your story:** in `content/about.mdx`, add `src` and `alt` under `photos`, one
-  for each part.
+  for each part. Not every part needs one.
 
 A preview shows a space where a photo is missing. The live site leaves it out.
+`pnpm build` stops on a photo that would not work online.
 
 ## Pause the site
 

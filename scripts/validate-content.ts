@@ -11,6 +11,7 @@ import {
   getAllWork,
 } from "../src/lib/content.ts";
 import { findHiddenMocks, findLaunchBlockers } from "../src/lib/launch.ts";
+import { pictureProblem } from "../src/lib/pictures.ts";
 import { site } from "../site.config.ts";
 
 /** The story is read in half a minute, or it isn't read. */
@@ -69,6 +70,9 @@ try {
     problems.push(
       `content/about.mdx: ${about.wordCount} words, but ${STORY_WORDS.least} to ${STORY_WORDS.most} read best`,
     );
+
+  const portrait = pictureProblem(site.portrait);
+  if (portrait) problems.push(`site.config.ts → portrait: ${portrait}`);
 
   const blockers = findLaunchBlockers({
     entries,
