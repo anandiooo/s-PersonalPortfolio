@@ -89,6 +89,8 @@ export function RevealObserver() {
    */
   const pendingRestore = useRef(false);
   const lastPath = useRef<string | null>(null);
+  /** The router's history state for the page on screen. */
+  const routeState = useRef<unknown>(null);
 
   useLayoutEffect(() => {
     history.scrollRestoration = "manual";
@@ -97,6 +99,7 @@ export function RevealObserver() {
     }
     pendingRestore.current = false;
     lastPath.current = pathname;
+    routeState.current = history.state;
   }, [pathname]);
 
   /*
@@ -150,11 +153,20 @@ export function RevealObserver() {
       saveTimer = window.setTimeout(saveScroll, 120);
     };
 
-    const onPopState = () => {
+    const onPopState = (event: PopStateEvent) => {
+      const samePage = location.pathname === lastPath.current;
+      // An in-page link was clicked. The browser makes its history entry
+      // without the router's state, so going back to it from a project would
+      // change the address and leave the project on screen. Give it this
+      // page's state, and leave the scrolling to the browser.
+      if (samePage && !event.state) {
+        history.replaceState(routeState.current, "");
+        return;
+      }
       mark();
-      // A hash-only step (an in-page anchor) keeps the route, so no layout
-      // effect will run for it: restore now.
-      if (location.pathname === lastPath.current) restoreScroll();
+      // Back or forward between two places on this page keeps the route, so no
+      // layout effect will run for it: restore now.
+      if (samePage) restoreScroll();
       else pendingRestore.current = true;
     };
 
