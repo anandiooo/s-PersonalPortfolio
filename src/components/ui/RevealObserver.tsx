@@ -17,6 +17,10 @@ import { useEffect, useLayoutEffect, useRef } from "react";
  * the server HTML is never blanked out (R15.3, R29.8), and nothing waits for a
  * scroll that cannot happen.
  *
+ * A fast jump (End, a scrollbar drag) can pass elements without ever showing
+ * them. When something arrives, everything before it is shown too, so no gap is
+ * left behind.
+ *
  * Elements that arrive together (a row of cards, a row of figures) are
  * staggered in document order, so the cascade follows the layout at every
  * breakpoint without a per-breakpoint delay table. `data-reveal` may carry a
@@ -193,15 +197,25 @@ export function RevealObserver() {
       el.dataset.revealState = "shown";
     };
 
+    /** Still hidden, in document order. */
+    const waiting: HTMLElement[] = [];
+
     const observer = new IntersectionObserver(
       (entries) => {
         let order = 0;
+        let last = -1;
         for (const entry of entries) {
           if (!entry.isIntersecting) continue;
           const el = entry.target as HTMLElement;
           show(el, Math.min(order * STEP_MS, MAX_DELAY_MS));
           observer.unobserve(el);
           order += 1;
+          last = Math.max(last, waiting.indexOf(el));
+        }
+        for (const el of waiting.splice(0, last + 1)) {
+          if (el.dataset.revealState === "shown") continue;
+          show(el, 0);
+          observer.unobserve(el);
         }
       },
       { rootMargin: `0px 0px -${TRIGGER * 100}% 0px` },
@@ -234,6 +248,7 @@ export function RevealObserver() {
         }
 
         el.dataset.revealState = "pending";
+        waiting.push(el);
         observer.observe(el);
       }
     });
