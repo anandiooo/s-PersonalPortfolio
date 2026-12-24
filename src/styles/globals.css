@@ -5,8 +5,9 @@
 @custom-variant reduce-transparency (@media (prefers-reduced-transparency: reduce));
 
 :root {
-  /* Light only, so a browser can't darken the colours by itself. */
-  color-scheme: light;
+  /* Without `only`, some browsers darken a light page by themselves, and the
+     toys lose their colours. */
+  color-scheme: only light;
 
   /* White page, blue-black ink, one quiet grey. Every other colour belongs to a
      toy and stays inside it (toys.css). */
