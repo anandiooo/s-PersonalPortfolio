@@ -37,15 +37,26 @@ export const site = {
    */
   title: "Anandhio Varistama | Portfolio",
 
-  // Search results and share cards read `role`, `focus`. They say the same thing
-  // as `headline`, which visitors read.
+  // Search results and share cards read `role` and `focus`. They say the same
+  // thing as the first screen, which visitors read.
   role: "Computer Science student at BINUS University",
   focus: "building AI apps for real-world problems",
 
-  // The first screen: the name, this line, and where the owner is now.
-  headline:
-    "I’m a Computer Science student who builds AI apps for real-world problems.",
-  level: "Studying at BINUS University. Garuda Hacks 6.0 finalist.",
+  // The first screen: hello, the name, this line, then the answers below it.
+  hello: "I’m",
+  headline: "I build AI apps for real-world problems.",
+  facts: [
+    {
+      label: "Who I am",
+      text: "A Computer Science student at BINUS University, and a Garuda Hacks 6.0 finalist.",
+    },
+    {
+      label: "What I do",
+      text: "I train AI models, then build the API and the app around them.",
+    },
+  ],
+  /** The last answer. Its text comes from the projects still in progress. */
+  nowLabel: "What I’m doing now",
 
   // SRS R13.5 — rendered as plain text on /about. Kept here rather than typed
   // into the page because §8.4 forbids personal strings in components.
@@ -55,9 +66,6 @@ export const site = {
     programme: "Computer Science",
     graduation: "2028",
   },
-
-  // v4.2 — the hero's "Currently building" line is removed at the owner's
-  // request; the hero is name, role and the contact actions.
 
   /**
    * v3.4 — the availability line ("Open to SWE / ML internships, 2027.") is gone,

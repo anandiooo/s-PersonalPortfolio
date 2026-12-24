@@ -712,19 +712,36 @@
 /* ============================================================================
    The page: first screen, projects, story, contact
    ========================================================================= */
-@keyframes pop {
-  from {
+/* The photo drops onto the i and bounces. */
+@keyframes land {
+  0% {
     opacity: 0;
-    scale: 0.4;
+    transform: translateY(-150%);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6);
+  }
+  15% {
+    opacity: 1;
+  }
+  52% {
+    transform: translateY(0);
+    animation-timing-function: cubic-bezier(0.1, 0.6, 0.4, 1);
+  }
+  70% {
+    transform: translateY(-14%);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6);
+  }
+  86% {
+    transform: translateY(0);
+    animation-timing-function: cubic-bezier(0.1, 0.6, 0.4, 1);
+  }
+  93% {
+    transform: translateY(-3%);
   }
 }
 
-@keyframes wiggle {
-  30% {
-    rotate: -7deg;
-  }
-  65% {
-    rotate: 5deg;
+@keyframes hop {
+  40% {
+    transform: translateY(-12%) rotate(-6deg);
   }
 }
 
@@ -735,177 +752,130 @@
     line-height: 1.08;
   }
 
+  /* The first screen. `--n` is the size of the name: as wide as the page, but
+     never so tall that it pushes the answers below it off the first screen
+     (21rem is the room they and the header need). `--face` and `--gap` are
+     fractions of it, and so is 0.65: the height of an i without its dot. */
   .hello {
-    --start: 120ms;
-    position: relative;
-    display: grid;
-    justify-items: center;
-    align-content: center;
-    gap: var(--s-12);
-    padding-block: var(--s-12) 0;
-    text-align: center;
+    --n: min(
+      23.3cqi,
+      max(22svh, (100svh - 21rem) / (0.65 + var(--gap) + var(--face)))
+    );
+    --face: 1.6;
+    --gap: 0.1;
+    --start: 250ms;
+    container-type: inline-size;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-block: var(--s-6) 0;
   }
   /* The splash covers the first 2.2 seconds of a first visit. */
   :root:not([data-splash="seen"]) .hello {
-    --start: 2000ms;
+    --start: 2150ms;
+  }
+  /* Without a photo, keep only the room "I’m" needs above the name. */
+  .hello:not([data-face]) {
+    --face: 0.6;
+  }
+  .name {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    min-height: calc(var(--n) * (0.65 + var(--gap) + var(--face)));
+  }
+  .name-side {
+    font-size: max(2rem, calc(var(--n) * 0.22));
+  }
+  .name-line {
+    font-size: var(--n);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.05em;
+    white-space: nowrap;
+  }
+  .name-i {
+    position: relative;
+    display: inline-block;
+  }
+  .face {
+    position: absolute;
+    inset-inline-start: calc(50% + 0.02em);
+    inset-block-end: calc((0.65 + var(--gap)) * 1em);
+    inline-size: calc(var(--face) * 1em);
+    margin-inline-start: calc(var(--face) * -0.5em);
+    aspect-ratio: 1;
+    animation: land 950ms var(--start) backwards;
+  }
+  .face img {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    border-radius: 50%;
+  }
+  .face:hover img {
+    animation: hop 420ms ease-out;
+  }
+  /* Coming back from a project, the photo is already there. */
+  :root[data-nav="client"] .face {
+    animation: none;
+  }
+  .hello-rest,
+  .hello-facts {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-6);
   }
   .hello-text {
     display: grid;
-    justify-items: center;
-    gap: var(--s-3);
-  }
-  .hello h1 {
-    font-size: clamp(2.375rem, 1.5rem + 3.6vw, 4.25rem);
+    gap: var(--s-6);
   }
   .hello-line {
-    max-inline-size: 26em;
-    font-size: clamp(1.25rem, 1.1rem + 0.7vw, 1.625rem);
-    font-weight: 500;
-    line-height: 1.35;
-    letter-spacing: -0.015em;
-    text-wrap: balance;
-  }
-  .hello-text > p {
-    text-wrap: balance;
-  }
-  .hello-text > ul {
-    justify-content: center;
-    margin-block-start: var(--s-4);
-  }
-  .hello-photo {
-    inline-size: min(64vw, 15rem);
-  }
-  .hello-photo img {
-    inline-size: 100%;
-    block-size: auto;
-    aspect-ratio: 1;
-    object-fit: cover;
-    border-radius: 24%;
-    box-shadow: 0 24px 50px -20px rgb(23 24 43 / 0.35);
-  }
-  .hello-photo figcaption {
-    margin-block-start: var(--s-3);
-    color: var(--text-muted);
-    font-size: var(--step--1);
-  }
-
-  .hello-things {
-    display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: var(--s-2);
-    inline-size: 100%;
-  }
-  .hello-things li {
-    animation: pop 600ms cubic-bezier(0.3, 1.5, 0.5, 1) backwards;
-    animation-delay: calc(var(--start) + var(--nth) * 90ms);
-  }
-  .hello-things li:nth-child(1) {
-    --nth: 0;
-  }
-  .hello-things li:nth-child(2) {
-    --nth: 1;
-  }
-  .hello-things li:nth-child(3) {
-    --nth: 2;
-  }
-  .hello-things li:nth-child(4) {
-    --nth: 3;
-  }
-  .hello-things li:nth-child(5) {
-    --nth: 4;
-  }
-  .hello-things a {
-    display: grid;
-    justify-items: center;
-    gap: var(--s-2);
-    font-size: var(--step--1);
+    font-size: clamp(1.375rem, 1.1rem + 1.2vw, 2rem);
     font-weight: 600;
-    line-height: 1.2;
-    color: var(--text-muted);
-    text-decoration: none;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
   }
-  .hello-things svg {
-    inline-size: 100%;
-    block-size: 3rem;
-    rotate: var(--tilt, 0deg);
+  .hello-facts {
+    margin-block-start: var(--s-12);
   }
-  .hello-things a:is(:hover, :focus-visible) {
+  .hello-facts dt {
+    font-weight: 700;
+  }
+  .hello-facts a {
     color: var(--text);
+    text-decoration-line: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
   }
-  .hello-things a:is(:hover, :focus-visible) svg {
-    animation: wiggle 500ms ease-in-out;
+  .hello-facts dd {
+    max-inline-size: 30em;
+    color: var(--text-muted);
+    text-wrap: pretty;
+  }
+  @media (min-width: 48rem) {
+    .hello-rest,
+    .hello-facts {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      column-gap: var(--s-8);
+    }
+    .hello-text {
+      grid-column: 2 / -1;
+    }
   }
   @media (min-width: 64rem) {
     .hello {
+      --face: 1.2;
+      --gap: 0.045;
       min-height: calc(100svh - 3rem);
-      gap: clamp(1.5rem, 4.5svh, 3rem);
-      padding-block: var(--s-6);
+      padding-block: var(--s-4);
     }
-    .hello-photo {
-      inline-size: clamp(11rem, 36svh, 20rem);
-    }
-    .hello-things {
-      gap: var(--s-8);
-      max-inline-size: 54rem;
-      margin-block-start: var(--s-8);
-    }
-    .hello-things a {
-      gap: var(--s-3);
-    }
-    .hello-things svg {
-      block-size: 6rem;
-    }
-    /* Around a photo the five things float. Without one they stay in a row. */
-    .hello:has(.hello-photo) .hello-things {
-      position: absolute;
-      inset: 0;
-      display: block;
-      max-inline-size: none;
-      margin: 0;
-      pointer-events: none;
-    }
-    .hello:has(.hello-photo) .hello-things li {
-      position: absolute;
-      inline-size: var(--size);
-      inset-inline-start: var(--x);
-      inset-block-start: var(--y);
-      translate: -50% -50%;
-    }
-    .hello:has(.hello-photo) .hello-things a {
-      pointer-events: auto;
-    }
-    .hello:has(.hello-photo) .hello-things svg {
-      block-size: auto;
-    }
-    .hello-things [data-toy="echo"] {
-      --x: 9%;
-      --y: 27%;
-      --size: 9rem;
-      --tilt: -6deg;
-    }
-    .hello-things [data-toy="sidewalk"] {
-      --x: 20%;
-      --y: 72%;
-      --size: 9.5rem;
-      --tilt: -5deg;
-    }
-    .hello-things [data-toy="laptop"] {
-      --x: 91%;
-      --y: 25%;
-      --size: 11rem;
-      --tilt: 5deg;
-    }
-    .hello-things [data-toy="sky"] {
-      --x: 73%;
-      --y: 60%;
-      --size: 7.5rem;
-      --tilt: 0deg;
-    }
-    .hello-things [data-toy="wallet"] {
-      --x: 90%;
-      --y: 78%;
-      --size: 11rem;
-      --tilt: -9deg;
+  }
+  /* A short laptop window: a smaller photo leaves room for a bigger name. */
+  @media (min-width: 64rem) and (max-height: 52rem) {
+    .hello {
+      --face: 1;
     }
   }
 
@@ -1186,9 +1156,17 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .hello-things li,
-    .hello-things a svg {
-      animation: none !important;
+    .face,
+    .face:hover img {
+      animation: none;
+    }
+  }
+  /* Forced colours paint a box behind text. At this size the name's box would
+     cover the lines around it, so the name picks the same colours itself. */
+  @media (forced-colors: active) {
+    .name {
+      forced-color-adjust: none;
+      color: CanvasText;
     }
   }
 }
