@@ -123,6 +123,10 @@ for (const { address, file, status } of pages) {
         fs.existsSync(path.join(BUILD, "server", "app", `${drawn}.body`)),
       picture,
     );
+    rule(
+      "its share picture has a text",
+      /property="og:image:alt" content="[^"]/.test(html),
+    );
   }
 }
 
@@ -144,7 +148,7 @@ for (const { address, file, status } of pages) {
     facts["@type"] === "Person" &&
       facts.name === site.name &&
       facts.jobTitle &&
-      facts.alumniOf &&
+      facts.affiliation &&
       facts.sameAs?.length,
   );
 

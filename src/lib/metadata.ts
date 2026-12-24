@@ -7,7 +7,7 @@ import { site } from "@site";
  * description, address and share picture from here.
  */
 
-const DEFAULT_OG_SIZE = { width: 1200, height: 630 };
+const OG_SIZE = { width: 1200, height: 630 };
 
 /** The share picture that belongs to a page. */
 export function ogImagePath(path: string): string {
@@ -18,18 +18,18 @@ export function buildMetadata({
   title,
   description,
   path,
-  ogImage,
+  pictureText,
   type = "website",
 }: {
   title: string;
   description: string;
   /** Such as "/echo". */
   path: string;
-  /** Defaults to the picture drawn for this path. */
-  ogImage?: string;
+  /** What the share picture says, for people who can't see it. */
+  pictureText: string;
   type?: "website" | "article";
 }): Metadata {
-  const image = ogImage ?? ogImagePath(path);
+  const picture = { url: ogImagePath(path), alt: pictureText };
 
   return {
     // The home page is the site's own title. Others get the owner's name added
@@ -43,13 +43,13 @@ export function buildMetadata({
       url: path,
       siteName: site.name,
       type,
-      images: [{ url: image, ...DEFAULT_OG_SIZE }],
+      images: [{ ...picture, ...OG_SIZE }],
     },
     twitter: {
       card: "summary_large_image",
       title,
       description,
-      images: [image],
+      images: [picture],
     },
   };
 }
@@ -64,7 +64,8 @@ export function personJsonLd() {
     jobTitle: site.role,
     description: `${site.role}, ${site.focus}.`,
     email: `mailto:${site.email}`,
-    alumniOf: {
+    // Not `alumniOf`: that is for people who have finished.
+    affiliation: {
       "@type": "CollegeOrUniversity",
       name: site.education.institution,
     },

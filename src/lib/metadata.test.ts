@@ -26,6 +26,7 @@ describe("buildMetadata", () => {
     title: "T",
     description: "D",
     path: "/chiro",
+    pictureText: "P",
     type: "article",
   });
 
@@ -37,13 +38,15 @@ describe("buildMetadata", () => {
     const og = meta.openGraph as Record<string, unknown>;
     expect(og.url).toBe("/chiro");
     expect(og.type).toBe("article");
-    expect(og.images).toEqual([{ url: "/og/chiro", width: 1200, height: 630 }]);
+    expect(og.images).toEqual([
+      { url: "/og/chiro", alt: "P", width: 1200, height: 630 },
+    ]);
   });
 
   it("builds a large-image Twitter card", () => {
     const tw = meta.twitter as Record<string, unknown>;
     expect(tw.card).toBe("summary_large_image");
-    expect(tw.images).toEqual(["/og/chiro"]);
+    expect(tw.images).toEqual([{ url: "/og/chiro", alt: "P" }]);
   });
 });
 

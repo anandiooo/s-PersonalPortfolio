@@ -30,6 +30,7 @@ export async function generateMetadata({ params }: PageProps<"/[slug]">) {
     title: entry.title,
     description: entry.shortDescription,
     path: `/${entry.slug}`,
+    pictureText: `${entry.title}: ${entry.shortDescription}`,
     type: "article",
   });
 }

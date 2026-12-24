@@ -9,6 +9,7 @@ export const metadata = buildMetadata({
   title: site.title,
   description: `${site.role}, ${site.focus}.`,
   path: "/",
+  pictureText: `${site.hello} ${site.name}. ${site.headline}`,
 });
 
 export default function HomePage() {
