@@ -37,10 +37,8 @@ export function Header({
   const isHome = pathname === "/";
   const project = titles[pathname.slice(1)];
 
-  // The part under the bar, together with the page it was read on: the header
-  // stays when the page changes, so a reading from the last page must not count.
-  const [read, setRead] = useState<{ path: string; id: string } | null>(null);
-  const current = read?.path === pathname ? read.id : null;
+  /** The part under the bar. */
+  const [current, setCurrent] = useState<string | null>(null);
 
   useEffect(() => {
     if (!isHome) return;
@@ -50,6 +48,8 @@ export function Header({
     let frame = 0;
     const look = () => {
       frame = 0;
+      // The next page can be there before this has stopped looking.
+      if (!parts[0].isConnected) return;
       // The last part whose top is above a line a third down the window. A part
       // counts once it fills most of the view, and a click on its link lands it
       // above the line.
@@ -61,7 +61,7 @@ export function Header({
       const end = document.documentElement.scrollHeight - 2;
       if (window.innerHeight + window.scrollY >= end)
         id = parts[parts.length - 1].id;
-      setRead({ path: pathname, id });
+      setCurrent(id);
     };
     const onScroll = () => {
       frame ||= requestAnimationFrame(look);
@@ -74,8 +74,11 @@ export function Header({
       cancelAnimationFrame(frame);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
+      // The bar stays when the page changes, but the visitor comes back to
+      // another place. Nothing is marked until the next look.
+      setCurrent(null);
     };
-  }, [isHome, pathname, nav]);
+  }, [isHome, nav]);
 
   return (
     <nav
