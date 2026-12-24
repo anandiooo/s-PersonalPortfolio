@@ -43,7 +43,7 @@ const ROUTES = [
   { href: "/", label: "Home", note: "Who I am" },
   {
     href: "/#work",
-    label: "Work",
+    label: "Projects",
     note: "Things I built, and you can play with",
   },
   { href: "/#about", label: "About", note: "How I got here" },

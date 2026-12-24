@@ -68,7 +68,7 @@ export default async function CaseStudyPage({ params }: PageProps<"/[slug]">) {
             { name: "Home", path: "/" },
             // Work has no route of its own now — the breadcrumb points at the
             // home section the case study was reached from.
-            { name: "Work", path: "/#work" },
+            { name: "Projects", path: "/#work" },
             { name: entry.title, path: `/${entry.slug}` },
           ])}
         />

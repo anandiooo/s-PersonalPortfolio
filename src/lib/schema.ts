@@ -137,7 +137,10 @@ export const workSchema = z
     startDate: yearMonth,
     endDate: yearMonth.nullable(),
 
-    /** What made the owner curious. The project's heading on the home page. */
+    /** What it is, in a few words. Shown under its icon. */
+    tagline: z.string().min(1).max(36),
+
+    /** What made the owner curious. Shown above the project's toy. */
     question: z.string().endsWith("?").max(60),
 
     // R17.3 — keeps cards to one line.

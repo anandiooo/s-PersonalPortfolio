@@ -132,13 +132,17 @@ export const site = {
       { id: "home", nav: "Hello", title: "Hello" },
       {
         id: "work",
-        nav: "Work",
-        title: "I got curious about five things. Play with them.",
+        nav: "Projects",
+        title: "My projects",
       },
-      { id: "about", nav: "About", title: "How I got here" },
+      { id: "about", nav: "About", title: "About me" },
       { id: "contact", nav: "Contact", title: "What’s next" },
     ],
   },
+
+  /** Under "My projects". */
+  projectsIntro:
+    "AI apps I built, on my own or with a team. Each one has a mini version you can play with right here.",
 
   /** The block that ends every case study (v4.1). */
   caseStudyEnd: {

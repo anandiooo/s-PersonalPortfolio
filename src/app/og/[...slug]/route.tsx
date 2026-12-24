@@ -1,6 +1,8 @@
 import { ImageResponse } from "next/og";
 
+import { ICON_BACKGROUND, IconArt } from "@/components/work/AppIcon";
 import { getAllSlugs, getWorkBySlug } from "@/lib/content";
+import type { ToyName } from "@/lib/schema";
 import { site } from "@site";
 
 /**
@@ -34,7 +36,12 @@ const COLOURS = {
   border: "#d5d7e0",
 } as const;
 
-type Card = { eyebrow: string; title: string; subtitle: string };
+type Card = {
+  eyebrow: string;
+  title: string;
+  subtitle: string;
+  icon?: ToyName;
+};
 
 /**
  * R23.1 — nothing personal is written here. The name and role come from
@@ -62,9 +69,10 @@ function resolveCard(slug: string[]): Card | null {
     const entry = getWorkBySlug(first);
     if (!entry) return null;
     return {
-      eyebrow: `${site.name}, ${entry.title}`,
-      title: entry.question,
+      eyebrow: `A project by ${site.name}`,
+      title: entry.title,
       subtitle: entry.shortDescription,
+      icon: entry.toy,
     };
   }
 
@@ -119,17 +127,35 @@ export async function GET(
       </div>
 
       <div style={{ display: "flex", flexDirection: "column", maxWidth: 980 }}>
-        <div
-          style={{
-            display: "flex",
-            // Long titles step down rather than wrapping into the rule below.
-            fontSize: card.title.length > 20 ? 76 : 104,
-            color: COLOURS.text,
-            letterSpacing: "-2px",
-            lineHeight: 1.1,
-          }}
-        >
-          {card.title}
+        <div style={{ display: "flex", alignItems: "center" }}>
+          {/* The same icon the project has on the page. */}
+          {card.icon ? (
+            <div
+              style={{
+                display: "flex",
+                width: 150,
+                height: 150,
+                marginRight: 40,
+                borderRadius: 34,
+                overflow: "hidden",
+                backgroundImage: ICON_BACKGROUND[card.icon],
+              }}
+            >
+              <IconArt name={card.icon} size={150} />
+            </div>
+          ) : null}
+          <div
+            style={{
+              display: "flex",
+              // Long titles step down rather than wrapping into the rule below.
+              fontSize: card.title.length > 20 ? 76 : 104,
+              color: COLOURS.text,
+              letterSpacing: "-2px",
+              lineHeight: 1.1,
+            }}
+          >
+            {card.title}
+          </div>
         </div>
 
         <div

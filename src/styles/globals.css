@@ -880,71 +880,203 @@
   }
 
   .section-title {
-    font-size: clamp(1.75rem, 1.3rem + 2vw, 2.75rem);
-    text-align: center;
+    font-size: clamp(2.25rem, 1.5rem + 3vw, 3.75rem);
+  }
+  .section-intro {
+    display: grid;
+    gap: var(--s-4);
+  }
+  .section-intro > p {
+    max-inline-size: 34em;
+    font-size: clamp(1.0625rem, 1rem + 0.4vw, 1.25rem);
+    line-height: 1.5;
+    color: var(--text-muted);
+    text-wrap: pretty;
+  }
+
+  .app-icon {
+    display: grid;
+    place-items: center;
+    inline-size: var(--icon, 4rem);
+    max-inline-size: 100%;
+    aspect-ratio: 1;
+    overflow: hidden;
+    border-radius: 23%;
+    background: var(--text);
+    box-shadow: inset 0 0 0 1px rgb(23 24 43 / 0.08);
+    color: var(--bg);
+    font-size: calc(var(--icon, 4rem) * 0.5);
+    font-weight: 700;
+    line-height: 1;
+    forced-color-adjust: none;
+  }
+  .app-icon svg {
+    inline-size: 100%;
+    block-size: 100%;
   }
 
   .work {
     display: grid;
-    gap: var(--space-section);
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-12);
   }
-  .work > ul {
+  /* All projects at a glance: a list on a phone, a row of apps from a tablet. */
+  .lineup {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-4);
+  }
+  .lineup a {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: var(--s-4);
+    text-decoration: none;
+  }
+  .lineup .app-icon {
+    grid-row: span 2;
+    transition: translate 200ms var(--ease-out-strong);
+  }
+  .lineup strong {
+    align-self: end;
+    font-weight: 700;
+  }
+  .lineup a > span:last-child {
+    text-wrap: balance;
+    color: var(--text-muted);
+    font-size: 0.9375rem;
+    line-height: 1.4;
+  }
+  .lineup a:is(:hover, :focus-visible) strong {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  @media (min-width: 48rem) {
+    .lineup {
+      grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
+      gap: var(--s-8);
+    }
+    .lineup a {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--s-1);
+    }
+    .lineup .app-icon {
+      --icon: clamp(6rem, 11vw, 9rem);
+      grid-row: auto;
+      margin-block-end: var(--s-3);
+    }
+    .lineup a:is(:hover, :focus-visible) .app-icon {
+      translate: 0 -0.375rem;
+    }
+  }
+
+  .projects {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: clamp(7rem, 4rem + 8vw, 11rem);
+    margin-block-start: clamp(4rem, 2rem + 5vw, 7rem);
   }
-  .work > ul > li {
+  .projects > li {
     min-inline-size: 0;
   }
-  .work-row {
+  .project {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--s-8);
+    gap: var(--s-6);
   }
-  .work-row-head {
+  .project-head {
     display: grid;
-    justify-items: center;
-    gap: var(--s-3);
-    text-align: center;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: var(--s-4);
   }
-  .work-row-head h3 {
-    max-inline-size: 16em;
-    font-size: clamp(1.875rem, 1.2rem + 2.9vw, 3.25rem);
+  .project-head h3 {
+    font-size: clamp(2rem, 1.3rem + 2.9vw, 3.25rem);
   }
-  .work-row-head p {
-    max-inline-size: 36em;
+  .project-head > :not(.app-icon, h3) {
+    grid-column: 1 / -1;
+  }
+  .project-what {
+    max-inline-size: 34em;
     font-size: clamp(1.0625rem, 1rem + 0.4vw, 1.25rem);
     line-height: 1.5;
-    color: var(--text-muted);
-    text-wrap: balance;
+    text-wrap: pretty;
   }
-  .work-row-head strong {
+  .project-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-3);
+  }
+  .project-facts {
+    display: grid;
+    gap: var(--s-3);
+    margin-block-start: var(--s-3);
+  }
+  .project-facts > div {
+    display: grid;
+    grid-template-columns: 5.5rem minmax(0, 1fr);
+    gap: var(--s-1) var(--s-3);
+  }
+  .project-facts dt {
+    color: var(--text-muted);
+  }
+  .project-facts dd {
+    text-wrap: pretty;
+  }
+  .project-try {
+    margin-block-start: var(--s-6);
+    color: var(--text-muted);
+  }
+  .project-try strong {
+    display: block;
     color: var(--text);
     font-weight: 700;
   }
+  /* The same icon and name open the project's own page. */
+  .case-title {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: var(--s-4);
+  }
+  .case-title .app-icon {
+    --icon: clamp(4.5rem, 2.5rem + 7vw, 8rem);
+  }
   /* The street crosses the whole window. */
-  .work-row[data-toy="sidewalk"] .work-row-stage {
+  .project[data-toy="sidewalk"] .project-stage {
     margin-inline: calc(50% - 50vw);
   }
-  .work-row[data-toy="sidewalk"] .stage {
+  .project[data-toy="sidewalk"] .stage {
     border-radius: 0;
   }
-  .work-row-foot {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--s-4) var(--s-12);
-  }
-  .work-row-foot p {
-    flex: 1 1 18rem;
-    max-inline-size: 50em;
-    text-wrap: balance;
-    color: var(--text-muted);
-  }
-  .work-row-foot strong {
-    color: var(--text);
-    font-weight: 600;
+  @media (min-width: 48rem) {
+    .project-head {
+      column-gap: var(--s-8);
+    }
+    .project-head > .app-icon {
+      --icon: 10rem;
+      grid-row: 1 / span 3;
+      align-self: start;
+    }
+    .project-head > :is(.project-what, .project-links) {
+      grid-column: 2;
+    }
+    .project-facts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--s-6) var(--s-8);
+      margin-block-start: var(--s-4);
+    }
+    .project-facts > div {
+      flex: 1 1 8rem;
+      grid-template-columns: minmax(0, 1fr);
+      align-content: start;
+    }
+    .project-try strong {
+      display: inline;
+    }
+    .project-facts > div:is(:first-child, :last-child) {
+      flex: 2 1 15rem;
+    }
   }
   .more {
     display: inline-flex;
@@ -1035,9 +1167,11 @@
   }
   .story-facts {
     max-inline-size: 46em;
-    margin-inline: auto;
     color: var(--text-muted);
-    text-align: center;
+  }
+  .story-facts strong {
+    color: var(--text);
+    font-weight: 700;
   }
 
   .contact {
@@ -1159,6 +1293,9 @@
     .face,
     .face:hover img {
       animation: none;
+    }
+    .lineup a:is(:hover, :focus-visible) .app-icon {
+      translate: none;
     }
   }
   /* Forced colours paint a box behind text. At this size the name's box would

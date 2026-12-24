@@ -58,6 +58,8 @@ export type ArchiveItem = Pick<
   | "question"
   | "toy"
   | "teamSize"
+  | "startDate"
+  | "endDate"
   | "links"
   | "outcome"
 > & {
@@ -80,6 +82,8 @@ export function toArchiveItem(entry: WorkEntry): ArchiveItem {
     question: entry.question,
     toy: entry.toy,
     teamSize: entry.teamSize,
+    startDate: entry.startDate,
+    endDate: entry.endDate,
     placement:
       entry.context?.event && entry.context.placement
         ? `${entry.context.placement}, ${entry.context.event}`

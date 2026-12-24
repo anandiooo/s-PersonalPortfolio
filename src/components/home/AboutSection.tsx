@@ -6,16 +6,22 @@ import { showMocks } from "@/lib/mock";
 import { chapter } from "@/lib/story";
 import { site } from "@site";
 
-/** The owner's story in a few parts, from `content/about.mdx`. */
+/** Who the owner is, then their story from `content/about.mdx`. */
 export function AboutSection() {
   const { programme, institution, graduation } = site.education;
   const parts = getAbout().parts;
 
   return (
     <section id="about" aria-labelledby="about-heading" className="story">
-      <SectionHeading id="about-heading">
-        {chapter("about").title}
-      </SectionHeading>
+      <div className="section-intro">
+        <SectionHeading id="about-heading">
+          {chapter("about").title}
+        </SectionHeading>
+        <p>
+          I study {programme} at {institution} and graduate in {graduation}.
+          This is how I got here.
+        </p>
+      </div>
       <ol>
         {parts.map(({ title, text, photo }) => (
           <li key={title} data-reveal>
@@ -41,8 +47,7 @@ export function AboutSection() {
         ))}
       </ol>
       <p className="story-facts">
-        I study {programme} at {institution} and graduate in {graduation}.
-        Outside class: {site.activities.join(", ")}.
+        <strong>Outside class:</strong> {site.activities.join(", ")}.
       </p>
     </section>
   );

@@ -1,5 +1,6 @@
 import { ViewTransition } from "react";
 
+import { AppIcon } from "@/components/work/AppIcon";
 import type { WorkEntry } from "@/lib/content";
 import { formatDateRange } from "@/lib/dates";
 import { linkLabel, visibleLinks } from "@/lib/links";
@@ -54,9 +55,9 @@ export function CaseStudyHero({
     { label: "Made", value: entry.madeFor },
     {
       label: "Team",
-      value: entry.teamSize === 1 ? "Solo" : `${entry.teamSize} people`,
+      value: entry.teamSize === 1 ? "Just me" : `${entry.teamSize} people`,
     },
-    { label: "Dates", value: formatDateRange(entry.startDate, entry.endDate) },
+    { label: "When", value: formatDateRange(entry.startDate, entry.endDate) },
   ];
   facts.push({ label: "Built with", value: entry.technologies.join(", ") });
   if (entry.context?.duration) {
@@ -65,22 +66,27 @@ export function CaseStudyHero({
 
   return (
     <header className="flex flex-col gap-s-6">
-      <p className="enter text-text-muted text-step-n1">
-        {classification.join(", ")}
-      </p>
+      <div className="case-title enter">
+        <AppIcon title={entry.title} toy={entry.toy} />
+        <div>
+          <p className="text-text-muted text-step-n1">
+            {classification.join(", ")}
+          </p>
+          <Heading className="display text-step-6">
+            {/* v4.9 — the same name as the work card's title, so opening a card
+                morphs its title into this one. */}
+            <ViewTransition
+              name={`work-title-${entry.slug}`}
+              share={{ "open-case": "morph-text", default: "none" }}
+              default="none"
+            >
+              <span className="inline-block">{entry.title}</span>
+            </ViewTransition>
+          </Heading>
+        </div>
+      </div>
 
       <div className="flex flex-col gap-s-4">
-        <Heading className="enter display text-step-6">
-          {/* v4.9 — the same name as the work card's title, so opening a card
-              morphs its title into this one. */}
-          <ViewTransition
-            name={`work-title-${entry.slug}`}
-            share={{ "open-case": "morph-text", default: "none" }}
-            default="none"
-          >
-            <span className="inline-block">{entry.title}</span>
-          </ViewTransition>
-        </Heading>
         {/* Full contrast, like the homepage role line: this is the sentence that
             decides whether the rest of the page gets read. */}
         <p className="enter text-step-1 max-w-[var(--measure)] [--enter-delay:90ms]">
