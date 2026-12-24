@@ -957,8 +957,8 @@
   .money-stack button {
     position: absolute;
     /* Taller than the note, so a finger always has 44px. */
-    inset: -6px 0;
-    padding-block: 6px;
+    inset: -7px 0;
+    padding-block: 7px;
     cursor: grab;
     touch-action: none;
     border-radius: 6px;
