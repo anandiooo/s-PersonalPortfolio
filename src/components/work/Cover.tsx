@@ -17,7 +17,7 @@ export function Cover({
       width={1600}
       height={1000}
       sizes={sizes}
-      className="stage h-auto w-full"
+      className="stage aspect-[16/10] w-full object-cover"
     />
   );
 }

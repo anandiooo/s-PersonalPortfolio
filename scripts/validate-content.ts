@@ -40,13 +40,19 @@ try {
   const entries = getAllWork();
   const about = getAbout();
 
-  for (const { slug, links, body } of entries) {
+  for (const { slug, links, steps, body } of entries) {
     const file = `content/work/${slug}.mdx`;
     const comment = commentProblem(body);
     if (comment) problems.push(`${file}: ${comment}`);
     if (!LIMITS_HEADING.test(body))
       problems.push(
         `${file}: add a part called "## What it gets wrong" or "## What it can’t do yet"`,
+      );
+    if (Boolean(steps) !== body.includes("<Steps />"))
+      problems.push(
+        steps
+          ? `${file}: write <Steps /> in the text, where the steps should be`
+          : `${file}: the text has <Steps />, but there are no steps above it`,
       );
     const sections = body.match(/^## /gm)?.length ?? 0;
     if (sections > MOST_SECTIONS)

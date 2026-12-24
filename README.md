@@ -58,7 +58,8 @@ Each project is one file in `content/work/`. No code changes.
    above the toy.
 4. Pick a `toy` (`echo`, `laptop`, `sidewalk`, `sky` or `wallet`). The icon comes
    with it. Or leave it out and put a picture in `public/work/<slug>/` with
-   `cover` and `coverAlt`; the icon is then the first letter of the title.
+   `cover` and `coverAlt`, 1600 by 1000 pixels. The icon is then the first letter
+   of the title.
 5. Say who it is for in `madeFor` ("For ..."), and what you did in `role`
    ("I ...").
 6. List how it works as three to six short `steps`. They show as numbered steps
@@ -69,7 +70,8 @@ Each project is one file in `content/work/`. No code changes.
    then lists it under "What I’m doing now".
 9. Read every claim, then set `checked: true`. A live build fails until you do.
 
-Pictures of the app can go under `shots`, each with a `caption` and a `src`.
+Pictures of the app can go under `shots`, each with a `caption` and a `src`. Tall
+pictures from a phone are fine too.
 
 ## Change what the site says about you
 

@@ -200,14 +200,14 @@ for (const { address, file, status } of pages) {
 
 /* --- Projects ------------------------------------------------------------- */
 
-for (const { slug, toy, question, models } of projects) {
+for (const { slug, toy, question, steps, models } of projects) {
   const rule = (name, ok, detail) => check(`/${slug}`, name, ok, detail);
   const markup = markupOf(read(`${slug}.html`));
   const says = textOf(markup);
 
   if (toy) rule("asks its question", says.includes(question));
   rule("says who it is made for", says.includes("Made for"));
-  rule("shows its steps", markup.includes('<ol class="steps"'));
+  if (steps) rule("shows its steps", markup.includes('<ol class="steps"'));
   rule(
     "says what it gets wrong",
     /<h2>What it (gets wrong|can’t do yet)<\/h2>/.test(markup),

@@ -973,8 +973,11 @@
     display: block;
     color: var(--text-muted);
   }
-  .project-try {
+  .project-try,
+  .project:not([data-toy]) > .project-stage {
     margin-block-start: var(--s-6);
+  }
+  .project-try {
     color: var(--text-muted);
   }
   .project-try strong {
