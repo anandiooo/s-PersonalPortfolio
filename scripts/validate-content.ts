@@ -71,7 +71,10 @@ try {
       `content/about.mdx: ${about.wordCount} words, but ${STORY_WORDS.least} to ${STORY_WORDS.most} read best`,
     );
 
-  const portrait = pictureProblem(site.portrait);
+  // It is in the share picture too, and next/og only draws these two kinds.
+  const portrait = /\.(jpe?g|png)$/i.test(site.portrait)
+    ? pictureProblem(site.portrait)
+    : `use a .jpg or a .png. "pnpm photo" makes a .jpg`;
   if (portrait) problems.push(`site.config.ts → portrait: ${portrait}`);
 
   const blockers = findLaunchBlockers({

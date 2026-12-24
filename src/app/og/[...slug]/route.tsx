@@ -123,6 +123,7 @@ async function HomeCard() {
                     top: size * 0.24 - face,
                     borderRadius: face,
                     objectFit: "cover",
+                    objectPosition: "50% 25%",
                   }}
                 />
               </div>
@@ -181,7 +182,7 @@ function ProjectCard({ title, toy, shortDescription }: WorkEntry) {
               fontSize: 38,
               fontWeight: 500,
               lineHeight: 1.35,
-              textWrap: "balance",
+              textWrap: "pretty",
             }}
           >
             {shortDescription}
