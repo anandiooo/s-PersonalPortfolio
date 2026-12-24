@@ -19,17 +19,61 @@ const NOTES = [
   { value: 5_000, colour: "#b0793a" },
 ];
 const MAX = 9;
+const LUNCH = 75_000;
 
 const plain = (value: number) => value.toLocaleString("id-ID");
+const rupiah = (value: number) => `Rp${plain(value)}`;
 const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
 
 type Held = { id: number; value: number; colour: string };
 type Message = {
   id: number;
   from: "you" | "chiro";
+  /** The answer in a word or two. */
+  short?: string;
   text: string;
-  how?: string;
 };
+
+const HELLO: Message[] = [
+  { id: -2, from: "chiro", text: "Hi, I’m Chiro." },
+  { id: -1, from: "chiro", text: "Fill the wallet, then ask me something." },
+];
+
+/** Every answer comes from the notes in the wallet, or Chiro says it can't. */
+const QUESTIONS: {
+  ask: string;
+  answer: (total: number, notes: number) => [short: string, text: string];
+}[] = [
+  {
+    ask: "How much money do I have?",
+    answer: (total, notes) => [
+      `${rupiah(total)}.`,
+      notes === 0
+        ? "I looked. The wallet is empty."
+        : `I counted ${notes} ${notes === 1 ? "note" : "notes"}.`,
+    ],
+  },
+  {
+    ask: `Can I buy a ${rupiah(LUNCH)} lunch?`,
+    answer: (total) =>
+      total < LUNCH
+        ? [
+            "Not yet.",
+            `You have ${rupiah(total)}. You need ${rupiah(LUNCH - total)} more.`,
+          ]
+        : [
+            "Yes.",
+            `You have ${rupiah(total)}, so you keep ${rupiah(total - LUNCH)}.`,
+          ],
+  },
+  {
+    ask: "Will I be rich one day?",
+    answer: () => [
+      "I don’t know.",
+      "That’s not in the wallet, and I don’t guess.",
+    ],
+  },
+];
 
 function Money({
   note,
@@ -71,7 +115,7 @@ function Money({
       <button
         ref={el}
         type="button"
-        aria-label={`Put Rp${plain(note.value)} in the wallet`}
+        aria-label={`Put ${plain(note.value)} rupiah in the wallet`}
         data-held={by ? "" : undefined}
         style={by ? { translate: `${by[0]}px ${by[1]}px` } : undefined}
         {...drag}
@@ -82,13 +126,13 @@ function Money({
   );
 }
 
-/** Fill the wallet, ask how much is in it, and the answer is counted. */
+/** Fill the wallet and ask about it. The answers are counted, never guessed. */
 export function WalletToy() {
   const [held, setHeld] = useState<Held[]>([
     { id: 1, value: 50_000, colour: NOTES[1].colour },
     { id: 2, value: 20_000, colour: NOTES[2].colour },
   ]);
-  const [chat, setChat] = useState<Message[]>([]);
+  const [chat, setChat] = useState(HELLO);
   const [counting, setCounting] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
   const wallet = useRef<HTMLDivElement>(null);
@@ -141,10 +185,10 @@ export function WalletToy() {
     setChat((all) => [...all, { ...message, id }].slice(-4));
   };
 
-  const ask = async () => {
+  const ask = async ({ ask, answer }: (typeof QUESTIONS)[number]) => {
     if (busy) return;
     setBusy(true);
-    say({ from: "you", text: "How much money do I have?" });
+    say({ from: "you", text: ask });
     await wait(500);
     for (const note of held) {
       if (!alive.current) return;
@@ -154,17 +198,11 @@ export function WalletToy() {
     if (!alive.current) return;
     setCounting(null);
     const total = held.reduce((sum, note) => sum + note.value, 0);
-    say(
-      held.length === 0
-        ? { from: "chiro", text: "Rp0.", how: "I looked. The wallet is empty." }
-        : {
-            from: "chiro",
-            text: `Rp${plain(total)}.`,
-            how: `I counted ${held.length} ${held.length === 1 ? "note" : "notes"}.`,
-          },
-    );
+    const [short, text] = answer(total, held.length);
+    say({ from: "chiro", short, text });
     setBusy(false);
   };
+  const stuck = busy || held.length === 0;
 
   return (
     <div className="stage money">
@@ -197,8 +235,8 @@ export function WalletToy() {
           {held.length >= MAX ? "It’s full." : "Tap a note, or drag it in."}{" "}
           <button
             type="button"
-            disabled={busy || held.length === 0}
-            onClick={() => setHeld([])}
+            aria-disabled={stuck}
+            onClick={() => (stuck ? undefined : setHeld([]))}
           >
             Empty the wallet
           </button>
@@ -206,16 +244,11 @@ export function WalletToy() {
       </div>
       <div className="chat">
         <div aria-live="polite" className="chat-log">
-          {chat.length === 0 ? (
-            <p data-from="chiro">
-              <span>Fill the wallet, then ask me what’s in it.</span>
-            </p>
-          ) : null}
-          {chat.map((message) => (
-            <p key={message.id} data-from={message.from}>
+          {chat.map(({ id, from, short, text }) => (
+            <p key={id} data-from={from}>
               <span>
-                {message.text}
-                {message.how ? <small> {message.how}</small> : null}
+                {short ? <strong>{short} </strong> : null}
+                {text}
               </span>
             </p>
           ))}
@@ -229,14 +262,18 @@ export function WalletToy() {
             </p>
           ) : null}
         </div>
-        <button
-          type="button"
-          className="toy-button"
-          onClick={ask}
-          disabled={busy}
-        >
-          How much money do I have?
-        </button>
+        <div className="chat-asks">
+          {QUESTIONS.map((question) => (
+            <button
+              key={question.ask}
+              type="button"
+              aria-disabled={busy}
+              onClick={() => ask(question)}
+            >
+              {question.ask}
+            </button>
+          ))}
+        </div>
       </div>
     </div>
   );

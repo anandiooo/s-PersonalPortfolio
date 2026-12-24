@@ -23,7 +23,7 @@ owner got curious about, with a small toy that lets you play with the answer.
 | AI Enfo     | What’s inside a dead laptop?               | Pull a laptop apart and turn it around        |
 | Ngalangin   | Can you still walk on this sidewalk?       | Drag bikes away until nobody walks in traffic |
 | Jalur Mimpi | What does your dream job really need?      | Pick something you like, stars become a path  |
-| Chiro       | What if an assistant never made things up? | Fill a wallet, ask, and the answer is counted |
+| Chiro       | What if an assistant never made things up? | Fill a wallet and ask: it counts, or says no  |
 
 ## What the site contains
 

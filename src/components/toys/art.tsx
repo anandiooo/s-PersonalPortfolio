@@ -121,31 +121,31 @@ export function Note({ value, colour }: { value: string; colour: string }) {
       />
       <g fill="none" stroke="#fff" strokeOpacity=".5">
         {[10, 17, 24, 31].map((r) => (
-          <circle key={r} cx="146" cy="44" r={r} />
+          <circle key={r} cx="160" cy="44" r={r} />
         ))}
         {[0, 30, 60, 90, 120, 150].map((a) => (
           <ellipse
             key={a}
-            cx="146"
+            cx="160"
             cy="44"
             rx="34"
             ry="11"
-            transform={`rotate(${a} 146 44)`}
+            transform={`rotate(${a} 160 44)`}
           />
         ))}
       </g>
       <text
         x="15"
-        y="33"
+        y="37"
         fill="#fff"
-        fontSize="23"
+        fontSize="28"
         fontWeight="800"
-        letterSpacing="-.6"
+        letterSpacing="-.9"
       >
         {value}
       </text>
       <path
-        d="M15 52h62M15 61h44"
+        d="M15 57h62M15 66h44"
         stroke="#fff"
         strokeOpacity=".55"
         strokeWidth="3"
