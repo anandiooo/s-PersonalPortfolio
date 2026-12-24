@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useLayoutEffect, useState } from "react";
 
 type NavItem = { id: string; label: string };
 
@@ -40,7 +40,8 @@ export function Header({
   /** The part under the bar. */
   const [current, setCurrent] = useState<string | null>(null);
 
-  useEffect(() => {
+  // `useEffect` would wait until the page transition is over.
+  useLayoutEffect(() => {
     if (!isHome) return;
     const parts = nav.flatMap(({ id }) => document.getElementById(id) ?? []);
     if (parts.length === 0) return;
@@ -63,17 +64,18 @@ export function Header({
         id = parts[parts.length - 1].id;
       setCurrent(id);
     };
-    const onScroll = () => {
+    const lookSoon = () => {
       frame ||= requestAnimationFrame(look);
     };
 
-    look();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll, { passive: true });
+    // Not at once: a new page still has to scroll to its place.
+    lookSoon();
+    window.addEventListener("scroll", lookSoon, { passive: true });
+    window.addEventListener("resize", lookSoon, { passive: true });
     return () => {
       cancelAnimationFrame(frame);
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
+      window.removeEventListener("scroll", lookSoon);
+      window.removeEventListener("resize", lookSoon);
       // The bar stays when the page changes, but the visitor comes back to
       // another place. Nothing is marked until the next look.
       setCurrent(null);
