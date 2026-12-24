@@ -23,6 +23,13 @@ const FIRST_SCREEN = { width: 375, height: 667 };
 /** The smallest size a thumb can hit, in pixels. */
 const THUMB = 44;
 
+/** Runs in the page. Pictures further down wait for the visitor: load them now. */
+async function loadAll() {
+  await document.fonts.ready;
+  for (const img of document.images) img.loading = "eager";
+  await Promise.allSettled([...document.images].map((img) => img.decode()));
+}
+
 /** Runs in the page. */
 function measure(thumb) {
   const nameOf = (el) =>
@@ -60,7 +67,7 @@ function measure(thumb) {
       .filter((el) => el.getBoundingClientRect().bottom > innerHeight)
       .map(nameOf),
     broken: [...document.images]
-      .filter((img) => img.complete && img.naturalWidth === 0)
+      .filter((img) => img.naturalWidth === 0)
       .map((img) => img.src),
     height: root.scrollHeight,
   };
@@ -81,7 +88,7 @@ async function look(url, screen, here) {
       const where = `${address} at ${width}×${height}`;
       page.errors.length = 0;
       await page.open(url + address);
-      await page.run(() => document.fonts.ready.then(() => null));
+      await page.run(loadAll);
       await sleep(300);
 
       const found = await page.run(measure, THUMB);
