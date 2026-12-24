@@ -1,15 +1,16 @@
 import { MDXRemote } from "next-mdx-remote/rsc";
-import Image from "next/image";
 import { ViewTransition } from "react";
 
 import { ContactSection } from "@/components/layout/ContactSection";
 import { mdxComponents } from "@/components/mdx/MDXComponents";
 import { CaseStudyHero } from "@/components/work/CaseStudyHero";
+import { Cover } from "@/components/work/Cover";
+import { ModelPicker } from "@/components/work/ModelPicker";
+import { Shots } from "@/components/work/Shots";
 import { ContributionBlock } from "@/components/work/ContributionBlock";
 import { MetricGrid } from "@/components/work/MetricGrid";
 import { Retrospective } from "@/components/work/Retrospective";
 import type { WorkEntry } from "@/lib/content";
-import { isPlaceholderSrc } from "@/lib/placeholder";
 import { site } from "@site";
 
 /**
@@ -66,16 +67,14 @@ export function CaseStudyContent({
           share={{ "open-case": "morph", default: "none" }}
           default="none"
         >
-          <Image
-            src={entry.cover}
-            alt={entry.coverAlt}
-            width={1600}
-            height={1000}
-            priority
-            sizes="(max-width: 680px) 100vw, 680px"
-            unoptimized={isPlaceholderSrc(entry.cover)}
-            className="enter-image bg-surface h-auto w-full max-w-[var(--measure)] rounded-[var(--radius)] object-cover"
-          />
+          <div className="max-w-[52rem]">
+            <Cover
+              src={entry.cover}
+              alt={entry.coverAlt}
+              priority
+              sizes="(max-width: 832px) 100vw, 832px"
+            />
+          </div>
         </ViewTransition>
       </div>
 
@@ -94,9 +93,25 @@ export function CaseStudyContent({
             following it. §27 — the narrative rises in as one block; figures,
             callouts and metric grids inside it reveal on their own. Single
             paragraphs do not, so reading never waits on an animation. */}
+        {entry.models ? (
+          <div className="max-w-[44rem]">
+            <ModelPicker models={entry.models} id={`model-${entry.slug}`} />
+          </div>
+        ) : null}
         <div data-reveal className="prose">
           <MDXRemote source={entry.body} components={components} />
         </div>
+        {entry.limits?.length ? (
+          <section aria-labelledby="limits-heading" className="prose">
+            <h2 id="limits-heading">What it gets wrong</h2>
+            <ul>
+              {entry.limits.map((limit) => (
+                <li key={limit}>{limit}</li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
+        <Shots shots={entry.shots} />
       </div>
 
       {entry.retrospective ? (

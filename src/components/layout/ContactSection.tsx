@@ -59,7 +59,7 @@ export function ContactSection({
       </p>
 
       <div data-reveal>
-        <ContactActions emphasis />
+        <ContactActions />
       </div>
     </section>
   );

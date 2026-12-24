@@ -1,10 +1,15 @@
 import { describe, expect, it } from "vitest";
 
-import { findLaunchBlockers } from "./launch.ts";
+import { findHiddenMocks, findLaunchBlockers } from "./launch.ts";
 
 const clean = {
   entries: [
-    { slug: "chiro", cover: "/work/chiro/cover.webp", body: "Real story." },
+    {
+      slug: "chiro",
+      cover: "/work/chiro/cover.webp",
+      body: "Real story.",
+      checked: true,
+    },
   ],
   aboutBody: "Real about text.",
   portrait: "/about/portrait.webp",
@@ -45,13 +50,13 @@ describe("findLaunchBlockers", () => {
     expect(blockers[0]).toContain("about.mdx");
   });
 
-  it("flags the placeholder portrait", () => {
+  it("flags case studies the owner has not checked", () => {
     const blockers = findLaunchBlockers({
       ...clean,
-      portrait: "/about/placeholder-portrait.svg",
+      entries: [{ ...clean.entries[0], checked: false }],
     });
     expect(blockers).toHaveLength(1);
-    expect(blockers[0]).toContain("portrait");
+    expect(blockers[0]).toContain("checked");
   });
 
   it("flags example.com and its subdomains", () => {
@@ -60,5 +65,30 @@ describe("findLaunchBlockers", () => {
       expect(blockers).toHaveLength(1);
       expect(blockers[0]).toContain("site.url");
     }
+  });
+});
+
+describe("findHiddenMocks", () => {
+  it("finds nothing when every asset is real", () => {
+    expect(findHiddenMocks(clean)).toEqual([]);
+  });
+
+  it("lists missing pictures, unmeasured models, samples and the portrait", () => {
+    const hidden = findHiddenMocks({
+      portrait: "/about/placeholder-portrait.svg",
+      entries: [
+        {
+          ...clean.entries[0],
+          shots: [{}, { src: "/work/chiro/chat.webp" }],
+          models: { samples: true, options: [{ mock: true }, { mock: false }] },
+        },
+      ],
+    });
+    expect(hidden).toEqual([
+      "chiro: 1 app picture(s)",
+      "chiro: 1 unmeasured model(s)",
+      "chiro: 1 voice sample(s)",
+      "the portrait",
+    ]);
   });
 });

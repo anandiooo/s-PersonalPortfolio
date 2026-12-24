@@ -1,122 +1,46 @@
 ---
 title: "Jalur Mimpi"
 slug: "jalur-mimpi"
-
+order: 4
+checked: false
 type: "competition"
-category: "Civic tech"
-status: "shipped"
-
+category: "Career guidance"
+status: "archived"
 startDate: "2025-07"
 endDate: "2025-07"
-
-shortDescription: "A night-route planner that scores streets on lighting and reported incidents, not just distance."
-
-role: "Routing and the safety score"
+shortDescription: "Tells students which careers fit them, then maps the skills to get there."
+role: "The whole interface and part of the backend"
 teamSize: 4
-contribution:
-  "The safety score itself, the graph preprocessing that attaches it to every
-  street segment, and the routing endpoint that trades distance for it."
-
-outcome:
-  "Finalist. Scored 8,400 street segments and produced an alternative worth
-  taking on 7 of the 10 test trips we ran after the demo."
-
-metrics:
-  - label: "Segments scored"
-    value: "8,400"
-  - label: "Trips rerouted"
-    value: "7 / 10"
-  - label: "Build window"
-    value: "36 hours"
-
+contribution: "I built the interface, from the landing page to the roadmap, and wired it to the backend. Teammates wrote most of the AI backend."
+modelLine: "Gemini 1.5 Flash, answering in fixed JSON"
+limits:
+  - "Nobody measured whether the career suggestions were any good. Today I'd write that test first."
+  - "We used one model and never compared it with another."
+shots:
+  - caption: "Three career suggestions for one student"
+  - caption: "The skill roadmap for the chosen career"
 context:
   event: "Garuda Hacks 6.0"
-  eventNote: "Indonesia's largest student hackathon, 100+ teams"
+  eventNote: "A hackathon in July 2025."
   placement: "Finalist"
-  duration: "36 hours"
-
-retrospective: >-
-  We spent the first day building the score as though lighting and incident
-  reports carried equal weight, because that is the fair-sounding thing to do.
-  Then we plotted the two layers over the same streets and found the incident
-  layer was almost empty — a handful of points across the whole city, because
-  almost nobody reports anything — while the lighting layer covered everything.
-  Half our model was a rounding error and we had designed around it as a peer.
-  We kept the incident layer in for the demo because it was the more compelling
-  story, and it never once changed a recommended route.
-
-cover: "/work/jalur-mimpi/placeholder-cover.svg"
-coverAlt: "Abstract cover: deep blue-to-cyan gradient with a lit route line"
-
-technologies: [TypeScript, FastAPI, PostGIS, OSRM, MapLibre]
-
+  duration: null
+cover: "/work/jalur-mimpi/cover.svg"
+coverAlt: "Diagram: one student profile leads to three careers, one is picked, and its skills follow as steps"
+technologies: ["Next.js", "Supabase", "Flask", "Gemini"]
 links:
-  live: ""
-  github: "https://github.com/placeholder/jalur-mimpi"
-  demo: ""
-  figma: ""
-  paper: ""
+  github: "https://github.com/anandiooo/c-GH6.0-JalurMimpi"
 ---
 
-{/* MOCK DATA — written to preview the finished layout, not real project detail.
-Every claim, number and date below is invented. Replace before launch. */}
+## The problem
 
-{/* Framework for type "hackathon" (§18): Challenge · Idea · Build · My Role ·
-Result · Lessons. Lessons is folded into `retrospective`, which keeps this at
-five rendered sections (R11.5). */}
+Many students choose a path without knowing what a career really asks of them. Advice is either generic or expensive.
 
-## Challenge
+## How it works
 
-Every routing app answers one question: what is fastest. At eleven at night that
-question is the wrong one. The quickest way home can run through an unlit
-service road, and the app will recommend it without hesitation, because
-brightness and foot traffic are not in the cost function and never were.
+You fill in a profile: education, skills, interests and how you like to work. Gemini suggests three careers. Pick one, and it lists the skills that career needs, which the app draws as a roadmap.
 
-The data exists, in pieces. Street lighting is a matter of public record in some
-districts and observable in all of them. Reports of incidents are collected by
-several parties and published by none of them in a usable form. What nobody has
-done is put either layer into the graph.
+The model has to answer in fixed JSON, so the interface always knows what it will receive and can draw it without guessing.
 
-## Idea
+## What I took from it
 
-Score every street segment on how safe it is to travel after dark, and let the
-router treat that score as a cost alongside time. Not a filter, which would
-produce a route that ignores the destination, and not a warning, which is what
-existing apps do and which nobody reads while walking. A cost.
-
-The product is then the comparison rather than the route. Two lines on one map,
-the minutes each costs, and the score each carries — because the honest answer is
-that the safer route is sometimes eleven minutes longer and the rider should get
-to make that trade rather than have it made for them.
-
-## Build
-
-We preprocessed an OSM extract into a routing graph with OSRM and attached a
-per-segment score during preprocessing, because computing it per request would
-have blown the demo's latency budget on the first pan of the map. The score
-combines measured streetlight density along the segment, the segment's length,
-whether it is a through road or a lane, and the count of reported incidents
-within a radius.
-
-The API exposes one endpoint that runs the same query twice with different
-weightings and returns both routes with their deltas, so the front-end never has
-to reconcile two calls. MapLibre draws them over the same basemap with the
-segments tinted by score, which is where the score becomes legible: riders can
-see the unlit stretch they are being routed around.
-
-## My Role
-
-I built the score and the preprocessing that attaches it to the graph, and the
-endpoint that runs the two weightings. The preprocessing was the unglamorous
-half and the one that decided whether the demo worked at all — OSRM's profile
-files are not designed for per-edge attributes that arrive from a separate
-dataset, and joining them without collapsing the graph into something unroutable
-took most of the first day.
-
-## Result
-
-Finalist at Garuda Hacks 6.0. We scored 8,400 street segments across the city
-centre and, on the ten trips we ran after the demo — real routes team members
-actually take home — the safer alternative was worth offering on seven. The
-median cost of taking it was four extra minutes, and the median score
-improvement was about a third.
+We reached the finals, and I learned that a solution can work perfectly and still solve the wrong problem.

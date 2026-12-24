@@ -1,136 +1,59 @@
 ---
 title: "AI Enfo"
 slug: "ai-enfo"
-
+order: 2
+checked: false
 type: "project"
-category: "Artificial Intelligence"
-status: "shipped"
-
+category: "Object detection"
+status: "archived"
 startDate: "2025-09"
 endDate: "2025-12"
-
-shortDescription: "Building a university timetable as a constraint problem, and finding the objective was the hard part."
-
-role: "Constraint model and solver"
-teamSize: 3
-contribution:
-  "The constraint model, the two-phase solver, and the independent checker we
-  used to verify the output rather than trusting the solver's own report."
-
-outcome:
-  "240 courses placed with all nine hard constraints satisfied, and 38% fewer
-  soft-constraint violations than the department's hand-built timetable."
-
-metrics:
-  - label: "Courses placed"
-    value: "240"
-  - label: "Hard constraints"
-    value: "9"
-  - label: "Soft violations"
-    value: "38% fewer"
-
+shortDescription: "Take a photo of old electronics and find out what is in it and what it is worth."
+role: "The model, the API and the web app"
+teamSize: 1
+contribution: "I trained the detector, built the Flask API around it, connected Gemini for the material and price estimates, and built the React interface."
+modelLine: "YOLOv8, 0.62 mAP50 on 38 kinds of device"
+models:
+  question: "How good is the detector?"
+  test: "Validation scores saved in the trained model file, after 40 epochs. The public e-waste dataset has 38 kinds of device."
+  measures:
+    - { label: "mAP50", better: "higher", max: 1 }
+    - { label: "Precision", better: "higher", max: 1 }
+    - { label: "Recall", better: "higher", max: 1 }
+  options:
+    - name: "YOLOv8"
+      by: "Trained on 38 kinds of device"
+      picked: true
+      values: [0.62, 0.71, 0.55]
+      note: "When it names something it is right about 7 times in 10. It still misses close to half of what is there."
+limits:
+  - "In the test photo on this page it found the laptop (0.92) and the circuit board (0.34), but missed the old monitor and the phone. Monitors are one of the devices it was trained on."
+  - "Prices are Gemini's estimates. Nobody has checked them against a real scrap dealer."
+shots:
+  - caption: "Upload a photo and get labelled devices back"
+  - caption: "Material breakdown and estimated value in rupiah"
 context:
-  event: "BINUS — Artificial Intelligence"
-  eventNote: "Course project at Bina Nusantara University, graded on a working solver and a written report"
+  event: null
+  eventNote: null
   placement: null
-  duration: "4 months"
-
-retrospective: >-
-  Our first solution satisfied every hard constraint and was unusable. It gave
-  one lecturer four consecutive three-hour sessions on a Friday, which breaks no
-  rule we had written and which no department would accept. We had spent three
-  weeks treating the soft constraints as a tiebreak to apply after feasibility,
-  when in fact the objective is the entire product and feasibility is the easy
-  half. The rewrite that made the objective primary is what produced every number
-  worth reporting. Before that we were solving a problem nobody had.
-
-cover: "/work/ai-enfo/placeholder-cover.svg"
-coverAlt: "Abstract cover: violet-to-indigo gradient across a timetable grid"
-
-technologies: [Python, OR-Tools, MiniZinc, pandas]
-
+  duration: null
+cover: "/work/ai-enfo/cover.svg"
+coverAlt: "Line drawing of a real result: the laptop and circuit board are boxed with their scores, the old monitor and phone are marked missed"
+technologies: ["YOLOv8", "Gemini", "Flask", "React", "Three.js"]
 links:
-  live: ""
-  github: "https://github.com/placeholder/ai-enfo"
-  demo: ""
-  figma: ""
-  paper: ""
+  github: "https://github.com/anandiooo/u-AOL-AI-enfo"
 ---
 
-{/* MOCK DATA — written to preview the finished layout, not real project detail.
-Every claim, number and date below is invented. Replace before launch. */}
+## The problem
 
-{/* Framework for type "ai" (§18): Problem · Data · Approach · Model ·
-Evaluation · Result · Lessons. This is a search and constraint project with no
-dataset, so "Data" and "Model" do not apply; Lessons is folded into
-`retrospective`. Four sections render (R11.5). */}
+Old electronics hold copper, gold and other materials worth recovering, but most people can't tell what a broken device contains or where to take it.
 
-## Problem
+## How it works
 
-Every semester a department builds its timetable by hand in a spreadsheet, and
-every semester it takes weeks. The rules are individually trivial and jointly
-brutal: a lecturer cannot be in two rooms at once, a lab course needs a lab, a
-three-hour session has to sit in one block, no cohort can have two classes
-simultaneously, and the whole thing has to fit inside a five-day week that
-several hundred courses are competing for.
+You upload a photo. YOLOv8 finds the devices and draws a box around each one. The list of devices, not the photo, then goes to Gemini, which estimates the materials, a price range in rupiah and how recyclable it all is. A map shows recycling centres nearby.
 
-The hand-built timetable satisfies the rules that are physically impossible to
-break and quietly sacrifices the ones that are merely unpleasant. Lecturers
-teach six hours straight. Two hard courses land on the same day. Everyone
-involved knows which compromises were made, and nobody can find a better
-arrangement by hand, because the search space is far past what a person can
-hold.
+Splitting the work this way keeps each model on the job it suits: the detector says what is there, and the language model explains what that means.
 
-## Approach
+## What I'd do next
 
-We modelled it as a constraint satisfaction problem and solved it in two phases:
-a backtracking search with forward checking to find a feasible arrangement, then
-local search over the feasible region to reduce the soft costs. The split exists
-because the two halves want opposite things. Feasibility wants completeness and
-does not care how long it takes to reach any particular solution; optimisation
-wants to move fast through a space it is allowed to never leave.
-
-The hard constraints are nine, of which four are structural (rooms, capacities,
-lab equipment, session blocks) and five are about people. The soft constraints
-are preferences with weights: avoid consecutive sessions beyond a threshold,
-spread a lecturer's load across the week, keep morning slots for courses that
-have historically been scheduled in the morning.
-
-That last one is where the project actually was. A soft constraint is not a rule
-with a lower priority — it is a statement about what the department means by a
-good timetable, and most of them were never written down anywhere. We spent
-three weeks extracting them from the person who had been building the timetable
-for eleven years, and every hour of that was worth more than an hour spent on
-the solver.
-
-The local search is simulated annealing over swap moves: pick two sessions,
-exchange their slots, accept the swap if it improves the weighted cost and
-sometimes if it does not. The acceptance probability falls on a schedule tuned
-so a run finishes inside ninety seconds, which was the constraint the department
-gave us rather than anything we chose.
-
-## Evaluation
-
-<MetricGrid />
-
-We verified the hard constraints with a checker written separately from the
-solver, which reads the finished timetable and tests each rule against it. This
-matters more than it sounds: a solver that reports its own constraint
-satisfaction is reporting on the model, not on the world, and a modelling error
-would be invisible. The checker shares no code with the solver and disagreed with
-it twice during development, both times correctly.
-
-Four datasets across two faculties, from 90 courses to 240. On the largest, the
-solver placed all 240 courses with all nine hard constraints satisfied in 88
-seconds, and produced 38% fewer weighted soft violations than the timetable the
-department had actually used that semester — hand-built, and the upper bound
-everyone assumed was close to optimal.
-
-## Result
-
-The solver runs in under ninety seconds on the full faculty and produces a
-timetable the department's scheduler described as "one I would not have to
-fix", which is a stronger result than any number in the report. The soft
-violations it removes are not distributed evenly: most of the gain comes from
-spreading lecturer load, which the hand-built version had never optimised for
-because it is invisible when you are looking at one row at a time.
+Recall is the weak spot, so I'd start with the devices it misses most, then test a newer and a larger detector on the same photos before changing anything else.

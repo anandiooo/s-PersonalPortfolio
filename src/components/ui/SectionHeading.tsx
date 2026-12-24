@@ -45,9 +45,9 @@ export function SectionHeading({
       <Heading
         id={id}
         className={[
-          "min-w-0 tracking-[-0.01em]",
-          size === "large"
-            ? "text-step-4 font-semibold tracking-[-0.02em]"
+          "min-w-0",
+          level === 2 || size === "large"
+            ? "display text-step-4"
             : "text-step-2 font-semibold",
         ].join(" ")}
       >

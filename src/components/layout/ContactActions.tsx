@@ -89,11 +89,26 @@ const BASE =
 const QUIET = `${BASE} border-border text-text hover:border-text hover:bg-surface`;
 const PILL = "gap-s-2 px-s-4 text-step-n1 font-medium";
 
-export function ContactActions({ emphasis = false }: { emphasis?: boolean }) {
+export function ContactActions() {
   const socials = [
-    { href: site.socials.github, label: "GitHub", Icon: GitHubIcon },
-    { href: site.socials.linkedin, label: "LinkedIn", Icon: LinkedInIcon },
-    { href: site.socials.instagram, label: "Instagram", Icon: InstagramIcon },
+    {
+      href: site.socials.github,
+      label: "GitHub",
+      Icon: GitHubIcon,
+      word: true,
+    },
+    {
+      href: site.socials.linkedin,
+      label: "LinkedIn",
+      Icon: LinkedInIcon,
+      word: true,
+    },
+    {
+      href: site.socials.instagram,
+      label: "Instagram",
+      Icon: InstagramIcon,
+      word: false,
+    },
   ];
 
   return (
@@ -101,11 +116,7 @@ export function ContactActions({ emphasis = false }: { emphasis?: boolean }) {
       <li>
         <a
           href={`mailto:${site.email}`}
-          className={
-            emphasis
-              ? `${BASE} ${PILL} bg-accent border-accent text-surface hover:bg-text hover:border-text forced-colors:border-[ButtonText]`
-              : `${QUIET} ${PILL}`
-          }
+          className={`${BASE} ${PILL} bg-text border-text text-bg hover:bg-bg hover:text-text forced-colors:border-[ButtonText]`}
         >
           <MailIcon />
           {/* The label is trimmed to its cap height and baseline, so the
@@ -117,16 +128,17 @@ export function ContactActions({ emphasis = false }: { emphasis?: boolean }) {
           </span>
         </a>
       </li>
-      {socials.map(({ href, label, Icon }) => (
+      {socials.map(({ href, label, Icon, word }) => (
         <li key={label}>
           <a
             href={href}
             aria-label={`${label} (opens in a new tab)`}
             target="_blank"
             rel="noopener noreferrer"
-            className={`${QUIET} w-11`}
+            className={`${QUIET} ${word ? PILL : "w-11"}`}
           >
             <Icon />
+            {word ? <span>{label}</span> : null}
           </a>
         </li>
       ))}

@@ -10,7 +10,7 @@
     The one hardcoded value is the accent, which is unavoidable for a static
     asset and duplicates --accent in globals.css (§26.1, R26.1).
   -->
-  <rect width="32" height="32" rx="7" fill="#1d4ed8"/>
+  <rect width="32" height="32" rx="7" fill="#d6005c"/>
   <path d="M13 9.5 19.5 16 13 22.5" fill="none" stroke="#ffffff" stroke-width="3.4"
         stroke-linecap="round" stroke-linejoin="round"/>
 </svg>

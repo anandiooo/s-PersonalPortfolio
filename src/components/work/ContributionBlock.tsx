@@ -31,10 +31,7 @@ export function ContributionBlock({
       data-reveal
       className="border-border flex flex-col gap-s-4 border-t pt-s-8"
     >
-      <h2
-        id="contribution-heading"
-        className="text-text-muted font-mono text-step-n1 tracking-wide uppercase"
-      >
+      <h2 id="contribution-heading" className="text-text-muted text-step-n1">
         {solo ? "What I built" : "My contribution"}
       </h2>
       <p className="text-step-2 max-w-[var(--measure)] tracking-[-0.01em]">

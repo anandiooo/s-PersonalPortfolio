@@ -24,9 +24,7 @@ export function MetricGrid({
       {metrics.map((metric) => (
         // §27 — the figures arrive together, so they cascade 40ms apart.
         <div key={metric.label} data-reveal className="flex flex-col gap-s-2">
-          <dt className="text-text-muted font-mono text-step-n1 tracking-wide uppercase">
-            {metric.label}
-          </dt>
+          <dt className="text-text-muted text-step-n1">{metric.label}</dt>
           {/* The numbers are the point of this block (E3), so they are set at
               display weight — a reader who skims the prose still gets them.
               v4.5 — `from` frames the figure against a baseline and `note` says

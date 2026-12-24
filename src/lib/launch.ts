@@ -21,7 +21,17 @@ import { isPlaceholderSrc } from "./placeholder.ts";
 export const MOCK_MARKER = "MOCK DATA";
 
 export type LaunchInput = {
-  entries: readonly { slug: string; cover: string; body: string }[];
+  entries: readonly {
+    slug: string;
+    cover: string;
+    body: string;
+    checked: boolean;
+    shots?: readonly { src?: string }[];
+    models?: {
+      samples: boolean;
+      options: readonly { mock: boolean; sample?: string }[];
+    };
+  }[];
   aboutBody: string;
   portrait: string;
   siteUrl: string;
@@ -30,7 +40,6 @@ export type LaunchInput = {
 export function findLaunchBlockers({
   entries,
   aboutBody,
-  portrait,
   siteUrl,
 }: LaunchInput): string[] {
   const blockers: string[] = [];
@@ -39,6 +48,13 @@ export function findLaunchBlockers({
   if (mock.length > 0) {
     blockers.push(
       `${mock.length} of ${entries.length} case studies still contain preview copy (${mock.map((e) => e.slug).join(", ")}) — every claim and number in them is invented`,
+    );
+  }
+
+  const unchecked = entries.filter((e) => !e.checked);
+  if (unchecked.length > 0) {
+    blockers.push(
+      `${unchecked.length} of ${entries.length} case studies are not checked by the owner yet (${unchecked.map((e) => e.slug).join(", ")}); read each one, then set checked: true`,
     );
   }
 
@@ -53,12 +69,6 @@ export function findLaunchBlockers({
     blockers.push("content/about.mdx still contains preview copy (R13.1)");
   }
 
-  if (isPlaceholderSrc(portrait)) {
-    blockers.push(
-      `site.portrait is still the placeholder portrait (${portrait}); point it at a real photograph in site.config.ts`,
-    );
-  }
-
   const host = new URL(siteUrl).hostname;
   if (host === "example.com" || host.endsWith(".example.com")) {
     blockers.push(
@@ -67,4 +77,24 @@ export function findLaunchBlockers({
   }
 
   return blockers;
+}
+
+/** Mockups a live build leaves out, so a missing picture is never a surprise. */
+export function findHiddenMocks({
+  entries,
+  portrait,
+}: Pick<LaunchInput, "entries" | "portrait">): string[] {
+  const hidden: string[] = [];
+  for (const e of entries) {
+    const shots = (e.shots ?? []).filter((shot) => !shot.src).length;
+    if (shots > 0) hidden.push(`${e.slug}: ${shots} app picture(s)`);
+    const models = (e.models?.options ?? []).filter((o) => o.mock).length;
+    if (models > 0) hidden.push(`${e.slug}: ${models} unmeasured model(s)`);
+    const samples = e.models?.samples
+      ? e.models.options.filter((o) => !o.mock && !o.sample).length
+      : 0;
+    if (samples > 0) hidden.push(`${e.slug}: ${samples} voice sample(s)`);
+  }
+  if (isPlaceholderSrc(portrait)) hidden.push("the portrait");
+  return hidden;
 }

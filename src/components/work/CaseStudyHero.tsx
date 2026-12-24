@@ -46,9 +46,8 @@ export function CaseStudyHero({
   const links = visibleLinks(entry.links);
 
   const classification = [
-    entry.type,
     entry.category,
-    entry.status === "in-progress" ? "In progress" : null,
+    entry.status === "in-progress" ? "in progress" : null,
   ].filter(Boolean);
 
   const facts: { label: string; value: string }[] = [
@@ -59,18 +58,19 @@ export function CaseStudyHero({
     },
     { label: "Dates", value: formatDateRange(entry.startDate, entry.endDate) },
   ];
+  facts.push({ label: "Built with", value: entry.technologies.join(", ") });
   if (entry.context?.duration) {
     facts.push({ label: "Duration", value: entry.context.duration });
   }
 
   return (
     <header className="flex flex-col gap-s-6">
-      <p className="enter text-text-muted font-mono text-step-n1 tracking-wide uppercase">
-        {classification.join(" · ")}
+      <p className="enter text-text-muted text-step-n1">
+        {classification.join(", ")}
       </p>
 
       <div className="flex flex-col gap-s-4">
-        <Heading className="enter text-step-6 font-semibold tracking-[-0.02em]">
+        <Heading className="enter display text-step-6">
           {/* v4.9 — the same name as the work card's title, so opening a card
               morphs its title into this one. */}
           <ViewTransition
@@ -97,10 +97,7 @@ export function CaseStudyHero({
         <p className="enter max-w-[var(--measure)] [--enter-delay:180ms]">
           <span className="font-medium">{entry.context.event}</span>
           {entry.context.placement ? (
-            <span className="text-text-muted">
-              {" "}
-              · {entry.context.placement}
-            </span>
+            <span className="text-text-muted"> {entry.context.placement}</span>
           ) : null}
           <span className="text-text-muted mt-s-1 block text-step-n1">
             {entry.context.eventNote}
@@ -112,9 +109,7 @@ export function CaseStudyHero({
       <dl className="enter border-border grid grid-cols-2 gap-s-6 border-t pt-s-6 sm:grid-cols-4 [--enter-delay:270ms]">
         {facts.map((fact) => (
           <div key={fact.label} className="flex flex-col gap-s-2">
-            <dt className="text-text-muted font-mono text-step-n1 tracking-wide uppercase">
-              {fact.label}
-            </dt>
+            <dt className="text-text-muted text-step-n1">{fact.label}</dt>
             <dd className="text-step-0">{fact.value}</dd>
           </div>
         ))}

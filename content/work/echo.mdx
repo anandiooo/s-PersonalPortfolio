@@ -1,0 +1,69 @@
+---
+title: "echo"
+slug: "echo"
+order: 1
+checked: false
+type: "project"
+category: "Voice cloning"
+status: "in-progress"
+startDate: "2026-12"
+endDate: null
+shortDescription: "Record your voice once, type a sentence, and hear it back in your own voice."
+role: "The web app, the API and the live transcription"
+teamSize: 5
+contribution: "I built the web app, the API with its job queue, the live transcription, and the part that lets seven voice models run and be compared in one place."
+modelLine: "Qwen3-TTS 0.6B, picked over kNN-VC and our own"
+models:
+  question: "Which voice model should echo use?"
+  test: "14 sentences in five voices, one run each, on an RTX 4060 laptop. For scale, two real clips of the same person score 0.64 on closeness."
+  samples: true
+  measures:
+    - { label: "Closeness to the real voice", better: "higher", max: 0.64 }
+    - { label: "Wrong words", unit: "%", better: "lower", max: 20 }
+    - { label: "Seconds of work per second of audio", better: "lower", max: 1 }
+  options:
+    - name: "Qwen3-TTS"
+      by: "Ready-made"
+      picked: true
+      values: [0.55, 6, 0.7]
+      note: "As close to the real voice as kNN-VC, with about half the wrong words. It is the slowest, but speech is made in the background, so people see progress instead of a frozen page."
+    - name: "kNN-VC"
+      by: "Ready-made"
+      values: [0.56, 11, 0.1]
+      note: "Seven times faster and just as close, but it garbles about one word in nine. For narration, wrong words cost more than waiting."
+    - name: "echo-v2"
+      by: "Trained by our team"
+      values: [0.31, 6, 0.2]
+      note: "Our own model speaks clearly but doesn't sound like you yet, so we didn't ship it. These scores are from before a fix on 13 December 2026."
+limits:
+  - "Our own models still don't copy a voice well. The app says so, and uses a ready-made one."
+  - "Live transcription got 2.79% of words wrong on clean English recordings. Names and unusual words fail most, and noisy rooms aren't tested yet."
+  - "The scores come from small tests, so close results could swap places in a bigger one."
+shots:
+  - caption: "Recording, with words lighting up as they are heard"
+  - caption: "Comparing two models on the same sentence"
+context:
+  event: null
+  eventNote: null
+  placement: null
+  duration: null
+cover: "/work/echo/cover.svg"
+coverAlt: "echo's tagline with the first words dark and the rest still pale, the way the app follows a reader"
+technologies: ["React", "TypeScript", "FastAPI", "PyTorch", "Whisper"]
+links:
+  github: "https://github.com/anandiooo/echo-monorepo"
+---
+
+## The problem
+
+Lecturers lose hours to voice-over. Every new or changed topic means recording, redoing mistakes, editing and uploading again. With echo they record 20 to 30 seconds once, type the narration, and hear it in their own voice.
+
+## How it works
+
+A speaker encoder turns the recording into a voice fingerprint. The chosen model reads the typed text in that voice, and the result is scored before it is played. The target laptop has 8 GB of graphics memory, so jobs run one at a time in a queue, and the page shows each stage with a cancel button.
+
+While you record, Whisper transcribes the sentence again every half second and the page lights up the words you've read. On clean speech the words follow with a delay of 0.69 seconds (median), entirely on the laptop.
+
+## The call I'd defend
+
+We trained our own voice models, and the ready-made one beat them. The app's job is to sound like the lecturer, so it ships the model that does. Ours stay in the list, labelled, so anyone can compare.

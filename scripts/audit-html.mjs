@@ -189,58 +189,19 @@ for (const { route, file, indexable, chrome, contact } of ROUTES) {
     `${imgs.filter((t) => !(/\bwidth=/.test(t) && /\bheight=/.test(t))).length} without width/height`,
   );
 
-  // ---- §12.1 photography containment --------------------------------------
-  // A correctness requirement, not a style note (brief §2). `gallery` is every
-  // image served out of `public/photography/`; the `/about/` portrait is the
-  // one exception R12.3 allows, and it is excluded here by prefix rather than
-  // by name, so moving it or renaming it does not quietly widen the exemption.
-  //
-  // v3.0 allowed a three-photograph teaser on `/`. v3.4 keeps the same carve-out
-  // and the same narrowness — the photographs are allowed on `/` only inside the
-  // About subsection that renders them, and only up to three. Exempting the
-  // route outright would let the whole gallery quietly move onto the homepage,
-  // which is the exact outcome R12.1 exists to prevent. Every other audited
-  // route must carry none at all.
-  const gallery = imgs
+  // ---- Pictures ------------------------------------------------------------
+  // The photo strip is gone. The portrait may only sit in About, never in the
+  // first screen (docs/brief.md).
+  const photos = imgs
     .map((t) => attr(t, "src") ?? "")
-    .filter((src) => /(?:^|%2F|\/)photography(?:%2F|\/)/.test(src));
-
+    .filter((src) => /photography/.test(src));
+  check(route, "no photo strip images", photos.length === 0, photos[0] ?? "");
   if (route === "/") {
-    // Scoped to the subsection the photographs live in: from its heading back to
-    // the enclosing block, forward to the next section. The retired standalone
-    // route anchored on `id="photography"`; v3.4 anchors on the heading
-    // `AboutPhotography` renders, which is the only place they may appear.
-    const anchor = html.indexOf('id="photography-heading"');
-    const open = anchor === -1 ? -1 : html.lastIndexOf("<div", anchor);
-    const next = anchor === -1 ? -1 : html.indexOf("<section", anchor);
-    const subsection =
-      open === -1 ? "" : html.slice(open, next === -1 ? undefined : next);
-
-    const inSubsection = gallery.filter((src) => subsection.includes(src));
+    const firstScreen = html.slice(0, html.indexOf('id="work"'));
     check(
       route,
-      // v5 — R12.3's cap of three stills is lifted at the owner's request:
-      // the subsection is a carousel of every photograph. It must still
-      // carry at least one.
-      "v5 the photography carousel carries photographs",
-      inSubsection.length > 0,
-      `${inSubsection.length}`,
-    );
-    check(
-      route,
-      "R12.1/R12.2 no gallery photograph outside the subsection",
-      inSubsection.length === gallery.length,
-      gallery
-        .filter((src) => !subsection.includes(src))
-        .slice(0, 2)
-        .join(", "),
-    );
-  } else {
-    check(
-      route,
-      "R12.1/R12.2 no gallery photograph on this route",
-      gallery.length === 0,
-      gallery.slice(0, 2).join(", "),
+      "the portrait is not in the first screen",
+      !/<img\b[^>]*portrait/.test(firstScreen),
     );
   }
 
@@ -349,24 +310,23 @@ const markup = home.replace(/<script\b[\s\S]*?<\/script>/g, "");
 const workSection = (() => {
   const start = markup.indexOf('id="work"');
   if (start === -1) return "";
-  const end = markup.indexOf('id="contact"', start);
+  const end = markup.indexOf('id="about"', start);
   return markup.slice(start, end === -1 ? undefined : end);
 })();
-// v5 — About is one block of text (the Read more toggle was removed).
+// About is one short block of text, with no toggle.
 const aboutSection = (() => {
   const start = markup.indexOf('id="about"');
   if (start === -1) return "";
-  const end = markup.indexOf('id="approach"', start);
+  const end = markup.indexOf('id="contact"', start);
   return markup.slice(start, end === -1 ? undefined : end);
 })();
 check(
   "/",
-  "v5 About shows its full text, with no Read more toggle",
+  "About shows its full text, with no toggle",
   !/<details\b/.test(aboutSection) &&
-    aboutSection.includes("led university project teams"),
+    aboutSection.includes("Computer Science student"),
 );
-// v3.9 — the section holds the preview list (`data-work-preview`), a native
-// <details> with the rest, and a link to `/work`. Only the preview list counts.
+// Every project in content/work is on the home page, once.
 const previewList = (() => {
   const start = workSection.indexOf("data-work-preview");
   if (start === -1) return "";
@@ -375,10 +335,13 @@ const previewList = (() => {
 const preview = new Set(
   [...previewList.matchAll(/href="\/([a-z0-9-]+)"/g)].map((m) => m[1]),
 );
+const projects = fs
+  .readdirSync(path.join(process.cwd(), "content", "work"))
+  .filter((file) => file.endsWith(".mdx"));
 check(
   "/",
-  "§9.3 exactly 3 preview entries",
-  preview.size === 3,
+  "every project is listed once",
+  preview.size === projects.length,
   `${preview.size} distinct: ${[...preview].join(", ")}`,
 );
 
@@ -408,14 +371,20 @@ check("/", "v4.8 Trajectory is not on /", !/id="trajectory"/.test(markup));
 
 // v4.9 — the home additions render, and the case study ends on the same
 // contact section as `/`.
-check("/", "v5 hero carries site.headline", markup.includes(site.headline));
+// The headline is split into one span per word, so compare text, not markup.
+const textOf = (h) => h.replace(/<[^>]+>/g, "").replace(/\s+/g, " ");
 check(
   "/",
-  "How I work renders (At a glance and Competitions removed)",
-  /id="approach"/.test(markup) &&
-    !/id="glance-heading"/.test(markup) &&
-    !/id="competitions"/.test(markup),
+  "the first screen carries site.headline",
+  textOf(markup).includes(site.headline),
 );
+check(
+  "/",
+  "the model picker marks one pick and starts on it",
+  (markup.match(/data-picked/g) ?? []).length === 1 &&
+    /data-picked[^>]*>\s*<input[^>]*checked/.test(markup),
+);
+check("/", "How I think is gone", !/id="approach"/.test(markup));
 check(
   "/chiro",
   "v4.9 case study ends on the shared contact section",
@@ -461,37 +430,6 @@ check(
   "R12.12 no lightbox dialog in initial HTML",
   !/aria-modal|role="dialog"/.test(home),
 );
-
-/**
- * R20.6 / R20.8 — the photographs, now on `/` rather than a route of their own.
- *
- * Both checks are scoped to the gallery images rather than to the whole page:
- * `/` carries work covers through `next/image` (R20.3), and those are supposed
- * to be runtime-optimized. Asserting "nothing on `/` goes through /_next/image"
- * would fail on the covers and say nothing about the photographs.
- */
-const gallerySrcs = tags(home, "img")
-  .map((t) => attr(t, "src") ?? "")
-  .filter((src) => /(?:^|%2F|\/)photography(?:%2F|\/)/.test(src));
-const galleryTags = tags(home, "img").filter((t) =>
-  gallerySrcs.includes(attr(t, "src") ?? ""),
-);
-
-check(
-  "/",
-  "R20.6 photographs are not runtime-optimized",
-  gallerySrcs.length > 0 &&
-    gallerySrcs.every((src) => !src.startsWith("/_next/image")),
-  `${gallerySrcs.filter((s) => s.startsWith("/_next/image")).length} via /_next/image`,
-);
-// R20.8 — the photographs are below the fold in the About section, so they all
-// lazy-load. `next/image` would otherwise eager-load anything it thinks is LCP.
-check(
-  "/",
-  "R20.8 photographs load lazily",
-  galleryTags.length > 0 && galleryTags.every((t) => /loading="lazy"/.test(t)),
-);
-notes.push(`/  ${galleryTags.length} photograph(s), all lazy + unoptimized`);
 
 // R31.3 — sitemap and robots are generated from content.
 const sitemap = path.join(APP, "sitemap.xml.body");

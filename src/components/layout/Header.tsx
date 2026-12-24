@@ -68,7 +68,7 @@ export function Header({
   nav: NavItem[];
 }) {
   const pathname = usePathname();
-  const isHome = pathname === "/";
+  const isHome = pathname === "/" || pathname.startsWith("/looks/");
 
   const [tracked, setTracked] = useState<{
     path: string;

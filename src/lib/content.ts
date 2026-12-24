@@ -5,12 +5,7 @@ import matter from "gray-matter";
 
 import { monthIndex, startYear } from "./dates.ts";
 import { visibleLinks } from "./links.ts";
-import {
-  gallerySchema,
-  workSchema,
-  type Photo,
-  type WorkFrontmatter,
-} from "./schema.ts";
+import { workSchema, type WorkFrontmatter } from "./schema.ts";
 
 /**
  * Content layer — SRS §24.
@@ -28,7 +23,7 @@ import {
  * `schema.ts` directly — `schema.ts` is also loaded by `scripts/`, outside the
  * `@/` alias, and a component importing it would couple the two entry points.
  */
-export type { Photo, WorkFrontmatter, WorkStatus, WorkType } from "./schema.ts";
+export type { WorkFrontmatter, WorkStatus, WorkType } from "./schema.ts";
 
 export type WorkEntry = WorkFrontmatter & {
   /** Raw MDX body. Compiled in the route, not here. */
@@ -58,9 +53,12 @@ export type ArchiveItem = Pick<
   | "cover"
   | "coverAlt"
   | "technologies"
+  | "role"
+  | "modelLine"
   | "links"
   | "outcome"
 > & {
+  placement: string | null;
   /** R10.2 — precomputed so the client never parses a date to draw a chip. */
   year: number;
 };
@@ -74,6 +72,12 @@ export function toArchiveItem(entry: WorkEntry): ArchiveItem {
     cover: entry.cover,
     coverAlt: entry.coverAlt,
     technologies: entry.technologies,
+    role: entry.role,
+    modelLine: entry.modelLine,
+    placement:
+      entry.context?.event && entry.context.placement
+        ? `${entry.context.placement}, ${entry.context.event}`
+        : null,
     // interactive-portfolio: a result on the card is the proof of impact.
     outcome: entry.outcome,
     // Placeholder links never reach the client payload.
@@ -109,16 +113,11 @@ export class ContentValidationError extends Error {
 
 const CONTENT_DIR = path.join(process.cwd(), "content");
 const WORK_DIR = path.join(CONTENT_DIR, "work");
-const GALLERY_PATH = path.join(CONTENT_DIR, "photography", "gallery.json");
-const BLUR_PATH = path.join(CONTENT_DIR, "photography", "blur.json");
 const ABOUT_PATH = path.join(CONTENT_DIR, "about.mdx");
 
 /** R12.6 — photography count thresholds. */
-const PHOTO_WARN_ABOVE = 25;
-const PHOTO_FAIL_ABOVE = 40;
 
 let workCache: WorkEntry[] | null = null;
-let photoCache: Photo[] | null = null;
 
 function describeIssues(
   file: string,
@@ -192,8 +191,7 @@ function loadWork(): WorkEntry[] {
     const coverPath = path.join(publicDir, entry.cover.replace(/^\//, ""));
     if (!fs.existsSync(coverPath)) {
       problems.push(
-        `${entry.slug}.mdx → cover: "${entry.cover}" does not exist (looked in public/). ` +
-          `Run \`pnpm placeholders\` to generate the missing assets, or point the field at the real file.`,
+        `${entry.slug}.mdx → cover: "${entry.cover}" does not exist (looked in public/). `,
       );
     }
   }
@@ -227,11 +225,7 @@ function loadWork(): WorkEntry[] {
   }
 
   // §24.1 — newest first.
-  entries.sort(
-    (a, b) =>
-      monthIndex(b.startDate) - monthIndex(a.startDate) ||
-      a.slug.localeCompare(b.slug),
-  );
+  entries.sort((a, b) => a.order - b.order || a.slug.localeCompare(b.slug));
 
   workCache = entries;
   return entries;
@@ -245,37 +239,6 @@ export function getAllWork(): WorkEntry[] {
 /** §24.1 — null rather than a throw, so the route can call `notFound()` (R7.2). */
 export function getWorkBySlug(slug: string): WorkEntry | null {
   return loadWork().find((entry) => entry.slug === slug) ?? null;
-}
-
-/**
- * §9.3 / R9.5 (amended v3.8) — how many entries the work preview shows.
- *
- * Exported because two callers need to agree on it: the section renders this
- * many, and `scripts/validate-content.ts` reports which entries they are. It is
- * not a filter value — there is nothing to configure.
- */
-export const PREVIEW_SIZE = 3;
-
-/**
- * §9.3 / R9.5 (amended v3.8) — the preview entries, in the order they render.
- *
- * v3.5 derived six of them: up to three pinned by `priority`, the rest by
- * `in-progress` then date. v3.6 and v3.7 rearranged where those six sat. v3.8
- * drops both the count and the derivation — the preview is **the three newest**,
- * which is the head of the archive's own order (§24.1).
- *
- * That is the whole function now, and the reason it is worth doing this way
- * rather than with a second sort that agrees with the first: the preview and the
- * archive's first row are the same three entries *by construction*. Under v3.5's
- * scheme they were two sorts that happened to overlap, and `audit-html.mjs` had
- * a check — "every previewed project is in the archive" — whose only job was to
- * catch the day they stopped agreeing.
- *
- * `loadWork()` is not re-sorted: it already returns newest first, and it hands
- * back the cached array, so slicing it is enough (§24.2 — one read, one array).
- */
-export function getPreviewWork(n: number = PREVIEW_SIZE): WorkEntry[] {
-  return loadWork().slice(0, n);
 }
 
 /** Every year that has at least one entry, newest first. Backs the filter chips. */
@@ -337,84 +300,12 @@ export function getAllSlugs(): string[] {
 }
 
 /** §12.3 / §17.3 — the photography gallery, read from gallery.json. */
-export function getPhotos(): Photo[] {
-  if (photoCache) return photoCache;
-
-  if (!fs.existsSync(GALLERY_PATH)) {
-    throw new Error(`Gallery data not found: ${GALLERY_PATH}`);
-  }
-
-  const parsed = gallerySchema.safeParse(
-    JSON.parse(fs.readFileSync(GALLERY_PATH, "utf8")),
+/** An SVG cover's markup, inlined by `Cover`. */
+export function readCoverSvg(src: string): string {
+  return fs.readFileSync(
+    path.join(process.cwd(), "public", src.replace(/^\//, "")),
+    "utf8",
   );
-
-  if (!parsed.success) {
-    throw new ContentValidationError(
-      describeIssues("content/photography/gallery.json", parsed.error.issues),
-    );
-  }
-
-  // R12.6 — warn above 25, fail above 40.
-  if (parsed.data.length > PHOTO_FAIL_ABOVE) {
-    throw new ContentValidationError([
-      `content/photography/gallery.json → ${parsed.data.length} images: the gallery is capped at ${PHOTO_FAIL_ABOVE} (R12.6)`,
-    ]);
-  }
-  if (parsed.data.length > PHOTO_WARN_ABOVE) {
-    console.warn(
-      `[content] gallery.json holds ${parsed.data.length} images; the intended range is 15–${PHOTO_WARN_ABOVE} (R12.6).`,
-    );
-  }
-
-  /*
-   * Gallery order — newest year first, matching the work archive (§24.1), with
-   * `src` as the tiebreak so the result never depends on the order the objects
-   * happen to sit in the file.
-   *
-   * The tiebreak is the point. §12.3 defines adding a photograph as "drop file
-   * + add object", which means appending to the end of the array; sorting here
-   * means a photograph added that way still lands under its own year, and the
-   * JSON stays free to be written in whatever order is convenient to read.
-   *
-   * This order is not cosmetic: R20.8 takes the first three of it as the
-   * eager-loading set, which is what §17.3 means by "priority: 1 on the first
-   * three only". A new photograph at the top therefore also needs `priority: 1`
-   * set on it in the JSON and the flag dropped from whichever one it displaced.
-   */
-  parsed.data.sort((a, b) => b.year - a.year || a.src.localeCompare(b.src));
-
-  photoCache = parsed.data;
-  return parsed.data;
-}
-
-/** src → blur/dominant-colour data URL, for R20.7. */
-let blurCache: Record<string, string> | null = null;
-
-/**
- * R20.7 — blur or dominant-colour placeholders, generated at build.
- *
- * This is deliberately tolerant: an absent or malformed file means the gallery
- * renders with `placeholder="empty"` and a surface-coloured box, which still
- * reserves the right space and so cannot shift layout (R15.2). It is a
- * degradation, not a failure — the images themselves are the requirement.
- */
-export function getBlurPlaceholders(): Record<string, string> {
-  if (blurCache) return blurCache;
-
-  try {
-    const parsed: unknown = JSON.parse(fs.readFileSync(BLUR_PATH, "utf8"));
-    blurCache =
-      parsed && typeof parsed === "object" && !Array.isArray(parsed)
-        ? (parsed as Record<string, string>)
-        : {};
-  } catch {
-    console.warn(
-      "[content] content/photography/blur.json is missing or unreadable; the gallery will render without blur placeholders (R20.7).",
-    );
-    blurCache = {};
-  }
-
-  return blurCache;
 }
 
 /**

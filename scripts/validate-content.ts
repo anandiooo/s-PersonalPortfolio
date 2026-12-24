@@ -13,20 +13,17 @@
  */
 import {
   ContentValidationError,
-  PREVIEW_SIZE,
   getAbout,
   getAllTypes,
   getAllWork,
   getAllYears,
-  getPhotos,
-  getPreviewWork,
 } from "../src/lib/content.ts";
-import { findLaunchBlockers } from "../src/lib/launch.ts";
+import { findHiddenMocks, findLaunchBlockers } from "../src/lib/launch.ts";
 import { site } from "../site.config.ts";
 
 /** R13.1 — the About page's word range. */
-const ABOUT_MIN_WORDS = 200;
-const ABOUT_MAX_WORDS = 350;
+const ABOUT_MIN_WORDS = 60;
+const ABOUT_MAX_WORDS = 140;
 
 /**
  * MDX 3 has no HTML comments: `<!--` fails to compile with "Unexpected
@@ -54,19 +51,6 @@ const warnings: string[] = [];
 
 try {
   const entries = getAllWork();
-
-  // §9.3 / R9.5 (amended v3.8) — the preview is the three newest entries, which
-  // is the archive's own head rather than a separate selection. There is no
-  // longer a field to get wrong, so nothing here can fail on the preview's
-  // composition; what is still worth saying is when the archive is too small to
-  // fill it, because that is the only state where the section shows fewer than
-  // three tiles.
-  const preview = getPreviewWork();
-  if (preview.length < PREVIEW_SIZE) {
-    warnings.push(
-      `only ${entries.length} entr${entries.length === 1 ? "y" : "ies"} so far; §9.3's preview shows ${PREVIEW_SIZE}`,
-    );
-  }
 
   // §34 — an entry with no external link at all must say why. Checked here
   // rather than in the schema because the reason is prose, not a field.
@@ -109,13 +93,6 @@ try {
         `content/work/${entry.slug}.mdx → ${sections.length} body sections: R11.5 allows at most ${MAX_SECTIONS}`,
       );
     }
-  }
-
-  const photos = getPhotos();
-  if (photos.length > 0 && photos.length < 15) {
-    warnings.push(
-      `gallery.json holds ${photos.length} images; §12.6 targets 15–25`,
-    );
   }
 
   // R13.1 — 200–350 words. Checked here because it is a property of the prose,
@@ -163,24 +140,21 @@ try {
     warnings.push(...blockers);
   }
   // Report
+  const hidden = findHiddenMocks({ entries, portrait: site.portrait });
+  if (hidden.length > 0) {
+    console.log(`\nmockups a live build leaves out: ${hidden.join("; ")}`);
+  }
+
   console.log(
     `\ncontent/work — ${entries.length} entr${entries.length === 1 ? "y" : "ies"}`,
   );
-  const previewSlugs = new Set(preview.map((entry) => entry.slug));
   for (const entry of entries) {
-    const slot = previewSlugs.has(entry.slug) ? "preview" : "archive only";
     console.log(
-      `  ${entry.slug.padEnd(12)} ${entry.type.padEnd(10)} ${entry.startDate}  ${slot}`,
+      `  ${entry.slug.padEnd(12)} ${entry.type.padEnd(10)} ${entry.startDate}`,
     );
   }
-  // The preview's order is the archive's own, head first — this is the line to
-  // read when a project lands somewhere unexpected. Since v3.8 it can only
-  // disagree with the archive if the sort itself is wrong, which is the point:
-  // the two used to be separate selections that had to be kept in step.
-  console.log(`  preview: ${preview.map((entry) => entry.slug).join(" → ")}`);
   console.log(`  years: ${getAllYears().join(", ") || "—"}`);
   console.log(`  types: ${getAllTypes().join(", ") || "—"}`);
-  console.log(`content/photography — ${photos.length} image(s)`);
   console.log(
     `content/about.mdx   — ${about.wordCount} words (R13.1 allows ${ABOUT_MIN_WORDS}–${ABOUT_MAX_WORDS})`,
   );

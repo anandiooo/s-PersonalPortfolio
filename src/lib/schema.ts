@@ -57,10 +57,69 @@ const linksSchema = z
   })
   .strict();
 
+/** The models that were tried. `values` line up with `measures`; null = not measured. */
+const modelsSchema = z
+  .object({
+    question: z.string().min(1),
+    test: z.string().min(1),
+    samples: z.boolean().default(false),
+    measures: z
+      .array(
+        z
+          .object({
+            label: z.string().min(1),
+            unit: z.string().default(""),
+            better: z.enum(["higher", "lower"]),
+            max: z.number().positive(),
+          })
+          .strict(),
+      )
+      .min(1),
+    options: z
+      .array(
+        z
+          .object({
+            name: z.string().min(1),
+            by: z.string().min(1),
+            picked: z.boolean().default(false),
+            mock: z.boolean().default(false),
+            values: z.array(z.number().nullable()),
+            note: z.string().min(1),
+            sample: z.string().optional(),
+          })
+          .strict(),
+      )
+      .min(1),
+  })
+  .strict()
+  .refine((m) => m.options.filter((o) => o.picked).length === 1, {
+    message: "exactly one model must be marked picked",
+    path: ["options"],
+  })
+  .refine(
+    (m) => m.options.every((o) => o.values.length === m.measures.length),
+    {
+      message: "every model needs one value per measure (null = not measured)",
+      path: ["options"],
+    },
+  )
+  .refine(
+    (m) => m.options.every((o) => !o.mock || o.values.every((v) => v === null)),
+    {
+      message: "a mock model cannot carry a score",
+      path: ["options"],
+    },
+  );
+
 export const workSchema = z
   .object({
     title: z.string().min(1),
     slug: z.string().regex(/^[a-z0-9-]+$/, "slug must be lowercase kebab-case"),
+
+    /** Position on the home page, 1 first. */
+    order: z.number().int().positive(),
+    /** True once the owner has checked every claim. False blocks a live build. */
+    checked: z.boolean(),
 
     type: workTypeSchema,
     category: z.string().min(1),
@@ -84,16 +143,23 @@ export const workSchema = z
 
     retrospective: z.string().optional(),
 
-    // v3.8 — `priority` retired with R9.5's amendment. The preview is the three
-    // newest, so there is no pin left to set. Removing the field rather than
-    // leaving it ignored is deliberate: `.strict()` would have kept validating a
-    // value nothing reads, which is a trap for whoever writes the next entry.
-    // (`photoSchema` below still has a `priority` — that one is `next/image`'s
-    // eager-load flag and is a different field that happens to share the name.)
-
     cover: z.string().min(1),
     // R11.6 — a cover without alt text is a build failure, not a warning.
     coverAlt: z.string().min(1),
+
+    /** One line for the home page: the model and its real score, if any. */
+    modelLine: z.string().min(1).max(90),
+    models: modelsSchema.optional(),
+    /** What it gets wrong. */
+    limits: z.array(z.string().min(1)).optional(),
+    /** Pictures of the app running. No `src` yet = a preview-only mockup. */
+    shots: z
+      .array(
+        z
+          .object({ caption: z.string().min(1), src: z.string().optional() })
+          .strict(),
+      )
+      .optional(),
 
     technologies: z.array(z.string()).min(1),
 
@@ -101,23 +167,7 @@ export const workSchema = z
   })
   .strict();
 
-/** §17.3 — one object per photograph in gallery.json. */
-export const photoSchema = z
-  .object({
-    src: z.string().min(1),
-    alt: z.string().min(1),
-    width: z.number().int().positive(),
-    height: z.number().int().positive(),
-    // R12.9 — location and year only. No EXIF, no gear, no captions.
-    location: z.string().min(1),
-    year: z.number().int(),
-    priority: z.number().int().min(1).optional(),
-  })
-  .strict();
-
-export const gallerySchema = z.array(photoSchema);
-
 export type WorkType = z.infer<typeof workTypeSchema>;
 export type WorkStatus = z.infer<typeof workStatusSchema>;
 export type WorkFrontmatter = z.infer<typeof workSchema>;
-export type Photo = z.infer<typeof photoSchema>;
+export type Models = z.infer<typeof modelsSchema>;

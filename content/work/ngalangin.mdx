@@ -1,127 +1,69 @@
 ---
 title: "Ngalangin"
 slug: "ngalangin"
-
+order: 3
+checked: false
 type: "project"
-category: "Computer Vision"
+category: "Computer vision"
 status: "shipped"
-
-startDate: "2026-02"
+startDate: "2026-05"
 endDate: "2026-06"
-
-shortDescription: "Reading road-surface damage off ordinary phone footage, for a course that asked for a working prototype."
-
-role: "Model and training pipeline"
-teamSize: 3
-contribution:
-  "The labelling tool the team worked in, the training pipeline, and the
-  per-segment scoring that turns frame detections into a road condition."
-
-outcome:
-  "0.79 mAP@0.5 on held-out streets from a different district, on a prototype
-  that ran on a mid-range phone at 6 FPS."
-
-metrics:
-  - label: "mAP@0.5"
-    value: "0.79"
-  - label: "Frames labelled"
-    value: "5,800"
-  - label: "On-device"
-    value: "6 FPS"
-
+shortDescription: "Measures how much of a sidewalk is blocked by carts and motorbikes, from a photo or video."
+role: "The labelled dataset and the detection model"
+teamSize: 5
+contribution: "I ran the labelled dataset of 412 photos from Jalan Rawa Belong and trained the model that outlines what is blocking the way."
+modelLine: "YOLO11 segmentation, 0.57 mAP50 on our own photos"
+models:
+  question: "Which model should outline the obstacles?"
+  test: "Mask scores saved in the trained model file, from 33 validation photos. The model trained on 362 others."
+  measures:
+    - { label: "mAP50", better: "higher", max: 1 }
+    - { label: "Precision", better: "higher", max: 1 }
+    - { label: "Recall", better: "higher", max: 1 }
+  options:
+    - name: "YOLO11, fine-tuned"
+      by: "Trained on our photos"
+      picked: true
+      values: [0.57, 0.57, 0.56]
+      note: "Small enough to run on live video. It finds a little over half of the obstacles, which is a start, not a finished tool."
+    - name: "A larger YOLO11"
+      by: "Same photos"
+      mock: true
+      values: [null, null, null]
+      note: "Would a bigger model help, or are 362 photos the real limit?"
+    - name: "No training at all"
+      by: "Off the shelf"
+      mock: true
+      values: [null, null, null]
+      note: "Can a general model outline a vendor cart it was never trained on?"
+limits:
+  - "The dataset is small and comes from one street, so it may do worse elsewhere."
+  - "The area in square metres depends on someone marking the sidewalk's corners correctly."
+shots:
+  - caption: "The sidewalk seen from above, with blocked area marked"
+  - caption: "The dashboard scoring a live video"
 context:
-  event: "BINUS — Computer Vision"
-  eventNote: "Course project at Bina Nusantara University, graded on a working prototype and a written report"
+  event: null
+  eventNote: null
   placement: null
-  duration: "5 months"
-
-retrospective: >-
-  We spent the first six weeks trying to detect damage in single frames, and the
-  numbers never moved past mediocre. The failure was not the model: a pothole is
-  obvious across a second of video and close to a coin flip in any one frame, so
-  we had built a hard problem out of an easy one by throwing the time dimension
-  away. Scoring per road segment instead of per frame lifted the result more than
-  any architecture change we tried. The lesson generalises past this project —
-  before tuning a model, check that the unit you are predicting on is the unit
-  the question is actually about.
-
-cover: "/work/ngalangin/placeholder-cover.svg"
-coverAlt: "Abstract cover: slate-to-teal gradient with a fractured road line"
-
-technologies: [Python, PyTorch, YOLOv8, OpenCV, TensorFlow Lite]
-
+  duration: null
+cover: "/work/ngalangin/cover.svg"
+coverAlt: "Outlines of motorbikes and carts traced from one labelled street photo in the dataset"
+technologies: ["YOLO11", "OpenCV", "PyTorch", "Streamlit"]
 links:
-  live: ""
-  github: "https://github.com/placeholder/ngalangin"
-  demo: ""
-  figma: ""
-  paper: ""
+  github: "https://github.com/anandiooo/u-AOL-CV-NGALANGIN"
 ---
 
-{/* MOCK DATA — written to preview the finished layout, not real project detail.
-Every claim, number and date below is invented. Replace before launch. */}
+## The problem
 
-{/* Framework for type "ai" (§18): Problem · Data · Approach · Model ·
-Evaluation · Result · Lessons. "Model" is folded into Approach and Lessons lives
-in `retrospective`, which keeps this at five rendered sections (R11.5). */}
+On streets like Jalan Rawa Belong, vendor carts and parked motorbikes push people off the sidewalk and into traffic. Everyone can see it, but nobody has a number for how bad it is.
 
-## Problem
+## How it works
 
-Road damage gets reported by the people who hit it, which means it gets reported
-unevenly: the streets with the most traffic and the loudest residents are the
-ones that get fixed. The course brief asked for a working prototype that could
-grade a road from footage anyone could collect, on hardware anyone already has.
+Two models look at each frame. One, trained on our own photos, outlines the obstacles. The other, a stock model, outlines the surroundings. A second check on image detail throws out outlines that don't look like real objects.
 
-The interesting constraint was the last one. A model that needs a GPU is a model
-that never leaves the lab, so from the first week we treated on-device inference
-as part of the problem rather than a later optimisation.
+The frame is then warped into a view from above, so the blocked and clear areas can be measured in square metres and turned into one accessibility score.
 
-## Data
+## What I'd do next
 
-We collected about four hours of footage from three people's commutes, filmed on
-phones mounted on handlebars and dashboards — deliberately the worst framing we
-could get, because that is what the input would actually look like. Every tenth
-frame went into a labelling set, 5,800 frames in total, each annotated with
-boxes for potholes, cracking and patching.
-
-The labelling tool was the piece of work that paid for itself. Two of us
-annotated the first 400 frames in parallel so we could measure agreement, and
-that pass found we disagreed on where a patch ended and ordinary discolouration
-began. The rule we wrote afterwards was short and it removed most of the noise.
-
-## Approach
-
-The pipeline is a detector plus a scoring layer, and the scoring layer is where
-the project actually lives. A YOLOv8n detector runs over frames, and the
-detections for a stretch of road are aggregated into a condition per segment
-rather than reported per frame.
-
-That aggregation is the whole idea. A pothole is unambiguous across a second of
-video and near-random in a single frame, so per-frame output is noisy in a way
-that no amount of training fixes. Requiring a detection to persist across
-consecutive frames, then weighting by how much of the frame it occupies, gave a
-segment score that was stable enough to rank streets against each other.
-
-## Evaluation
-
-<MetricGrid />
-
-{/* PLACEHOLDER: replace with the real evaluation detail */}
-
-We split by district, not by frame. Splitting randomly would have put frames
-from the same street on both sides of the line, and the model would have scored
-well by recognising the street. The held-out set is three districts none of the
-training footage came from, which is a harder and more honest number.
-
-0.79 mAP@0.5 for the detector; the segment score agreed with our own manual
-grading of 40 held-out segments in 34 cases.
-
-## Result
-
-The prototype runs at 6 FPS on a mid-range Android phone through TensorFlow
-Lite, which is enough to grade a road at walking pace and not enough for a car.
-For the course that was the deliverable, and it was graded on the prototype
-running live rather than on the report.
-
-We did not take it further. Grading roads is only useful with a map and a
-maintenance workflow behind it, and neither of those is a course project.
+Test a larger model and an untrained one on the same photos. If neither wins clearly, the answer is more photos, not a bigger model.

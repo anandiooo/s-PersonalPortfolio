@@ -10,16 +10,17 @@ import {
 import { monthIndex, startYear } from "./dates.ts";
 
 describe("getAllWork", () => {
-  it("returns entries newest first, ties broken by slug", () => {
-    const all = getAllWork();
-    expect(all.length).toBeGreaterThan(0);
-    for (let i = 1; i < all.length; i++) {
-      const prev = all[i - 1];
-      const curr = all[i];
-      const diff = monthIndex(prev.startDate) - monthIndex(curr.startDate);
-      expect(diff).toBeGreaterThanOrEqual(0);
-      if (diff === 0)
-        expect(prev.slug.localeCompare(curr.slug)).toBeLessThan(0);
+  it("returns entries in their `order`, starting at 1 with no gaps", () => {
+    const order = getAllWork().map((entry) => entry.order);
+    expect(order).toEqual(order.map((_, i) => i + 1));
+  });
+
+  it("never gives a mock model a score, and marks exactly one pick", () => {
+    for (const { models } of getAllWork()) {
+      if (!models) continue;
+      expect(models.options.filter((o) => o.picked)).toHaveLength(1);
+      for (const option of models.options.filter((o) => o.mock))
+        expect(option.values.every((value) => value === null)).toBe(true);
     }
   });
 });

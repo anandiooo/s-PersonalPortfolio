@@ -1,16 +1,24 @@
-import { Inter } from "next/font/google";
+import { Archivo, Besley, Onest } from "next/font/google";
 
-/**
- * Self-hosted font — SRS R26.4.
- *
- * next/font downloads and self-hosts Inter at build time, so there is no
- * runtime request to fonts.googleapis.com and no layout shift on swap.
- * Exposed as a CSS variable consumed by globals.css (§26.1).
- *
- * R26.3 — a single font family across the whole site.
- */
-export const fontSans = Inter({
+/** The site's one family. The width axis does the work a second face would. */
+export const fontSans = Archivo({
+  subsets: ["latin"],
+  axes: ["wdth"],
+  display: "swap",
+  variable: "--font-archivo",
+});
+
+/** Only for the "read-along" look at /looks/read-along. Not preloaded. */
+const besley = Besley({
   subsets: ["latin"],
   display: "swap",
-  variable: "--font-inter",
+  variable: "--font-besley",
+  preload: false,
 });
+const onest = Onest({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-onest",
+  preload: false,
+});
+export const previewFonts = `${besley.variable} ${onest.variable}`;

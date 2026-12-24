@@ -40,12 +40,16 @@ export const site = {
   // SRS §9.2 — hero line 1. Reference copy, final wording is the author's.
   role: "Computer Science undergraduate at BINUS University",
   // v4.8 — from the owner's About text.
-  focus: "solving real-world problems through technology",
+  focus: "putting AI models into apps people can use",
 
   // v5 — the hero's second line: what I do and how, in the owner's chosen
   // words. `role` and `focus` stay for the page description and JSON-LD.
   headline:
-    "CS student at BINUS. I turn messy problems into working software, usually with a team.",
+    "I find the right AI model for the job, then build it into an app people can use.",
+  /** Level and proof, under the headline. */
+  level: "CS student at BINUS University. Garuda Hacks 6.0 finalist.",
+  /** Which home page look is live: "detector" or "read-along". */
+  look: "detector" as "detector" | "read-along",
 
   // SRS R13.5 — rendered as plain text on /about. Kept here rather than typed
   // into the page because §8.4 forbids personal strings in components.
@@ -58,15 +62,6 @@ export const site = {
 
   // v4.2 — the hero's "Currently building" line is removed at the owner's
   // request; the hero is name, role and the contact actions.
-
-  // v4.5 — the hero thesis (visual-storytelling: lead with insight, not topic).
-  // Rendered muted under the role line.
-  // v4.8 — taken from the owner's About text.
-  thesis:
-    "I want to build things that don't just work, but actually help people.",
-
-  // v4.5 — the lead line under the home Work heading (the section's takeaway).
-  workIntro: "Things I've built, mostly because I was curious how they'd work.",
 
   /**
    * v3.4 — the availability line ("Open to SWE / ML internships, 2027.") is gone,
@@ -106,52 +101,6 @@ export const site = {
       "I'm giving this site a little refresh. The work hasn't gone anywhere, it's just tucked away for a moment.",
   },
 
-  // SRS §9.5 — the homepage Short About paragraph. Beyond Appendix B, which
-  // lists no key for it; added here rather than inlined in the component,
-  // because §8.4 forbids personal strings outside this file.
-  // TODO(mock): preview copy, 80 words. Replace with the author's own.
-  //
-  // The Weruh clause used to read "a warehouse safety system that reached the
-  // GEMASTIK finals". The case study for it now records no placement, so the two
-  // contradicted each other on the same site — and the case study is the page
-  // with the evidence on it. Reworded to claim only what the entry supports.
-  // If Weruh did place, restore the stronger sentence here *and* set
-  // `context.placement` in content/work/weruh.mdx, so the pages agree again.
-  shortAbout:
-    "I'm a Computer Science student who loves solving real-world problems with technology, trying things out, and building with other people.",
-
-  // SRS §13 — the /about lead line, under the h1. Added in v2.2 of the page
-  // frame: /work and /photography both open with a title and one sentence, and
-  // /about opened with the title alone, so the page had no first paragraph to
-  // read and its lead block was shaped differently from every other route's.
-  // Outside Appendix B, like `shortAbout` and `title`, and here for the same
-  // reason: §8.4 forbids personal strings in the components.
-  // TODO(mock): preview copy. Replace with the author's own, and keep §9.2's
-  // prohibited-copy rule — no "passionate about", nothing a stranger could have
-  // written about themselves.
-  aboutLead:
-    "I study Computer Science at BINUS, and I want to build things that don't just work, but actually help people.",
-
-  /**
-   * v3.4 — photography, as a small personal detail inside About rather than a
-   * second route.
-   *
-   * §12 made photography a destination; the request was to make it a human
-   * detail. The heading is the section's own voice — "A little more about me" —
-   * rather than the word "Photography", because the subject is the person and
-   * the photographs are the evidence, not the other way round.
-   *
-   * The note is the old `/photography` lead line, kept almost intact: it already
-   * said what the gallery was ("photographs, mostly taken while walking
-   * somewhere else") and it already refused captions (R12.9), which is exactly
-   * the register this needs. It is one sentence shorter, because the page no
-   * longer has a gallery to introduce.
-   */
-  photography: {
-    heading: "A little more about me",
-    note: "When I'm not building, I'm usually out taking photos, mostly while walking somewhere else. Just the place and the year, no gear talk.",
-  },
-
   /**
    * v3.4 — the contact section's copy, replacing a heading and a note that said
    * only that contact was possible.
@@ -182,16 +131,10 @@ export const site = {
   story: {
     chapters: [
       { id: "home", nav: "Hello", title: "Hello" },
-      { id: "about", nav: "About", title: "Where I'm coming from" },
-      { id: "approach", nav: "Approach", title: "How I think" },
       { id: "work", nav: "Work", title: "What I've built" },
+      { id: "about", nav: "About", title: "Where I'm coming from" },
       { id: "contact", nav: "Contact", title: "What's next" },
     ],
-    bridges: {
-      about: "All of that shaped the way I approach problems.",
-      approach: "That's the theory. Here's what it looks like in practice.",
-      work: "And that brings us to now, and to you.",
-    },
   },
 
   /** The block that ends every case study (v4.1). */
@@ -200,32 +143,6 @@ export const site = {
     links: "Project links",
     next: "Next project",
     cta: "Liked this one? I'm always happy to chat about it.",
-  },
-
-  /**
-   * v4.9 — "How I work". Each item restates a point from the owner's About
-   * text (content/about.mdx) in a few words, so a skimming reader gets the
-   * shape of it before reaching the full paragraphs.
-   */
-  approach: {
-    items: [
-      {
-        title: "Start from the problem",
-        body: "Something that works isn't always solving the right problem, so I like to ask questions before I pick an approach.",
-      },
-      {
-        title: "Learn by building",
-        body: "I learn best on open-ended problems, where I get to try different ideas and turn theory into something real.",
-      },
-      {
-        title: "Lead with clarity",
-        body: "When I lead a team, I try to make things clear so everyone can chip in, instead of trying to solve everything myself.",
-      },
-      {
-        title: "Work across disciplines",
-        body: "I'm learning from design, business and marketing folks, so I can communicate better and see problems beyond the code.",
-      },
-    ],
   },
 
   // TODO(mock): real mailbox. Left as the RFC 2606 reserved domain rather than a
@@ -263,7 +180,7 @@ export const site = {
 
   // TODO(mock): production origin. Required as `metadataBase` so OG/canonical
   // URLs are absolute (R31.1). No trailing slash. Invisible on the page.
-  url: "https://example.com",
+  url: "https://anandhiovaristama.my.id",
 
   /**
    * SRS §13.3 / R13.3 — activities render as one compact inline list on /about.

@@ -1,145 +1,46 @@
 ---
 title: "Chiro"
 slug: "chiro"
-
+order: 5
+checked: false
 type: "project"
 category: "AI agents"
 status: "in-progress"
-
 startDate: "2026-09"
 endDate: null
-
-shortDescription: "A personal agent that turns a messy idea into a planned, tracked set of actions."
-
-role: "Designer & engineer"
+shortDescription: "A personal assistant that looks up the answer instead of making one up."
+role: "Everything, solo"
 teamSize: 1
-contribution: "Everything — the agent loop, the tool layer, the web client, and the deployment."
-
-outcome: "In daily use since September 2026: 12 ideas carried from capture to a closed plan, with 11 tools wired into the loop."
-
-metrics:
-  - label: "Running since"
-    value: "Sep 2026"
-    note: "no long break — the metric that matters for a personal tool"
-  - label: "Tools wired"
-    value: "11"
-    note: "every capability is one I chose to grant"
-  - label: "Ideas closed"
-    value: "12"
-    note: "~1 in 3 killed, not planned — the point of the tool"
-
+contribution: "I designed and built the agent, its tools and permission checks, the API and the tests."
+modelLine: "Swappable by design, and still to be chosen"
+limits:
+  - "It has never run against a live database, only against its tests."
+  - "The language model is faked in those tests, so I can't say yet which one works best."
+  - "There is no interface yet beyond Telegram and the API."
+shots:
+  - caption: "Asking for a balance in Telegram"
 context:
   event: null
   eventNote: null
   placement: null
-  duration: "Ongoing"
-
-retrospective: >-
-  The first version planned too well and executed nothing — it produced beautiful
-  seven-step plans for ideas that deserved a single action, and I stopped opening
-  it inside a fortnight. The fix was to make the agent argue for the smallest
-  possible first step and refuse to plan past it. What I would still rip out today
-  is the tool-approval prompt: it fires often enough that I approve on reflex,
-  which means it is a speed bump rather than a safety check.
-
-cover: "/work/chiro/placeholder-cover.svg"
-coverAlt: "Abstract cover: indigo-to-violet gradient with concentric arcs"
-
-technologies: [TypeScript, Next.js, Postgres, OpenAI API, Vercel]
-
+  duration: null
+cover: "/work/chiro/cover.svg"
+coverAlt: "Diagram: the question 'What is my balance?' goes to the database for its answer, not to the language model"
+technologies: ["Python", "FastAPI", "PostgreSQL", "Telegram"]
 links:
-  live: ""
-  github: ""
-  demo: ""
-  figma: ""
-  paper: ""
+  github: "https://github.com/anandiooo/s-Chiro-PersonalAssistant"
 ---
 
-{/* MOCK DATA — written to preview the finished layout, not real project detail.
-Every claim, number and date below is invented. Replace before launch.
-Kept as a non-rendering comment so the page still reads as finished. */}
+## The problem
 
-{/* Framework for type "product" (§18): Context · Problem · Users · Insight ·
-Solution · Result · Reflection. Reflection lives in the `retrospective`
-frontmatter field, so six sections render here and R11.5 holds. */}
+Ask a chatbot for your balance and it may answer confidently and wrongly. For money, deadlines and grades, that is worse than no answer.
 
-## Context
+## How it works
 
-Chiro takes a half-formed idea — usually a paragraph typed into a phone at
-midnight — and turns it into a plan with actual steps, an order to do them in,
-and a record of what happened when I tried. It has been running since September
-2026 and I open it most days.
+One rule runs through Chiro: the database is the source of truth, and the language model is only the interface. The agent works out what you want, plans the steps, checks permissions, runs its tools, verifies the result, then replies. The number always comes from the database.
 
-It is deliberately not a task manager and not a notes app. Both of those store
-ideas; Chiro spends them. An idea that enters it either becomes a plan within a
-day or is explicitly killed, and the killing is the feature I did not expect to
-use as much as I do.
+The model can never write its own database queries or skip a permission check, and every change is logged.
 
-## Problem
+## Where it stands
 
-I did not have a capture problem. I had a decade of notes and no shortage of
-apps to put them in. What I had was a hundred and some ideas in Notion, of which
-maybe four had ever been started, and no way to tell which of the hundred were
-worth the four.
-
-The existing tools all failed the same way: they are indifferent to whether an
-idea is any good. Notion will hold it forever. ChatGPT will happily write a
-project plan for anything you ask about, which is worse — a generated plan is
-fluent enough to feel like progress. Neither one will tell you that an idea is
-a weekend's work and probably not worth the weekend, because neither one is
-accountable for what happens after it answers.
-
-## Users
-
-Me. That single fact changes more than it sounds like it should. There is no
-onboarding, no permissions model, no settings page, and no explanation anywhere
-in the interface — if a screen needs a subtitle, I have already failed to design
-it. A tool with one user can also be brutally honest in a way a product with
-customers cannot: Chiro is allowed to call an idea bad, and that is the single
-most useful thing it does.
-
-## Insight
-
-Planning and tracking are the same question asked at two different times. I had
-been treating them as separate: a planning tool to decide what to do, a tracking
-tool to record what got done. But the reason plans rot is that the planning tool
-never learns anything from the tracking tool. Chiro holds one representation of
-an idea across both, so the thing that plans tomorrow has read every plan that
-already failed.
-
-That is what makes the agent loop worth having rather than a prompt. A prompt
-cannot get better at predicting which of my ideas I finish. A loop with the
-history of the previous twelve can.
-
-## Solution
-
-The core is an agent loop with a small tool surface, and the surface is small on
-purpose. Eleven tools are wired in, in three groups: read and write the idea
-store, read the plan history, and act on the calendar. The agent can only reach
-the world through those, which means every capability it has is one I chose to
-give it and can revoke.
-
-The store is Postgres, because the whole value of the thing is the history and
-history wants a relational shape. Each idea carries its plans, each plan carries
-its outcomes, and a plan that was abandoned records where it stopped — which
-turned out to be the most predictive field in the schema. Most of what the agent
-learned about my follow-through came from abandoned plans rather than finished
-ones.
-
-The client is Next.js and deliberately thin. When the agent asks to do something
-that writes, the request renders as a single line of plain English and a pair of
-buttons. I wanted the approval step to be boring, because a confirmation dialogue
-that looks interesting is one I will read carefully for a week and then start
-clicking through.
-
-## Result
-
-It has been running since September 2026 with no long break, which is the only metric
-that matters for a personal tool. Twelve ideas have gone all the way through
-it, eleven tools are wired into the loop, and the average time from capture to a
-first concrete action is down from days to the same evening.
-
-<MetricGrid />
-
-The number I did not anticipate: roughly a third of ideas get killed rather than
-planned. That felt like a failure for the first month and now reads as the point.
+All 413 automated tests pass. Next is a real database, and then the test I care about most: several language models on the same requests, to see which picks the right tool most often.

@@ -28,11 +28,11 @@ export const dynamicParams = false;
 const SIZE = { width: 1200, height: 630 };
 
 const COLOURS = {
-  bg: "#fafaf9",
-  text: "#18181b",
+  bg: "#f3f5f7",
+  text: "#14161a",
   muted: "#71717a",
-  border: "#e4e4e7",
-  accent: "#1d4ed8",
+  border: "#cfd5dc",
+  accent: "#d6005c",
 } as const;
 
 type Card = { eyebrow: string; title: string; subtitle: string };
@@ -51,7 +51,7 @@ function resolveCard(slug: string[]): Card | null {
 
   if (slug.length === 1 && first === "home") {
     return {
-      eyebrow: site.url.replace(/^https?:\/\//, ""),
+      eyebrow: "Portfolio",
       title: site.name,
       subtitle: `${site.role}, ${site.focus}.`,
     };
