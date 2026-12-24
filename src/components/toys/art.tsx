@@ -1,4 +1,4 @@
-/** Drawings shared by the toys and the first screen. Everything faces right. */
+/** The drawings in the toys, seen from above. Everything faces right. */
 
 export function Bike({ colour }: { colour: string }) {
   return (
@@ -88,13 +88,10 @@ export function Car({ colour, van }: { colour: string; van?: boolean }) {
   );
 }
 
+/** Without feet: those are drawn in toys.css, where moving them costs nothing. */
 export function Person({ shirt }: { shirt: string }) {
   return (
     <svg aria-hidden="true" viewBox="-20 -20 40 40">
-      <g fill="#22242f">
-        <ellipse className="foot" cx="2" cy="-5.500" rx="7" ry="3.500" />
-        <ellipse className="foot foot-b" cx="2" cy="5.500" rx="7" ry="3.500" />
-      </g>
       <rect x="-6" y="-14" width="12" height="28" rx="6" fill={shirt} />
       <circle r="7.500" fill="#2b2320" />
       <path

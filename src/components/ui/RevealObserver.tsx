@@ -271,5 +271,19 @@ export function RevealObserver() {
     };
   }, [pathname]);
 
+  // A toy moves by itself only while it is on screen (toys.css, `--play`).
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const { target, isIntersecting } of entries)
+          target.toggleAttribute("data-awake", isIntersecting);
+      },
+      { rootMargin: "-20% 0px" },
+    );
+    for (const toy of document.querySelectorAll(".stage, .laptop"))
+      observer.observe(toy);
+    return () => observer.disconnect();
+  }, [pathname]);
+
   return null;
 }

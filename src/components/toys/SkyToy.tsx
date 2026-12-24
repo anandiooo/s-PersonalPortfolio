@@ -125,6 +125,10 @@ const DUST = Array.from({ length: 90 }, (_, i) => ({
   y: Math.round((i * 211.3 + ((i * i * 7) % 61)) % 440),
   r: 0.7 + (i % 4) * 0.35,
 }));
+/** Most stars are still. Two small groups twinkle, each as one picture. */
+const LAYERS = [0, 1, 2].map((layer) =>
+  DUST.filter((_, i) => (i % 7 ? 0 : 1 + ((i / 7) % 2)) === layer),
+);
 
 /** Pick something you like and the stars line up into a path to a job. */
 export function SkyToy() {
@@ -136,22 +140,20 @@ export function SkyToy() {
 
   return (
     <div className="stage sky">
-      <svg
-        aria-hidden="true"
-        className="sky-dust"
-        viewBox="0 0 1184 600"
-        preserveAspectRatio="xMidYMin slice"
-      >
-        {DUST.map((dot, i) => (
-          <circle
-            key={i}
-            cx={dot.x}
-            cy={dot.y}
-            r={dot.r}
-            data-blink={i % 7 === 0 || undefined}
-          />
-        ))}
-      </svg>
+      {LAYERS.map((dots, layer) => (
+        <svg
+          key={layer}
+          aria-hidden="true"
+          className="sky-dust"
+          data-blink={layer || undefined}
+          viewBox="0 0 1184 600"
+          preserveAspectRatio="xMidYMin slice"
+        >
+          {dots.map((dot) => (
+            <circle key={dot.x} cx={dot.x} cy={dot.y} r={dot.r} />
+          ))}
+        </svg>
+      ))}
       <span key={`fall-${pick}`} aria-hidden="true" className="sky-fall" />
       <svg
         aria-hidden="true"

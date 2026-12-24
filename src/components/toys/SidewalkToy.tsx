@@ -17,6 +17,9 @@ const LINE = 218;
 const ROAD = 304;
 const END = 500;
 const BAY = 66;
+/** Where the cars drive, and half a car. */
+const LANE = [326, 400] as const;
+const CAR = 84;
 
 const CELL = 12;
 const ROWS = Math.floor((END - WALK) / CELL);
@@ -164,6 +167,8 @@ function plan(width: number, spots: Spot[]) {
         y > ROAD - 8 ? 7 + (y - ROAD) / 90 : 1 + Math.abs(y - LINE) / 130;
     }
 
+  /** Where something left on the road starts, for the cars. */
+  const inLane: number[] = [];
   THINGS.forEach((thing, i) => {
     if (width < thing.from) return;
     const spot = spots[i];
@@ -172,6 +177,9 @@ function plan(width: number, spots: Spot[]) {
     const cos = Math.cos(angle);
     const sin = Math.sin(angle);
     const cx = spot.at * width + spot.dx;
+    const half = (Math.abs(sin) * length + Math.abs(cos) * across) / 2;
+    if (spot.y + half > LANE[0] && spot.y - half < LANE[1])
+      inLane.push(cx - (Math.abs(cos) * length + Math.abs(sin) * across) / 2);
     const reach = length / 2 + BODY;
     const first = Math.max(0, Math.floor((cx - reach) / CELL));
     const last = Math.min(cols - 1, Math.ceil((cx + reach) / CELL));
@@ -232,6 +240,7 @@ function plan(width: number, spots: Spot[]) {
   return {
     next,
     ys,
+    inLane,
     safe,
     unsafe,
     detours,
@@ -331,7 +340,7 @@ export function SidewalkToy() {
     return () => observer.disconnect();
   }, []);
 
-  // People follow the plan. Cars brake for whoever is in front of them.
+  // People follow the plan. Cars brake for whoever, or whatever, is in front.
   useEffect(() => {
     const el = root.current;
     if (!el || width === 0) return;
@@ -359,8 +368,15 @@ export function SidewalkToy() {
           row = now.next[Math.min(c + k, now.ys.length - 2) * ROWS + row];
         const dy = Math.max(-95, Math.min(95, (yOf(row) - person.y) * 3.2));
         const dx = 48 - Math.abs(dy) * 0.2;
-        person.x += dx * dt;
-        person.y += dy * dt;
+        // Nobody steps off the curb into the side of a car.
+        const waits =
+          yOf(row) > ROAD - 8 &&
+          Math.abs(person.y - ROAD + 24) < 16 &&
+          cars.some((car) => Math.abs(person.x - car.x) < CAR + 32);
+        if (!waits) {
+          person.x += dx * dt;
+          person.y += dy * dt;
+        }
         person.turn += (Math.atan2(dy, dx) - person.turn) * Math.min(1, dt * 8);
         if (person.x > width + 24) {
           person.x = -24;
@@ -370,17 +386,23 @@ export function SidewalkToy() {
       }
       for (const car of cars) {
         let gap = Infinity;
+        const front = car.x + CAR;
         for (const person of people)
-          if (person.y > ROAD + 2 && person.x > car.x)
-            gap = Math.min(gap, person.x - car.x - 104);
+          if (person.y > ROAD - 26 && person.x > front + 12)
+            gap = Math.min(gap, person.x - front - 40);
+        for (const edge of now.inLane)
+          if (edge > car.x) gap = Math.min(gap, edge - front);
         for (const other of cars)
           if (other !== car && other.x > car.x)
-            gap = Math.min(gap, other.x - car.x - 190);
+            gap = Math.min(gap, other.x - front - 106);
         const want = 170 * Math.max(0, Math.min(1, (gap - 20) / 130));
         car.speed += (want - car.speed) * Math.min(1, dt * 5);
         car.x += car.speed * dt;
-        car.waited = car.speed < 12 && car.x > 0 ? car.waited + dt : 0;
-        car.node.toggleAttribute("data-honk", car.waited > 0.5);
+        car.waited = car.speed < 70 && car.x > 0 ? car.waited + dt : 0;
+        car.node.toggleAttribute(
+          "data-honk",
+          car.waited > 0.5 && car.waited % 2.6 < 1.6,
+        );
         if (car.x > width + 200) {
           const back = Math.min(...cars.map((other) => other.x));
           car.x = Math.min(-200, back - 260) - Math.random() * 300;

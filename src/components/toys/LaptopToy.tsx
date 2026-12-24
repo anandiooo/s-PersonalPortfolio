@@ -85,16 +85,6 @@ function Board() {
         strokeLinecap="round"
       />
       <circle cx="54" cy="60" r="42" fill="#22242f" />
-      <g className="laptop-fan" fill="#4a4e61">
-        {Array.from({ length: 9 }, (_, i) => (
-          <path
-            key={i}
-            d="M54 60c4-14 14-26 24-28-2 12-8 22-24 28Z"
-            transform={`rotate(${i * 40} 54 60)`}
-          />
-        ))}
-      </g>
-      <circle cx="54" cy="60" r="9" fill="#7b8094" />
       <rect x="222" y="40" width="52" height="48" rx="5" fill="#c9763f" />
       <rect x="230" y="47" width="36" height="34" rx="3" fill="#22242f" />
       <rect x="296" y="16" width="66" height="13" rx="2" fill="#22242f" />
@@ -113,6 +103,23 @@ function Board() {
         <rect x="186" y="14" width="20" height="10" rx="1.5" />
       </g>
     </>
+  );
+}
+
+/** Lies on the board as its own picture, so turning it redraws nothing else. */
+function Fan() {
+  return (
+    <svg aria-hidden="true" viewBox="-42 -42 84 84" className="laptop-fan">
+      {Array.from({ length: 9 }, (_, i) => (
+        <path
+          key={i}
+          d="M0 0C4-14 14-26 24-28 22-16 16-6 0 0Z"
+          transform={`rotate(${i * 40})`}
+          fill="#4a4e61"
+        />
+      ))}
+      <circle r="9" fill="#7b8094" />
+    </svg>
   );
 }
 
@@ -262,6 +269,7 @@ export function LaptopToy() {
                       {ART[part.id].art}
                     </svg>
                   )}
+                  {part.id === "board" ? <Fan /> : null}
                 </div>
               </div>
             );
