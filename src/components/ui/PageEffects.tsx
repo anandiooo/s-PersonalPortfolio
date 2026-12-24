@@ -238,16 +238,15 @@ function useCopyGuard() {
     const stopOn = (selector: string) => (event: Event) => {
       if ((event.target as Element | null)?.closest?.(selector)) stop(event);
     };
-    const onMenu = stopOn("img, picture, svg, figure");
-    const onDrag = stopOn("img");
+    const onPhoto = stopOn("img");
 
-    document.addEventListener("contextmenu", onMenu);
-    document.addEventListener("dragstart", onDrag);
+    document.addEventListener("contextmenu", onPhoto);
+    document.addEventListener("dragstart", onPhoto);
     document.addEventListener("copy", stop);
     document.addEventListener("cut", stop);
     return () => {
-      document.removeEventListener("contextmenu", onMenu);
-      document.removeEventListener("dragstart", onDrag);
+      document.removeEventListener("contextmenu", onPhoto);
+      document.removeEventListener("dragstart", onPhoto);
       document.removeEventListener("copy", stop);
       document.removeEventListener("cut", stop);
     };

@@ -1,3 +1,4 @@
+import { CopyButton } from "@/components/layout/CopyButton";
 import { site } from "@site";
 
 const ICON = "h-5 w-5 shrink-0";
@@ -71,8 +72,8 @@ const PILL = "gap-s-2 px-s-4 text-step-n1 font-medium";
 
 /**
  * Email and profiles, from site.config.ts. `address` writes the address on the
- * email button, for people whose email lives in a browser tab and not in an app
- * that `mailto:` can open.
+ * email button and lets people copy it, because for many of them email lives in a
+ * browser tab and not in an app that `mailto:` can open.
  */
 export function ContactActions({ address }: { address?: boolean }) {
   const socials = [
@@ -98,7 +99,7 @@ export function ContactActions({ address }: { address?: boolean }) {
 
   return (
     <ul className="flex flex-wrap items-center gap-s-3">
-      <li>
+      <li className="flex gap-s-2">
         <a
           href={`mailto:${site.email}`}
           className={`${BASE} ${PILL} bg-text border-text text-bg hover:bg-bg hover:text-text forced-colors:border-[ButtonText]`}
@@ -109,6 +110,13 @@ export function ContactActions({ address }: { address?: boolean }) {
             {address ? site.email : site.contact.emailLabel}
           </span>
         </a>
+        {address ? (
+          <CopyButton
+            text={site.email}
+            label="Copy the email address"
+            className={`${QUIET} w-11`}
+          />
+        ) : null}
       </li>
       {socials.map(({ href, label, Icon, word }) => (
         <li key={label}>

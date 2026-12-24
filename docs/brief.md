@@ -71,15 +71,16 @@ true when a project ends.
 - The big "I'm Anandhio Varistama" stays, without a highlight. Yellow was too
   loud. A page with nothing playful was boring.
 - The "hi there" splash stays.
-- Text and image copying stays blocked.
+- Text and image copying stays blocked. Only the email address has a copy button.
 - No CV and no internship line. GitHub and LinkedIn carry that job.
 - No app screenshots for now: the toy and a link to the code are enough.
 
 ## Engineering
 
 - No personal text in `src/components/`; it lives in `site.config.ts` or `content/`.
-- Server components by default. The toys, the header and `PageEffects` (scrolling,
-  entrances, copy blocking) are the client components.
+- Server components by default. The toys, the header, the button that copies the
+  email address and `PageEffects` (scrolling, entrances, copy blocking) are the
+  client components.
 - Publishing or editing a project never needs a `.tsx` change. A project without a
   toy uses a `cover` picture.
 - Contact is `mailto:` only. No form.
