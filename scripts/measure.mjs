@@ -74,6 +74,13 @@ function probe(targetWidth) {
   const vw = document.documentElement.clientWidth;
   const vh = document.documentElement.clientHeight;
 
+  // Measure where things end up, not where an entrance animation has them now.
+  for (const animation of document.getAnimations()) {
+    if (animation.effect.getComputedTiming().endTime < Infinity) {
+      animation.finish();
+    }
+  }
+
   const offenders = [];
   for (const el of document.querySelectorAll("body *")) {
     const r = el.getBoundingClientRect();
@@ -144,7 +151,8 @@ function probe(targetWidth) {
 
   // R28.7 / HIG — every interactive target at least 44x44.
   const small = [];
-  for (const el of document.querySelectorAll("a[href], button")) {
+  const controls = "a[href], button, textarea, label, input:not([type=radio])";
+  for (const el of document.querySelectorAll(controls)) {
     const r = el.getBoundingClientRect();
     if (r.width === 0 && r.height === 0) continue;
     // Inline links inside prose are exempt: they are text, not controls, and

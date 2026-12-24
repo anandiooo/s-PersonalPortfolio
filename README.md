@@ -16,15 +16,15 @@ pnpm dev
 
 ## Commands
 
-| Command           | What it does                                                     |
-| ----------------- | ---------------------------------------------------------------- |
-| `pnpm dev`        | Local site with live reload                                      |
-| `pnpm build`      | Checks the content, then builds                                  |
-| `pnpm validate`   | Checks the content and lists the mockups a live build leaves out |
-| `pnpm test`       | Unit tests                                                       |
-| `pnpm audit:html` | Accessibility and colour contrast, after a build                 |
-| `pnpm budget`     | JavaScript size limits, after a build                            |
-| `pnpm verify`     | All of the above, plus lint and types                            |
+| Command           | What it does                                                    |
+| ----------------- | --------------------------------------------------------------- |
+| `pnpm dev`        | Local site with live reload                                     |
+| `pnpm build`      | Checks the content, then builds                                 |
+| `pnpm validate`   | Checks the content and lists the photos a live build leaves out |
+| `pnpm test`       | Unit tests                                                      |
+| `pnpm audit:html` | Accessibility and colour contrast, after a build                |
+| `pnpm budget`     | JavaScript size limits, after a build                           |
+| `pnpm verify`     | All of the above, plus lint and types                           |
 
 ## Add or change a project
 
@@ -32,20 +32,27 @@ Each project is one file in `content/work/`. No code changes.
 
 1. Copy an existing `.mdx` file. The file name must match its `slug`.
 2. Set `order` for its place on the home page.
-3. Put its cover in `public/work/<slug>/`. An SVG cover can use the page colours,
-   such as `var(--accent)`.
-4. Say who it is for in `madeFor` ("For ..."), and what you did in `role`
-   ("I ..."). The home page highlights `role`.
-5. Read every claim, then set `checked: true`. A live build fails until you do.
+3. Write the `question` that made you curious. It is the heading on the home page.
+4. Pick a `toy` (`echo`, `laptop`, `sidewalk`, `sky` or `wallet`), or leave it out
+   and put a picture in `public/work/<slug>/` with `cover` and `coverAlt`.
+5. Say who it is for in `madeFor` ("For ..."), and what you did in `role`
+   ("I ...").
+6. Read every claim, then set `checked: true`. A live build fails until you do.
 
-Pictures of the app go under `shots`. A shot without a `src` shows as a mockup on
-previews and is left out of the live site.
+Pictures of the app can go under `shots`, each with a `caption` and a `src`.
 
 ## Change what the site says about you
 
-Your words are in `site.config.ts` (first screen, strengths, contact) and
-`content/about.mdx`. For your photo, put a square picture in `public/about/` and
-point `portrait` in `site.config.ts` at it. It becomes the dot on the i.
+Your words are in `site.config.ts` (first screen, contact) and
+`content/about.mdx` (your story, one part per heading).
+
+Photos go in `public/about/`:
+
+- **You:** a square picture. Point `portrait` in `site.config.ts` at it.
+- **Your story:** in `content/about.mdx`, add `src` and `alt` under `photos`, one
+  for each part.
+
+A preview shows a space where a photo is missing. The live site leaves it out.
 
 ## Pause the site
 
