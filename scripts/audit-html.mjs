@@ -190,20 +190,10 @@ for (const { route, file, indexable, chrome, contact } of ROUTES) {
   );
 
   // ---- Pictures ------------------------------------------------------------
-  // The photo strip is gone. The portrait may only sit in About, never in the
-  // first screen (docs/brief.md).
   const photos = imgs
     .map((t) => attr(t, "src") ?? "")
     .filter((src) => /photography/.test(src));
   check(route, "no photo strip images", photos.length === 0, photos[0] ?? "");
-  if (route === "/") {
-    const firstScreen = html.slice(0, html.indexOf('id="work"'));
-    check(
-      route,
-      "the portrait is not in the first screen",
-      !/<img\b[^>]*portrait/.test(firstScreen),
-    );
-  }
 
   // ---- External links ------------------------------------------------------
   const external = [
@@ -323,8 +313,7 @@ const aboutSection = (() => {
 check(
   "/",
   "About shows its full text, with no toggle",
-  !/<details\b/.test(aboutSection) &&
-    aboutSection.includes("Computer Science student"),
+  !/<details\b/.test(aboutSection) && aboutSection.includes("still learning"),
 );
 // Every project in content/work is on the home page, once.
 const previewList = (() => {
@@ -371,18 +360,30 @@ check("/", "v4.8 Trajectory is not on /", !/id="trajectory"/.test(markup));
 
 // v4.9 — the home additions render, and the case study ends on the same
 // contact section as `/`.
-// The headline is split into one span per word, so compare text, not markup.
 const textOf = (h) => h.replace(/<[^>]+>/g, "").replace(/\s+/g, " ");
 check(
   "/",
   "the first screen carries site.headline",
   textOf(markup).includes(site.headline),
 );
+// The home page is about the owner, so no model comparison or score is on it.
 check(
   "/",
-  "the model picker marks one pick and starts on it",
-  (markup.match(/data-picked/g) ?? []).length === 1 &&
-    /data-picked[^>]*>\s*<input[^>]*checked/.test(markup),
+  "the home page is about the owner, not the models",
+  !/class="picker"|data-picked|mAP50/.test(markup),
+);
+check(
+  "/",
+  "every project highlights the owner's part",
+  (workSection.match(/<mark data-reveal="mark"/g) ?? []).length ===
+    projects.length,
+);
+const echo = fs.readFileSync(path.join(APP, "echo.html"), "utf8");
+check(
+  "/echo",
+  "the voice comparison marks one pick and starts on it",
+  (echo.replace(/<script\b[\s\S]*?<\/script>/g, "").match(/data-picked/g) ?? [])
+    .length === 1 && /data-picked[^>]*>\s*<input[^>]*checked/.test(echo),
 );
 check("/", "How I think is gone", !/id="approach"/.test(markup));
 check(

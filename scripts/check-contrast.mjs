@@ -60,7 +60,7 @@ const C = {
   muted: token("text-muted"),
   border: token("border"),
   accent: token("accent"),
-  white: "#FFFFFF",
+  onAccent: token("on-accent"),
   ...contrastMore(),
 };
 
@@ -91,10 +91,9 @@ const PAIRS = [
   },
   { fg: "muted", bg: "bg", min: 4.5, note: "secondary copy — the tight one" },
   { fg: "muted", bg: "surface", min: 4.5, note: "secondary copy on surface" },
-  { fg: "accent", bg: "bg", min: 4.5, note: "links and the focus ring" },
-  { fg: "accent", bg: "surface", min: 4.5, note: "links on a raised surface" },
-  { fg: "white", bg: "accent", min: 4.5, note: "label inside the filled CTA" },
-  { fg: "surface", bg: "accent", min: 4.5, note: "selected filter chip label" },
+  // The accent is a highlighter: always behind text, never the text itself.
+  { fg: "onAccent", bg: "accent", min: 4.5, note: "highlighted text" },
+  { fg: "bg", bg: "text", min: 4.5, note: "label inside the email button" },
   {
     fg: "mutedHC",
     bg: "bg",

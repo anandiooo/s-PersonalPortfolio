@@ -1,8 +1,7 @@
 # Personal portfolio
 
-The portfolio of a Computer Science student who finds the right AI model for a
-job and builds it into an app. Next.js, TypeScript and Tailwind CSS, with
-projects written in MDX.
+Anandhio Varistama's portfolio. Next.js, TypeScript and Tailwind CSS, with projects
+written in MDX.
 
 The rules for this site are on one page: [`docs/brief.md`](./docs/brief.md).
 
@@ -35,12 +34,18 @@ Each project is one file in `content/work/`. No code changes.
 2. Set `order` for its place on the home page.
 3. Put its cover in `public/work/<slug>/`. An SVG cover can use the page colours,
    such as `var(--accent)`.
-4. List the models you tried under `models`, with real scores. Use `null` for
-   anything you did not measure.
+4. Say who it is for in `madeFor` ("For ..."), and what you did in `role`
+   ("I ..."). The home page highlights `role`.
 5. Read every claim, then set `checked: true`. A live build fails until you do.
 
 Pictures of the app go under `shots`. A shot without a `src` shows as a mockup on
 previews and is left out of the live site.
+
+## Change what the site says about you
+
+Your words are in `site.config.ts` (first screen, strengths, contact) and
+`content/about.mdx`. For your photo, put a square picture in `public/about/` and
+point `portrait` in `site.config.ts` at it. It becomes the dot on the i.
 
 ## Pause the site
 
