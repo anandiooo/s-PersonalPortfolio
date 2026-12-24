@@ -356,8 +356,14 @@
 
 /* ============================================================================
    Entrances
-   Everything arrives the same way: it fades in while it rises a little.
+   Everything arrives the same way: it fades in while it rises a little. Only the
+   first text of a page never fades, so nobody waits for something to read.
    ========================================================================= */
+@keyframes rise {
+  from {
+    transform: translateY(40px);
+  }
+}
 @keyframes rise-in {
   from {
     opacity: 0;
@@ -374,13 +380,12 @@
 }
 
 @layer components {
-  /* On a first visit. */
-  .enter {
-    animation: rise-in 700ms var(--ease-out-strong) backwards;
-  }
-  /* After a link on this site, the page transition below brings the page in. */
-  :root[data-nav="client"] .enter {
-    animation: none;
+  /* The top of a page rises while the curtain of "hi there" opens. After a link
+     on this site there is no curtain, and the page transition brings it in. */
+  @media (prefers-reduced-motion: no-preference) {
+    :root:not([data-splash="seen"], [data-nav="client"]) .enter {
+      animation: rise 900ms var(--ease-out-strong) 1900ms backwards;
+    }
   }
 
   /* On scroll. PageEffects sets the state, and only hides what is out of view. */
@@ -415,7 +420,6 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .enter,
     [data-reveal-state="shown"],
     [data-reveal="steps"][data-reveal-state="shown"] > li,
     [data-reveal="steps"][data-reveal-state="shown"] > li::after {
