@@ -17,6 +17,15 @@ export const workTypeSchema = z.enum(["project", "competition", "activity"]);
 
 export const workStatusSchema = z.enum(["in-progress", "shipped", "archived"]);
 
+/** The playable versions in `src/components/toys/`. */
+export const toySchema = z.enum([
+  "echo",
+  "laptop",
+  "sidewalk",
+  "sky",
+  "wallet",
+]);
+
 /** YYYY-MM */
 const yearMonth = z.string().regex(/^\d{4}-\d{2}$/, "expected YYYY-MM");
 
@@ -128,11 +137,14 @@ export const workSchema = z
     startDate: yearMonth,
     endDate: yearMonth.nullable(),
 
+    /** What made the owner curious. The project's heading on the home page. */
+    question: z.string().endsWith("?").max(60),
+
     // R17.3 — keeps cards to one line.
     shortDescription: z.string().min(1).max(120),
 
     // §34 — role and contribution are the evidence the whole site exists to show.
-    /** What the owner did, as one "I ..." sentence. Highlighted on the home page. */
+    /** What the owner did, as one "I ..." sentence. */
     role: z.string().startsWith("I ").max(110),
     teamSize: z.number().int().positive(),
     contribution: z.string().min(1),
@@ -144,20 +156,22 @@ export const workSchema = z
 
     retrospective: z.string().optional(),
 
-    cover: z.string().min(1),
+    /** A project shows its toy, or a cover picture when it has no toy. */
+    toy: toySchema.optional(),
+    cover: z.string().min(1).optional(),
     // R11.6 — a cover without alt text is a build failure, not a warning.
-    coverAlt: z.string().min(1),
+    coverAlt: z.string().min(1).optional(),
 
-    /** The people it helps, starting with "For". Shown under the title. */
+    /** The people it helps, starting with "For". */
     madeFor: z.string().startsWith("For ").max(70),
     models: modelsSchema.optional(),
     /** What it gets wrong. */
     limits: z.array(z.string().min(1)).optional(),
-    /** Pictures of the app running. No `src` yet = a preview-only mockup. */
+    /** Pictures of the app running. */
     shots: z
       .array(
         z
-          .object({ caption: z.string().min(1), src: z.string().optional() })
+          .object({ caption: z.string().min(1), src: z.string().min(1) })
           .strict(),
       )
       .optional(),
@@ -166,9 +180,34 @@ export const workSchema = z
 
     links: linksSchema,
   })
+  .strict()
+  .refine((work) => work.toy || (work.cover && work.coverAlt), {
+    message: "a project needs a toy, or a cover with coverAlt",
+    path: ["cover"],
+  });
+
+/** Frontmatter of `content/about.mdx`: one photo per part of the story. */
+export const aboutSchema = z
+  .object({
+    photos: z.array(
+      z
+        .object({
+          /** What the photo should show. Previews only. */
+          idea: z.string().min(1),
+          src: z.string().min(1).optional(),
+          alt: z.string().min(1).optional(),
+        })
+        .strict()
+        .refine((photo) => !photo.src || photo.alt, {
+          message: "a photo needs alt text",
+          path: ["alt"],
+        }),
+    ),
+  })
   .strict();
 
 export type WorkType = z.infer<typeof workTypeSchema>;
 export type WorkStatus = z.infer<typeof workStatusSchema>;
 export type WorkFrontmatter = z.infer<typeof workSchema>;
+export type ToyName = z.infer<typeof toySchema>;
 export type Models = z.infer<typeof modelsSchema>;

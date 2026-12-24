@@ -8,6 +8,7 @@ category: "Voice cloning"
 status: "in-progress"
 startDate: "2026-12"
 endDate: null
+question: "What if you only had to record once?"
 shortDescription: "Record your voice once, type a sentence, and hear it back in your own voice."
 role: "I built the web app, the API and the live transcription."
 teamSize: 5
@@ -16,7 +17,6 @@ madeFor: "For lecturers who lose hours to voice-over"
 models:
   question: "Which voice model should echo use?"
   test: "14 sentences in five voices, one run each, on an RTX 4060 laptop. For scale, two real clips of the same person score 0.64 on closeness."
-  samples: true
   measures:
     - { label: "Closeness to the real voice", better: "higher", max: 0.64 }
     - { label: "Wrong words", unit: "%", better: "lower", max: 20 }
@@ -39,16 +39,12 @@ limits:
   - "Our own models still don’t copy a voice well. The app says so, and uses a ready-made one."
   - "Live transcription got 2.79% of words wrong on clean English recordings. Names and unusual words fail most, and noisy rooms aren’t tested yet."
   - "The scores come from small tests, so close results could swap places in a bigger one."
-shots:
-  - caption: "Recording, with words lighting up as they are heard"
-  - caption: "Comparing two models on the same sentence"
 context:
   event: null
   eventNote: null
   placement: null
   duration: null
-cover: "/work/echo/cover.svg"
-coverAlt: "echo’s tagline with the first words dark and the rest still pale, the way the app follows a reader"
+toy: "echo"
 technologies: ["React", "TypeScript", "FastAPI", "PyTorch", "Whisper"]
 links:
   github: "https://github.com/anandiooo/echo-monorepo"

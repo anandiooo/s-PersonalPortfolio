@@ -4,9 +4,9 @@ import { ViewTransition } from "react";
 import { ContactSection } from "@/components/layout/ContactSection";
 import { mdxComponents } from "@/components/mdx/MDXComponents";
 import { CaseStudyHero } from "@/components/work/CaseStudyHero";
-import { Cover } from "@/components/work/Cover";
 import { ModelPicker } from "@/components/work/ModelPicker";
 import { Shots } from "@/components/work/Shots";
+import { Stage } from "@/components/work/Stage";
 import { ContributionBlock } from "@/components/work/ContributionBlock";
 import { MetricGrid } from "@/components/work/MetricGrid";
 import { Retrospective } from "@/components/work/Retrospective";
@@ -17,11 +17,11 @@ import { site } from "@site";
  * Case study body — SRS §11.
  *
  * Section order is fixed by R11.1, minus related (v4.8):
- *   hero → cover → contribution → narrative → retrospective → contact
+ *   hero → toy or cover → contribution → narrative → retrospective → contact
  *
  * v4.9 — the page uses the same rhythm as `/`: its parts are sections in one
  * stack separated by `gap-section`, and inside a section blocks sit `s-8`
- * apart. The parts are [hero + cover], [contribution + narrative], the
+ * apart. The parts are [hero + toy], [contribution + narrative], the
  * retrospective, and the same contact section `/` ends on, carrying this
  * page's own call to action as its note.
  *
@@ -50,30 +50,13 @@ export function CaseStudyContent({
         {/* v4.7 — the hero rises in on first paint (CSS only, see its file). */}
         <CaseStudyHero entry={entry} headingLevel={headingLevel} />
 
-        {/*
-          R26.6 — the cover is held to the reading measure rather than the full
-          frame. At container width this is 1024×640, which is a whole laptop
-          screen of image before a single sentence, and these covers are the
-          weakest asset on the page. Holding it to the text column makes it a
-          figure in a document instead of a marketing banner, and gives the page
-          one consistent left edge.
-
-          v4.9 — named like the work card's cover, so opening a card morphs the
-          card's image into this one. On a hard load it comes into focus
-          instead; it is the LCP element on a wide screen, so that starts at 0ms.
-        */}
         <ViewTransition
           name={`work-cover-${entry.slug}`}
           share={{ "open-case": "morph", default: "none" }}
           default="none"
         >
-          <div className="max-w-[52rem]">
-            <Cover
-              src={entry.cover}
-              alt={entry.coverAlt}
-              priority
-              sizes="(max-width: 832px) 100vw, 832px"
-            />
+          <div>
+            <Stage entry={entry} sizes="(min-width: 74rem) 71rem, 100vw" />
           </div>
         </ViewTransition>
       </div>

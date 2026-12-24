@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  getAbout,
   getAllTypes,
   getAllWork,
   getAllYears,
@@ -21,6 +22,18 @@ describe("getAllWork", () => {
       expect(models.options.filter((o) => o.picked)).toHaveLength(1);
       for (const option of models.options.filter((o) => o.mock))
         expect(option.values.every((value) => value === null)).toBe(true);
+    }
+  });
+});
+
+describe("getAbout", () => {
+  it("gives every part of the story a title, text and a photo space", () => {
+    const { parts } = getAbout();
+    expect(parts.length).toBeGreaterThan(1);
+    for (const part of parts) {
+      expect(part.title.length).toBeGreaterThan(0);
+      expect(part.text.length).toBeGreaterThan(0);
+      expect(part.photo?.idea).toBeTruthy();
     }
   });
 });
@@ -63,7 +76,6 @@ describe("toArchiveItem", () => {
     const item = toArchiveItem(getAllWork()[0]);
     expect(item).not.toHaveProperty("body");
     expect(typeof item.year).toBe("number");
-    expect(item.coverAlt.length).toBeGreaterThan(0);
   });
 });
 

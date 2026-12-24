@@ -31,7 +31,7 @@ describe("visibleLinks", () => {
 
 describe("linkLabel", () => {
   it("maps known keys and capitalises unknown ones", () => {
-    expect(linkLabel("github")).toBe("Code");
+    expect(linkLabel("github")).toBe("See the code");
     expect(linkLabel("slides")).toBe("Slides");
   });
 });

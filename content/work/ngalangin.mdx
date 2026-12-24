@@ -8,6 +8,7 @@ category: "Computer vision"
 status: "shipped"
 startDate: "2026-05"
 endDate: "2026-06"
+question: "Can you still walk on this sidewalk?"
 shortDescription: "Measures how much of a sidewalk is blocked by carts and motorbikes, from a photo or video."
 role: "I ran the dataset of 412 street photos and trained the detector."
 teamSize: 5
@@ -17,16 +18,12 @@ limits:
   - "It finds a little over half of the obstacles, which is a start, not a finished tool."
   - "The dataset is small and mostly from one street, so it may do worse elsewhere."
   - "The area in square metres depends on someone marking the sidewalk’s corners correctly."
-shots:
-  - caption: "The sidewalk seen from above, with blocked area marked"
-  - caption: "The dashboard scoring a live video"
 context:
   event: null
   eventNote: null
   placement: null
   duration: null
-cover: "/work/ngalangin/cover.svg"
-coverAlt: "Outlines of motorbikes and carts traced from one labelled street photo, the biggest one highlighted"
+toy: "sidewalk"
 technologies: ["YOLO11", "OpenCV", "PyTorch", "Streamlit"]
 links:
   github: "https://github.com/anandiooo/u-AOL-CV-NGALANGIN"

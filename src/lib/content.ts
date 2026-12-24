@@ -5,7 +5,7 @@ import matter from "gray-matter";
 
 import { monthIndex, startYear } from "./dates.ts";
 import { visibleLinks } from "./links.ts";
-import { workSchema, type WorkFrontmatter } from "./schema.ts";
+import { aboutSchema, workSchema, type WorkFrontmatter } from "./schema.ts";
 
 /**
  * Content layer — SRS §24.
@@ -55,6 +55,8 @@ export type ArchiveItem = Pick<
   | "technologies"
   | "role"
   | "madeFor"
+  | "question"
+  | "toy"
   | "teamSize"
   | "links"
   | "outcome"
@@ -75,6 +77,8 @@ export function toArchiveItem(entry: WorkEntry): ArchiveItem {
     technologies: entry.technologies,
     role: entry.role,
     madeFor: entry.madeFor,
+    question: entry.question,
+    toy: entry.toy,
     teamSize: entry.teamSize,
     placement:
       entry.context?.event && entry.context.placement
@@ -190,6 +194,7 @@ function loadWork(): WorkEntry[] {
   // it here means a missing image is caught by `pnpm build`, not by a visitor.
   const publicDir = path.join(process.cwd(), "public");
   for (const entry of entries) {
+    if (!entry.cover) continue;
     const coverPath = path.join(publicDir, entry.cover.replace(/^\//, ""));
     if (!fs.existsSync(coverPath)) {
       problems.push(
@@ -301,37 +306,46 @@ export function getAllSlugs(): string[] {
   return loadWork().map((entry) => entry.slug);
 }
 
-/** §12.3 / §17.3 — the photography gallery, read from gallery.json. */
-/** An SVG cover's markup, inlined by `Cover`. */
-export function readCoverSvg(src: string): string {
-  return fs.readFileSync(
-    path.join(process.cwd(), "public", src.replace(/^\//, "")),
-    "utf8",
-  );
-}
+export type StoryPhoto = { idea: string; src?: string; alt?: string };
+export type StoryPart = { title: string; text: string; photo?: StoryPhoto };
 
-/**
- * §13 / R13.1 — the About page body.
- *
- * Kept in MDX rather than in site.config.ts because it is 300 words of prose,
- * not an identity string, and because R21.1 requires publishing content to be
- * possible without editing a component. The word count is enforced by
- * `scripts/validate-content.ts`.
- */
-export function getAbout(): { body: string; wordCount: number } {
+/** The owner's story: one part per `##` heading, one photo per part. */
+export function getAbout(): {
+  body: string;
+  wordCount: number;
+  parts: StoryPart[];
+} {
   if (!fs.existsSync(ABOUT_PATH)) {
     throw new Error(`About content not found: ${ABOUT_PATH}`);
   }
 
-  const { content } = matter(fs.readFileSync(ABOUT_PATH, "utf8"));
+  const { data, content } = matter(fs.readFileSync(ABOUT_PATH, "utf8"));
+  const about = aboutSchema.safeParse(data);
+  if (!about.success) {
+    throw new ContentValidationError(
+      describeIssues("content/about.mdx", about.error.issues),
+    );
+  }
 
-  if (content.trim().length === 0) {
+  const parts = content
+    .split(/^## /m)
+    .slice(1)
+    .map((part, i) => {
+      const [title, ...text] = part.trim().split("\n");
+      return {
+        title: title.trim(),
+        text: text.join(" ").trim(),
+        photo: about.data.photos[i],
+      };
+    });
+
+  if (parts.length === 0) {
     throw new ContentValidationError([
-      "content/about.mdx → (root): the file has no body (R13.1)",
+      "content/about.mdx → (root): needs at least one `## ` heading",
     ]);
   }
 
-  return { body: content, wordCount: countWords(content) };
+  return { body: content, wordCount: countWords(content), parts };
 }
 
 /**

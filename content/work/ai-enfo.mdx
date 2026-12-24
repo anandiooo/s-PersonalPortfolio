@@ -8,6 +8,7 @@ category: "Object detection"
 status: "archived"
 startDate: "2025-09"
 endDate: "2025-12"
+question: "What’s inside a dead laptop?"
 shortDescription: "Take a photo of old electronics and find out what is in it and what it is worth."
 role: "I trained the detector, then built the API and the web app around it."
 teamSize: 1
@@ -15,18 +16,14 @@ contribution: "I trained the detector, built the Flask API around it, connected 
 madeFor: "For anyone with a drawer of dead electronics"
 limits:
   - "When it names something it is right about 7 times in 10, but it misses close to half of what is there."
-  - "In the test photo drawn on this page it found the laptop and the circuit board, but missed the old monitor and the phone."
+  - "In one test photo it found the laptop and the circuit board, but missed the old monitor and the phone."
   - "Prices are Gemini’s estimates. Nobody has checked them against a real scrap dealer."
-shots:
-  - caption: "Upload a photo and get labelled devices back"
-  - caption: "Material breakdown and estimated value in rupiah"
 context:
   event: null
   eventNote: null
   placement: null
   duration: null
-cover: "/work/ai-enfo/cover.svg"
-coverAlt: "Line drawing of a real result: the laptop and circuit board it recognised are highlighted, the old monitor and phone it missed are not"
+toy: "laptop"
 technologies: ["YOLOv8", "Gemini", "Flask", "React", "Three.js"]
 links:
   github: "https://github.com/anandiooo/u-AOL-AI-enfo"

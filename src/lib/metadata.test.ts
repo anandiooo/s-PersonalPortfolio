@@ -56,7 +56,6 @@ describe("structured data", () => {
     shortDescription: "Posture coach",
     startDate: "2026-01",
     endDate: null,
-    cover: "/work/chiro/cover.webp",
     technologies: ["Python", "ONNX"],
   };
 

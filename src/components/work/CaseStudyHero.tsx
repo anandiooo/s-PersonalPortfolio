@@ -116,22 +116,20 @@ export function CaseStudyHero({
       </dl>
 
       {links.length > 0 ? (
-        <ul className="enter flex flex-wrap gap-s-6 [--enter-delay:360ms]">
+        <ul className="enter flex flex-wrap gap-s-3 [--enter-delay:360ms]">
           {links.map(([key, href]) => (
             <li key={key}>
-              {/* Evidence, not a conversion path — underline rather than accent
-                  (R26.1). The ↗ nudges toward where the link goes (§27). */}
               <a
                 href={href}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={`${linkLabel(key)} for ${entry.title} (opens in a new tab)`}
-                className="group hover:decoration-2 inline-flex min-h-11 items-center text-step-0 underline decoration-1 underline-offset-4 transition-colors duration-200 ease-out"
+                className="more group"
               >
                 {linkLabel(key)}{" "}
                 <span
                   aria-hidden="true"
-                  className="inline-block transition-transform duration-200 ease-out motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5"
+                  className="ml-s-1 inline-block transition-transform duration-200 ease-out motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5"
                 >
                   ↗
                 </span>

@@ -8,7 +8,7 @@
 /** Human labels for frontmatter link keys. Unknown keys fall back to the key. */
 export const LINK_LABELS: Record<string, string> = {
   live: "Live",
-  github: "Code",
+  github: "See the code",
   demo: "Demo",
   figma: "Design",
   paper: "Paper",

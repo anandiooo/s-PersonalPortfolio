@@ -23,10 +23,9 @@ export const MOCK_MARKER = "MOCK DATA";
 export type LaunchInput = {
   entries: readonly {
     slug: string;
-    cover: string;
+    cover?: string;
     body: string;
     checked: boolean;
-    shots?: readonly { src?: string }[];
     models?: {
       samples: boolean;
       options: readonly { mock: boolean; sample?: string }[];
@@ -58,7 +57,7 @@ export function findLaunchBlockers({
     );
   }
 
-  const covers = entries.filter((e) => e.cover.includes("placeholder-"));
+  const covers = entries.filter((e) => e.cover?.includes("placeholder-"));
   if (covers.length > 0) {
     blockers.push(
       `${covers.length} of ${entries.length} case studies still use a placeholder cover (${covers.map((e) => e.slug).join(", ")})`,
@@ -83,11 +82,12 @@ export function findLaunchBlockers({
 export function findHiddenMocks({
   entries,
   portrait,
-}: Pick<LaunchInput, "entries" | "portrait">): string[] {
+  photos,
+}: Pick<LaunchInput, "entries" | "portrait"> & {
+  photos: readonly { src?: string }[];
+}): string[] {
   const hidden: string[] = [];
   for (const e of entries) {
-    const shots = (e.shots ?? []).filter((shot) => !shot.src).length;
-    if (shots > 0) hidden.push(`${e.slug}: ${shots} app picture(s)`);
     const models = (e.models?.options ?? []).filter((o) => o.mock).length;
     if (models > 0) hidden.push(`${e.slug}: ${models} unmeasured model(s)`);
     const samples = e.models?.samples
@@ -96,5 +96,7 @@ export function findHiddenMocks({
     if (samples > 0) hidden.push(`${e.slug}: ${samples} voice sample(s)`);
   }
   if (isPlaceholderSrc(portrait)) hidden.push("the portrait");
+  const spaces = photos.filter((photo) => !photo.src).length;
+  if (spaces > 0) hidden.push(`${spaces} story photo(s)`);
   return hidden;
 }

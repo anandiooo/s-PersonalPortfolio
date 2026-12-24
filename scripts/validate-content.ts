@@ -140,7 +140,11 @@ try {
     warnings.push(...blockers);
   }
   // Report
-  const hidden = findHiddenMocks({ entries, portrait: site.portrait });
+  const hidden = findHiddenMocks({
+    entries,
+    portrait: site.portrait,
+    photos: about.parts.flatMap(({ photo }) => (photo ? [photo] : [])),
+  });
   if (hidden.length > 0) {
     console.log(`\nmockups a live build leaves out: ${hidden.join("; ")}`);
   }

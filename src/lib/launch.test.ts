@@ -14,6 +14,7 @@ const clean = {
   aboutBody: "Real about text.",
   portrait: "/about/portrait.webp",
   siteUrl: "https://anandhio.dev",
+  photos: [{ src: "/about/garuda-hacks.webp" }],
 };
 
 describe("findLaunchBlockers", () => {
@@ -73,22 +74,22 @@ describe("findHiddenMocks", () => {
     expect(findHiddenMocks(clean)).toEqual([]);
   });
 
-  it("lists missing pictures, unmeasured models, samples and the portrait", () => {
+  it("lists unmeasured models, samples, the portrait and missing story photos", () => {
     const hidden = findHiddenMocks({
       portrait: "/about/placeholder-portrait.svg",
+      photos: [{}, { src: "/about/team.webp" }],
       entries: [
         {
           ...clean.entries[0],
-          shots: [{}, { src: "/work/chiro/chat.webp" }],
           models: { samples: true, options: [{ mock: true }, { mock: false }] },
         },
       ],
     });
     expect(hidden).toEqual([
-      "chiro: 1 app picture(s)",
       "chiro: 1 unmeasured model(s)",
       "chiro: 1 voice sample(s)",
       "the portrait",
+      "1 story photo(s)",
     ]);
   });
 });

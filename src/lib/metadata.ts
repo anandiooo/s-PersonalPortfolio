@@ -121,7 +121,6 @@ type CaseStudyLdInput = {
   shortDescription: string;
   startDate: string;
   endDate: string | null;
-  cover: string;
   technologies: readonly string[];
 };
 
@@ -133,7 +132,7 @@ export function caseStudyJsonLd(entry: CaseStudyLdInput) {
     name: entry.title,
     description: entry.shortDescription,
     url: absoluteUrl(`/${entry.slug}`),
-    image: absoluteUrl(entry.cover),
+    image: absoluteUrl(ogImagePath(`/${entry.slug}`)),
     dateCreated: entry.startDate,
     ...(entry.endDate ? { dateModified: entry.endDate } : {}),
     ...(entry.technologies.length > 0
