@@ -21,7 +21,7 @@ and it is the source of truth.
 ## Commands
 
 `pnpm dev` · `pnpm build` · `pnpm lint` · `pnpm typecheck` · `pnpm format` ·
-`pnpm analyze` (bundle gate, R27.5)
+`pnpm budget` (bundle gate)
 
 ## Commits
 

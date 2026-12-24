@@ -1,4 +1,3 @@
-import withBundleAnalyzer from "@next/bundle-analyzer";
 import type { NextConfig } from "next";
 
 /**
@@ -32,7 +31,4 @@ const nextConfig: NextConfig = {
   },
 };
 
-// `pnpm analyze` opens a map of what is in the JavaScript.
-export default withBundleAnalyzer({
-  enabled: process.env.ANALYZE === "true",
-})(nextConfig);
+export default nextConfig;

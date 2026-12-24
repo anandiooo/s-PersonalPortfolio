@@ -15,7 +15,7 @@
     "test": "vitest run",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "analyze": "node scripts/analyze.mjs",
+    "analyze": "next experimental-analyze",
     "validate": "node scripts/validate-content.ts",
     "audit:html": "node scripts/audit-html.mjs && node scripts/check-contrast.mjs",
     "layout": "node scripts/check-layout.mjs",
@@ -32,7 +32,6 @@
     "zod": "^4.6.5"
   },
   "devDependencies": {
-    "@next/bundle-analyzer": "16.3.5",
     "@tailwindcss/postcss": "^4.3.3",
     "@types/node": "^22",
     "@types/react": "^19",
