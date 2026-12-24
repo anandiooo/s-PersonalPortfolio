@@ -116,7 +116,8 @@ function Money({
       <button
         ref={el}
         type="button"
-        aria-label={`Put ${plain(note.value)} rupiah in the wallet`}
+        // Without the dot. English voices read "50.000" as fifty point zero.
+        aria-label={`Put ${note.value} rupiah in the wallet`}
         data-held={by ? "" : undefined}
         style={by ? { translate: `${by[0]}px ${by[1]}px` } : undefined}
         {...drag}

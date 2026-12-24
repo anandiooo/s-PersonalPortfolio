@@ -78,9 +78,10 @@ export function ProjectHead({
           <Link
             href={`/${entry.slug}`}
             transitionTypes={["open-case"]}
+            aria-label={`How it works: ${entry.title}`}
             className="more"
           >
-            How it works<span className="sr-only">: {entry.title}</span>
+            How it works
           </Link>
         )}
         {visibleLinks(entry.links).map(([key, href]) => (

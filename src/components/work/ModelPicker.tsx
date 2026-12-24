@@ -40,9 +40,9 @@ export function ModelPicker({
                 data-opt={i}
                 defaultChecked={option.picked}
               />
-              {option.picked ? <span className="tag">picked</span> : null}
               <span className="font-semibold">{option.name}</span>
               <span className="text-text-muted text-step-n1">{option.by}</span>
+              {option.picked ? <span className="tag">picked</span> : null}
             </label>
           ))}
         </div>
@@ -73,7 +73,7 @@ export function ModelPicker({
                 >
                   <dt>
                     {measure.label}{" "}
-                    <span className="text-text-muted">
+                    <span className="text-text-muted whitespace-nowrap">
                       ({measure.better} is better)
                     </span>
                   </dt>
