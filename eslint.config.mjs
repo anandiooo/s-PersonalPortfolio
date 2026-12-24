@@ -14,6 +14,7 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // Not source: generated content data and committed build output.
     "public/**",
+    ".agents/**",
   ]),
 ]);
 

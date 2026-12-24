@@ -67,3 +67,6 @@ next-env.d.ts
 /.claude/skills/
 
 .vercel
+
+# Private interview notes and drafts, never published
+/study/
