@@ -278,8 +278,8 @@
     max-inline-size: none;
     margin-block-start: var(--between);
   }
-  /* How it works: numbered steps on one line, down on a phone, across from a
-     laptop up. */
+  /* How it works: numbered steps on one line, down on a phone, across on a
+     laptop and on paper. */
   .prose > .steps {
     display: grid;
     max-inline-size: none;
@@ -330,7 +330,7 @@
     color: var(--text-muted);
     text-wrap: pretty;
   }
-  @media (min-width: 64rem) {
+  @media (min-width: 64rem), print {
     .prose > .steps {
       grid-column: 1 / -1;
       grid-auto-flow: column;
@@ -430,11 +430,6 @@
   }
 
   /* Paper has no scroll position: print everything. */
-  @media print {
-    [data-reveal-state="pending"] {
-      opacity: 1;
-    }
-  }
 }
 
 /* ============================================================================
@@ -1266,5 +1261,134 @@
       forced-color-adjust: none;
       color: CanvasText;
     }
+  }
+}
+
+/* ============================================================================
+   On paper
+   For somebody who prints a page or saves it as a PDF: the words, the facts and
+   the addresses. What only works on a screen stays there.
+   ========================================================================= */
+@page {
+  margin: 14mm 8mm;
+}
+@media print {
+  :root {
+    font-size: 80%;
+    --space-page: 0;
+    --space-section: var(--s-12);
+  }
+  /* Browsers lose count of the height of a flex box that spans pages. */
+  body,
+  main {
+    display: block;
+  }
+  main > * + * {
+    margin-block-start: var(--space-section);
+  }
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  [data-reveal-state="pending"] {
+    opacity: 1;
+  }
+  nav[aria-label="Main"],
+  .splash,
+  .lineup,
+  .work > .section-intro > p,
+  .project-try,
+  .project-stage,
+  .story-space,
+  .more[href^="/"],
+  .more > [aria-hidden] {
+    display: none;
+  }
+
+  /* A link says where it leads. */
+  .more {
+    min-block-size: 0;
+    padding: 0;
+    background: none;
+  }
+  .more::after,
+  .contact a[target]::after {
+    content: attr(href);
+    margin-inline-start: 0.6em;
+    font-weight: 400;
+  }
+  a[href^="mailto:"] {
+    background: none;
+    color: var(--text);
+  }
+  .contact ul {
+    gap: var(--s-2) var(--s-8);
+  }
+  .contact li a {
+    inline-size: auto;
+    block-size: auto;
+    gap: var(--s-2);
+    padding: 0;
+    border: 0;
+    font-size: var(--step--1);
+  }
+
+  /* Nothing is torn in two, and no heading stays behind at the end of a page. */
+  p,
+  li,
+  .outside,
+  .contact,
+  .picker {
+    break-inside: avoid;
+  }
+  :is(h1, h2, h3),
+  .section-intro {
+    break-after: avoid;
+  }
+  .hello {
+    --face: 1;
+  }
+  .section-title {
+    font-size: 2.25rem;
+  }
+  .pb-section {
+    padding-block-end: var(--s-6);
+  }
+  footer,
+  footer > div {
+    border: 0;
+    padding-block: 0;
+  }
+  .work,
+  .contact {
+    gap: var(--s-4);
+  }
+  .projects {
+    gap: var(--s-12);
+    margin-block-start: 0;
+  }
+  .project-head > .app-icon {
+    --icon: 6.5rem;
+  }
+  .story ol {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--s-6) var(--s-8);
+  }
+  .story li {
+    grid-column: auto !important;
+  }
+  .story {
+    gap: var(--s-8);
+  }
+  .prose {
+    --between: var(--s-8);
+  }
+  /* Browsers save ink and leave out backgrounds. These need theirs. */
+  .app-icon,
+  .steps,
+  .picker {
+    print-color-adjust: exact;
   }
 }

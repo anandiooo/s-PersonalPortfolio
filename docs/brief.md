@@ -38,6 +38,9 @@ Each project also has its own page. It opens like the project on the home page, 
 tells the owner's part, the problem, how it works in numbered steps, and what it gets
 wrong.
 
+Printed, or saved as a PDF, a page becomes a short document: the words and every
+address written out, without the toys.
+
 "What I'm doing now" is made from the projects marked `in-progress`, so it stays
 true when a project ends.
 
