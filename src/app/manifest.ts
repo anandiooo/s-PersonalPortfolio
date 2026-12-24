@@ -4,7 +4,7 @@ import { site } from "@site";
 
 /**
  * Web app manifest (v3.9). Identity from site.config.ts; colours duplicate
- * `--bg` / `--accent` in globals.css, as icon.svg and the OG route already do.
+ * `--bg` in globals.css, as icon.svg and the OG route already do.
  */
 export default function manifest(): MetadataRoute.Manifest {
   return {

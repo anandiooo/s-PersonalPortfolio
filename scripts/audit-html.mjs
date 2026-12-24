@@ -372,12 +372,30 @@ check(
   "the home page is about the owner, not the models",
   !/class="picker"|data-picked|mAP50/.test(markup),
 );
-check(
-  "/",
-  "every project highlights the owner's part",
-  (workSection.match(/<mark data-reveal="mark"/g) ?? []).length ===
-    projects.length,
-);
+// Each project asks its question, shows a toy or a picture, and says what the
+// owner did.
+const plain = textOf(workSection).replace(/&#x27;/g, "'");
+for (const file of projects) {
+  const source = fs.readFileSync(
+    path.join(process.cwd(), "content", "work", file),
+    "utf8",
+  );
+  const field = (name) =>
+    source.match(new RegExp(`^${name}: "(.+)"$`, "m"))?.[1];
+  for (const name of ["question", "role"])
+    check("/", `${file}: ${name} is on the page`, plain.includes(field(name)));
+  const row = workSection.slice(
+    workSection.indexOf(`id="${file.replace(".mdx", "")}"`),
+  );
+  check(
+    "/",
+    `${file}: has a toy or a picture`,
+    /class="[^"]*(?:stage|laptop)\b/.test(
+      row.slice(0, row.indexOf("</article>")),
+    ),
+  );
+}
+check("/", 'the "hi there" splash plays', /class="splash\b/.test(home));
 const echo = fs.readFileSync(path.join(APP, "echo.html"), "utf8");
 check(
   "/echo",

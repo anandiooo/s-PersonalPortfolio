@@ -32,7 +32,6 @@ const COLOURS = {
   text: "#17182b",
   muted: "#595b73",
   border: "#d5d7e0",
-  accent: "#ffdf3d",
 } as const;
 
 type Card = { eyebrow: string; title: string; subtitle: string };
@@ -63,8 +62,8 @@ function resolveCard(slug: string[]): Card | null {
     const entry = getWorkBySlug(first);
     if (!entry) return null;
     return {
-      eyebrow: site.name,
-      title: entry.title,
+      eyebrow: `${site.name}, ${entry.title}`,
+      title: entry.question,
       subtitle: entry.shortDescription,
     };
   }
@@ -91,12 +90,6 @@ export async function GET(
   if (!card) {
     return new Response("Not found", { status: 404 });
   }
-
-  // The home card shows the owner's name the way the page does.
-  const at = card.title === site.name ? site.name.indexOf("hi") : -1;
-  const before = at < 0 ? card.title : card.title.slice(0, at);
-  const hi = at < 0 ? "" : "hi";
-  const after = at < 0 ? "" : card.title.slice(at + 2).replace(" ", "\u00a0");
 
   /**
    * Hierarchy is carried by size, colour and space rather than by weight.
@@ -136,11 +129,7 @@ export async function GET(
             lineHeight: 1.1,
           }}
         >
-          {before}
-          {hi ? (
-            <span style={{ backgroundColor: COLOURS.accent }}>{hi}</span>
-          ) : null}
-          {after}
+          {card.title}
         </div>
 
         <div

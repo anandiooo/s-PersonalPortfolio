@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 
 import { ContactActions } from "@/components/layout/ContactActions";
-import { SayHi } from "@/components/ui/SayHi";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { site } from "@site";
 
@@ -47,19 +46,9 @@ export function ContactSection({
   sectionId?: string;
 }) {
   return (
-    // v4.9 — one gap, s-8, from the heading down: the same step every section
-    // on the site uses between its heading and its blocks.
-    <section
-      id={sectionId}
-      aria-labelledby={id}
-      className="flex flex-col gap-s-8"
-    >
-      <SectionHeading id={id}>
-        <SayHi text={site.contact.headline} />
-      </SectionHeading>
-      <p data-reveal className="text-text-muted max-w-[var(--measure)]">
-        {note ?? site.contact.body}
-      </p>
+    <section id={sectionId} aria-labelledby={id} className="contact">
+      <SectionHeading id={id}>{site.contact.headline}</SectionHeading>
+      <p data-reveal>{note ?? site.contact.body}</p>
 
       <div data-reveal>
         <ContactActions />

@@ -40,13 +40,13 @@ export const metadata = {
  * section of `/` again, like About, and both are anchors.
  */
 const ROUTES = [
-  { href: "/", label: "Home", note: "Who I am, and how I got here" },
+  { href: "/", label: "Home", note: "Who I am" },
   {
     href: "/#work",
     label: "Work",
-    note: "Things I've built, newest first",
+    note: "Things I built, and you can play with",
   },
-  { href: "/#about", label: "About", note: "Background, activities, contact" },
+  { href: "/#about", label: "About", note: "How I got here" },
 ] as const;
 
 export default function NotFound() {

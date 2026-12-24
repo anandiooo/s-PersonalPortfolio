@@ -53,9 +53,13 @@ const STATIC = path.join(ROOT, ".next");
  * §30.1's total and still reported, as information. `ownKb` is about twice
  * what each route weighed when this changed (10.9KB and 14.4KB), so it catches
  * a heavy dependency or a new client component, not normal growth.
+ *
+ * v6 — `/` went from 20 to 24 for the five toys the owner asked for (about
+ * 9KB together, no new dependency). A server component cannot split them into
+ * separate downloads yet (see Next's lazy-loading guide).
  */
 const BUDGETS = [
-  { route: "/", html: "index.html", kb: 120, ownKb: 20 },
+  { route: "/", html: "index.html", kb: 120, ownKb: 24 },
   { route: "/[slug]", html: "chiro.html", kb: 140, ownKb: 25 },
 ];
 

@@ -9,7 +9,7 @@ export function SectionHeading({
   children: ReactNode;
 }) {
   return (
-    <h2 id={id} data-reveal className="display text-step-5">
+    <h2 id={id} data-reveal className="display section-title">
       {children}
     </h2>
   );

@@ -37,41 +37,15 @@ export const site = {
    */
   title: "Anandhio Varistama | Portfolio",
 
-  // SRS §9.2 — hero line 1. Reference copy, final wording is the author's.
-  role: "Computer Science undergraduate at BINUS University",
-  // v4.8 — from the owner's About text.
-  focus: "putting AI into apps people can use",
+  // Search results and share cards read `role`, `focus`. They say the same thing
+  // as `headline`, which visitors read.
+  role: "Computer Science student at BINUS University",
+  focus: "building AI apps for real-world problems",
 
-  // The first screen reads as one sentence: hello, name, headline, level.
-  // The headline is from the owner's own About text.
-  hello: "I’m",
+  // The first screen: the name, this line, and where the owner is now.
   headline:
-    "I love solving real-world problems with AI, trying things out, and building alongside other people.",
-  level:
-    "Computer Science student at BINUS University. Garuda Hacks 6.0 finalist.",
-
-  /** Above the projects: what the highlighter means. */
-  workNote: {
-    before: "Some of these were team projects. ",
-    marked: "This marks the part I did.",
-    after: "",
-  },
-
-  /** Beside the About text. The owner's own words, shortened. */
-  traits: [
-    {
-      label: "What I’m good at",
-      text: "Talking through technical direction, breaking big problems into smaller ones, and making calls under pressure.",
-    },
-    {
-      label: "What I’m still learning",
-      text: "Delegating, keeping a team motivated, and helping everyone feel the project is theirs too.",
-    },
-    {
-      label: "What I’m curious about",
-      text: "Design, business and marketing, so I can look at problems from more than an engineer’s angle.",
-    },
-  ],
+    "I’m a Computer Science student who builds AI apps for real-world problems.",
+  level: "Studying at BINUS University. Garuda Hacks 6.0 finalist.",
 
   // SRS R13.5 — rendered as plain text on /about. Kept here rather than typed
   // into the page because §8.4 forbids personal strings in components.
@@ -144,17 +118,16 @@ export const site = {
     emailLabel: "Email me",
   },
 
-  /**
-   * The home page as a story, in six chapters. `chapters` is the single
-   * source for the order: the header nav, the "Chapter 0X" labels and the
-   * page sequence all read from it. `bridge` is the line that closes a
-   * chapter and leads into the next one.
-   */
+  /** The sections of the home page, in order. The header reads them too. */
   story: {
     chapters: [
       { id: "home", nav: "Hello", title: "Hello" },
-      { id: "work", nav: "Work", title: "Who I’ve built for" },
-      { id: "about", nav: "About", title: "What I’m like to work with" },
+      {
+        id: "work",
+        nav: "Work",
+        title: "I got curious about five things. Play with them.",
+      },
+      { id: "about", nav: "About", title: "How I got here" },
       { id: "contact", nav: "Contact", title: "What’s next" },
     ],
   },
@@ -175,8 +148,8 @@ export const site = {
   email: "anandhio123@gmail.com",
 
   /**
-   * The portrait: the dot on the i in the owner's name. Square, 600px or wider,
-   * face in the middle. Put it under `public/about/` and point this at it.
+   * The photo on the first screen. Square, 900px or wider, face in the middle.
+   * Put it under `public/about/` and point this at it.
    *
    * TODO(mock): a `placeholder-` file shows in previews only. This one is the
    * picture on the owner's GitHub profile.
