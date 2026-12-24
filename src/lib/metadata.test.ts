@@ -10,7 +10,6 @@ import {
   ogImagePath,
   personJsonLd,
   serializeJsonLd,
-  workCollectionJsonLd,
 } from "./metadata.ts";
 
 describe("ogImagePath", () => {
@@ -18,7 +17,7 @@ describe("ogImagePath", () => {
     expect(ogImagePath("/")).toBe("/og/home");
   });
   it("mirrors other paths under /og", () => {
-    expect(ogImagePath("/work/chiro")).toBe("/og/work/chiro");
+    expect(ogImagePath("/chiro")).toBe("/og/chiro");
   });
 });
 
@@ -26,31 +25,27 @@ describe("buildMetadata", () => {
   const meta = buildMetadata({
     title: "T",
     description: "D",
-    path: "/work/chiro",
+    path: "/chiro",
     type: "article",
   });
 
   it("sets canonical to the path", () => {
-    expect(meta.alternates?.canonical).toBe("/work/chiro");
+    expect(meta.alternates?.canonical).toBe("/chiro");
   });
 
   it("builds Open Graph with the generated image", () => {
     const og = meta.openGraph as Record<string, unknown>;
-    expect(og.url).toBe("/work/chiro");
+    expect(og.url).toBe("/chiro");
     expect(og.type).toBe("article");
-    expect(og.images).toEqual([
-      { url: "/og/work/chiro", width: 1200, height: 630 },
-    ]);
+    expect(og.images).toEqual([{ url: "/og/chiro", width: 1200, height: 630 }]);
   });
 
   it("builds a large-image Twitter card", () => {
     const tw = meta.twitter as Record<string, unknown>;
     expect(tw.card).toBe("summary_large_image");
-    expect(tw.images).toEqual(["/og/work/chiro"]);
+    expect(tw.images).toEqual(["/og/chiro"]);
   });
 });
-
-
 
 const isAbsolute = (u: string) => u.startsWith(`${site.url}/`);
 
@@ -73,6 +68,8 @@ describe("structured data", () => {
     const ld = caseStudyJsonLd(entry);
     expect(ld["@type"]).toBe("CreativeWork");
     expect(isAbsolute(ld.url)).toBe(true);
+    // v4.6 — case studies live at the site root, not under /work.
+    expect(ld.url).toBe(`${site.url}/chiro`);
     expect(isAbsolute(ld.image)).toBe(true);
     expect(ld.keywords).toBe("Python, ONNX");
     expect(ld.author.name).toBe(site.name);
@@ -86,12 +83,6 @@ describe("structured data", () => {
     ]);
     expect(ld.itemListElement.map((i) => i.position)).toEqual([1, 2]);
     expect(ld.itemListElement.every((i) => isAbsolute(i.item))).toBe(true);
-  });
-
-  it("CollectionPage lists every entry", () => {
-    const ld = workCollectionJsonLd([entry]);
-    expect(ld.mainEntity.numberOfItems).toBe(1);
-    expect(isAbsolute(ld.mainEntity.itemListElement[0].url)).toBe(true);
   });
 
   it("serialisation escapes <", () => {

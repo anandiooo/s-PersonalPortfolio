@@ -13,11 +13,7 @@ import { z } from "zod";
  */
 
 /** §16.1 — one work type. The old project/experience split is a field, not a folder. */
-export const workTypeSchema = z.enum([
-  "project",
-  "competition",
-  "activity",
-]);
+export const workTypeSchema = z.enum(["project", "competition", "activity"]);
 
 export const workStatusSchema = z.enum(["in-progress", "shipped", "archived"]);
 

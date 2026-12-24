@@ -1,21 +1,28 @@
 import { MDXRemote } from "next-mdx-remote/rsc";
 import Image from "next/image";
+import { ViewTransition } from "react";
+
+import { ContactSection } from "@/components/layout/ContactSection";
 import { mdxComponents } from "@/components/mdx/MDXComponents";
-import { Reveal } from "@/components/ui/Reveal";
 import { CaseStudyHero } from "@/components/work/CaseStudyHero";
 import { ContributionBlock } from "@/components/work/ContributionBlock";
 import { MetricGrid } from "@/components/work/MetricGrid";
-import { CaseStudyEnd } from "@/components/work/CaseStudyEnd";
-import { RelatedWork } from "@/components/work/RelatedWork";
 import { Retrospective } from "@/components/work/Retrospective";
-import { getNextWork, getRelatedWork, type WorkEntry } from "@/lib/content";
+import type { WorkEntry } from "@/lib/content";
 import { isPlaceholderSrc } from "@/lib/placeholder";
+import { site } from "@site";
 
 /**
  * Case study body — SRS §11.
  *
- * Section order is fixed by R11.1:
- *   hero → cover → contribution → narrative → retrospective → related → contact
+ * Section order is fixed by R11.1, minus related (v4.8):
+ *   hero → cover → contribution → narrative → retrospective → contact
+ *
+ * v4.9 — the page uses the same rhythm as `/`: its parts are sections in one
+ * stack separated by `gap-section`, and inside a section blocks sit `s-8`
+ * apart. The parts are [hero + cover], [contribution + narrative], the
+ * retrospective, and the same contact section `/` ends on, carrying this
+ * page's own call to action as its note.
  *
  * Single implementation for the full page. Server component.
  */
@@ -37,13 +44,11 @@ export function CaseStudyContent({
   };
 
   return (
-    <article className="flex flex-col">
-      <div className="flex flex-col gap-s-6 pb-s-8">
-        {/* R27.6 — the hero is above the fold and never animates in. */}
+    <article className="flex flex-col gap-section">
+      <div className="flex flex-col gap-s-8">
+        {/* v4.7 — the hero rises in on first paint (CSS only, see its file). */}
         <CaseStudyHero entry={entry} headingLevel={headingLevel} />
-      </div>
 
-      <div className="flex flex-col gap-s-8 pb-s-16">
         {/*
           R26.6 — the cover is held to the reading measure rather than the full
           frame. At container width this is 1024×640, which is a whole laptop
@@ -51,18 +56,30 @@ export function CaseStudyContent({
           weakest asset on the page. Holding it to the text column makes it a
           figure in a document instead of a marketing banner, and gives the page
           one consistent left edge.
-        */}
-        <Image
-          src={entry.cover}
-          alt={entry.coverAlt}
-          width={1600}
-          height={1000}
-          priority
-          sizes="(max-width: 680px) 100vw, 680px"
-          unoptimized={isPlaceholderSrc(entry.cover)}
-          className="bg-surface h-auto w-full max-w-[var(--measure)] rounded-[var(--radius)] object-cover"
-        />
 
+          v4.9 — named like the work card's cover, so opening a card morphs the
+          card's image into this one. On a hard load it comes into focus
+          instead; it is the LCP element on a wide screen, so that starts at 0ms.
+        */}
+        <ViewTransition
+          name={`work-cover-${entry.slug}`}
+          share={{ "open-case": "morph", default: "none" }}
+          default="none"
+        >
+          <Image
+            src={entry.cover}
+            alt={entry.coverAlt}
+            width={1600}
+            height={1000}
+            priority
+            sizes="(max-width: 680px) 100vw, 680px"
+            unoptimized={isPlaceholderSrc(entry.cover)}
+            className="enter-image bg-surface h-auto w-full max-w-[var(--measure)] rounded-[var(--radius)] object-cover"
+          />
+        </ViewTransition>
+      </div>
+
+      <div className="flex flex-col gap-s-8">
         {/* R11.2 / E1 — on a team entry this is the paragraph that proves the
             author's own work, so it sits above the narrative, not inside it. */}
         {entry.contribution ? (
@@ -74,23 +91,22 @@ export function CaseStudyContent({
 
         {/* R11.4 / R28.6 — `.prose` caps the reading column at 68ch, which is
             what lets the frame be wider than the text without the text
-            following it. */}
-        <div className="prose">
+            following it. §27 — the narrative rises in as one block; figures,
+            callouts and metric grids inside it reveal on their own. Single
+            paragraphs do not, so reading never waits on an animation. */}
+        <div data-reveal className="prose">
           <MDXRemote source={entry.body} components={components} />
         </div>
-
-        {entry.retrospective ? (
-          <Reveal>
-            <Retrospective>{entry.retrospective}</Retrospective>
-          </Reveal>
-        ) : null}
-
-        {/* R11.8 — shared type first, then nearest date; computed at build. */}
-        <RelatedWork entries={getRelatedWork(entry.slug)} />
-
-        {/* R11.1 — … → related → contact. Links, next project, contact. */}
-        <CaseStudyEnd entry={entry} next={getNextWork(entry.slug)} />
       </div>
+
+      {entry.retrospective ? (
+        <Retrospective>{entry.retrospective}</Retrospective>
+      ) : null}
+
+      {/* v4.8 — "Related work" and "What next" are removed at the owner's
+          request; the call to action stays (R8.10). v4.9 — as the same
+          contact section `/` ends on, with this page's own line as its note. */}
+      <ContactSection id="case-contact-heading" note={site.caseStudyEnd.cta} />
     </article>
   );
 }

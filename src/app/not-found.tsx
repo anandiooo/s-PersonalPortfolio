@@ -34,12 +34,18 @@ export const metadata = {
  * the reader a working link. The photographs are reachable at `/#about`, which
  * the About entry below already points at.
  *
- * v3.9 — Work points at the `/work` archive route. About is still a section of
- * `/`, so it keeps its anchor.
+ * v3.9 — Work pointed at the `/work` archive route.
+ *
+ * v5 — `/work` was retired in v4.6, so that link was itself a 404. Work is a
+ * section of `/` again, like About, and both are anchors.
  */
 const ROUTES = [
-  { href: "/", label: "Home", note: "Who I am, and what I am building now" },
-  { href: "/work", label: "Work", note: "Every project, filterable by year and type" },
+  { href: "/", label: "Home", note: "Who I am, and how I got here" },
+  {
+    href: "/#work",
+    label: "Work",
+    note: "Things I've built, newest first",
+  },
   { href: "/#about", label: "About", note: "Background, activities, contact" },
 ] as const;
 
@@ -47,9 +53,12 @@ export default function NotFound() {
   return (
     <main
       id="main"
-      className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-s-12 px-s-6 py-s-24"
+      // v4.9 — the same frame as every content route: page width, `pt-page`
+      // at the top, the section gap at the bottom, s-8 between blocks.
+      className="mx-auto flex w-full max-w-[var(--page)] flex-1 flex-col gap-s-8 px-s-6 pt-page pb-section"
     >
-      <div className="flex flex-col gap-s-3">
+      {/* §27 (v4.7) — the same CSS-only entrance as the hero, 90ms apart. */}
+      <div className="enter flex flex-col gap-s-4">
         <p className="text-text-muted font-mono text-step-n1 tracking-wide uppercase">
           404
         </p>
@@ -57,11 +66,12 @@ export default function NotFound() {
           That page does not exist.
         </h1>
         <p className="text-text-muted max-w-[var(--measure)]">
-          The link may be old, or I may have renamed something. Try one of these:
+          The link may be old, or I may have renamed something. Try one of
+          these:
         </p>
       </div>
 
-      <nav aria-label="Site sections">
+      <nav aria-label="Site sections" className="enter [--enter-delay:90ms]">
         <ul className="border-border flex flex-col border-t">
           {ROUTES.map((route) => (
             <li key={route.href} className="border-border border-b">
@@ -79,7 +89,7 @@ export default function NotFound() {
         </ul>
       </nav>
 
-      <div className="flex flex-col gap-s-6">
+      <div className="enter flex flex-col gap-s-4 [--enter-delay:180ms]">
         <p className="text-text-muted">
           Or just get in touch — I would rather hear about a broken link than
           have you give up on it.

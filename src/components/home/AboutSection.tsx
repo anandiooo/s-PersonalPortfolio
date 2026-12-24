@@ -1,9 +1,11 @@
 import { MDXRemote } from "next-mdx-remote/rsc";
 
 import { AboutPhotography } from "@/components/home/AboutPhotography";
+import { Bridge } from "@/components/home/Bridge";
 import { mdxComponents } from "@/components/mdx/MDXComponents";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { getAbout } from "@/lib/content";
+import { chapter } from "@/lib/story";
 import { site } from "@site";
 
 /**
@@ -47,8 +49,6 @@ import { site } from "@site";
  * Server component. R24.1 — the MDX body is read and compiled at build time.
  */
 export function AboutSection() {
-  const { body } = getAbout();
-
   return (
     <section
       id="about"
@@ -56,11 +56,11 @@ export function AboutSection() {
       className="flex flex-col gap-s-8"
     >
       <SectionHeading id="about-heading">
-        About
+        {chapter("about").title}
       </SectionHeading>
 
-      <div className="prose mt-[calc(var(--s-8)*-1)]">
-        <MDXRemote source={body} components={mdxComponents} />
+      <div data-reveal className="prose">
+        <MDXRemote source={getAbout().body} components={mdxComponents} />
       </div>
 
       <div className="flex flex-col gap-s-4">
@@ -68,7 +68,7 @@ export function AboutSection() {
           Education
         </SectionHeading>
 
-        <p>
+        <p data-reveal>
           {site.education.institution} — {site.education.programme}. Expected
           graduation{" "}
           <span className="tabular-nums">{site.education.graduation}</span>.
@@ -79,13 +79,15 @@ export function AboutSection() {
         <SectionHeading id="activities-heading" level={3} rule={false}>
           Activities
         </SectionHeading>
-        <p>{site.activities.join(" · ")}</p>
+        <p data-reveal>{site.activities.join(" · ")}</p>
       </div>
 
       {/* v3.4 — §12's photography, as the personal note that closes this
           section. Placed after the professional detail and before the way to
           make contact, so the last thing read is the human one. */}
       <AboutPhotography />
+
+      <Bridge>{chapter("about").bridge}</Bridge>
     </section>
   );
 }

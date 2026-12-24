@@ -10,14 +10,17 @@ import { site } from "@site";
  * the copyright line only, centred.
  *
  * Server component — no client JS (§25). The year is fixed at build time.
+ *
+ * v4.9 — no top margin of its own. Every page ends with `pb-section`, so the
+ * gap above the footer is the same section gap the page uses throughout.
  */
 export function Footer() {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="border-border mt-s-32 border-t">
+    <footer className="border-border border-t">
       <div className="mx-auto w-full max-w-[var(--page)] px-s-6 py-s-12">
-        <p className="text-text-muted text-step-n1 text-center">
+        <p data-reveal className="text-text-muted text-step-n1 text-center">
           © {year} {site.name}
         </p>
       </div>

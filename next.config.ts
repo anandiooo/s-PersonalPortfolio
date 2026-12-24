@@ -31,6 +31,9 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   reactStrictMode: true,
 
+  // Don't advertise the framework in an `X-Powered-By` response header.
+  poweredByHeader: false,
+
   images: {
     // R20.3 — work images go through the default loader (Vercel Hobby quota).
     // R20.6 — the photographs opt out per-image with `unoptimized`. That was the

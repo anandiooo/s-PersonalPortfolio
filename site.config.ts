@@ -39,7 +39,13 @@ export const site = {
 
   // SRS §9.2 — hero line 1. Reference copy, final wording is the author's.
   role: "Computer Science undergraduate at BINUS University",
-  focus: "building AI systems and agents",
+  // v4.8 — from the owner's About text.
+  focus: "solving real-world problems through technology",
+
+  // v5 — the hero's second line: what I do and how, in the owner's chosen
+  // words. `role` and `focus` stay for the page description and JSON-LD.
+  headline:
+    "CS student at BINUS. I turn messy problems into working software, usually with a team.",
 
   // SRS R13.5 — rendered as plain text on /about. Kept here rather than typed
   // into the page because §8.4 forbids personal strings in components.
@@ -55,11 +61,12 @@ export const site = {
 
   // v4.5 — the hero thesis (visual-storytelling: lead with insight, not topic).
   // Rendered muted under the role line.
+  // v4.8 — taken from the owner's About text.
   thesis:
-    "I build small systems to answer questions I couldn't answer by reading — and kill the ones that don't hold up.",
+    "I want to build things that don't just work, but actually help people.",
 
   // v4.5 — the lead line under the home Work heading (the section's takeaway).
-  workIntro: "Systems I built to answer a question I couldn't answer by reading.",
+  workIntro: "Things I've built, mostly because I was curious how they'd work.",
 
   /**
    * v3.4 — the availability line ("Open to SWE / ML internships, 2027.") is gone,
@@ -94,9 +101,9 @@ export const site = {
   // TODO(mock): the author's own wording. Keep the promise accurate: if the
   // pause will outlast a day, say so rather than saying "shortly".
   maintenance: {
-    headline: "Back shortly.",
+    headline: "Back soon!",
     message:
-      "I am reworking this site. The work itself has not gone anywhere — it is simply not on display at the moment.",
+      "I'm giving this site a little refresh. The work hasn't gone anywhere, it's just tucked away for a moment.",
   },
 
   // SRS §9.5 — the homepage Short About paragraph. Beyond Appendix B, which
@@ -111,7 +118,7 @@ export const site = {
   // If Weruh did place, restore the stronger sentence here *and* set
   // `context.placement` in content/work/weruh.mdx, so the pages agree again.
   shortAbout:
-    "I am a Computer Science undergraduate at BINUS, and I build AI systems end to end — data, model, interface, deployment. Chiro, my current project, is a personal agent I use every day; Weruh is a warehouse safety system I built for GEMASTIK. I am most useful on problems where the hard part is not the model but deciding what to measure. I shoot photographs when I am not building, and I would rather work on something unglamorous that ships.",
+    "I'm a Computer Science student who loves solving real-world problems with technology, trying things out, and building with other people.",
 
   // SRS §13 — the /about lead line, under the h1. Added in v2.2 of the page
   // frame: /work and /photography both open with a title and one sentence, and
@@ -123,7 +130,7 @@ export const site = {
   // prohibited-copy rule — no "passionate about", nothing a stranger could have
   // written about themselves.
   aboutLead:
-    "I study Computer Science at BINUS and build AI systems end to end. This page holds the parts of that which do not fit into one paragraph.",
+    "I study Computer Science at BINUS, and I want to build things that don't just work, but actually help people.",
 
   /**
    * v3.4 — photography, as a small personal detail inside About rather than a
@@ -142,7 +149,7 @@ export const site = {
    */
   photography: {
     heading: "A little more about me",
-    note: "I shoot photographs when I am not building — mostly while walking somewhere else. Location and year only, no gear lists.",
+    note: "When I'm not building, I'm usually out taking photos, mostly while walking somewhere else. Just the place and the year, no gear talk.",
   },
 
   /**
@@ -160,33 +167,65 @@ export const site = {
    * carries no date, so it cannot go stale the way the removed line could.
    */
   contact: {
-    headline: "Let's build something that ships.",
-    body: "Whether it is an AI system, a product idea, or a problem that needs measuring — tell me what you are working on.",
+    headline: "Say hi, I'd love to hear from you.",
+    body: "Whether it's an AI system, a product idea, or a problem you're stuck on, tell me what you're working on, or just say hello.",
     /** v4.0 — the primary action's visible label (buttons.md › Content). */
     emailLabel: "Email me",
   },
 
-  /** The block that ends every case study (v4.1). */
-  caseStudyEnd: {
-    heading: "What next",
-    links: "Project links",
-    next: "Next project",
-    cta: "Want something like this built? Tell me what you are working on.",
+  /**
+   * The home page as a story, in six chapters. `chapters` is the single
+   * source for the order: the header nav, the "Chapter 0X" labels and the
+   * page sequence all read from it. `bridge` is the line that closes a
+   * chapter and leads into the next one.
+   */
+  story: {
+    chapters: [
+      { id: "home", nav: "Hello", title: "Hello" },
+      { id: "about", nav: "About", title: "Where I'm coming from" },
+      { id: "approach", nav: "Approach", title: "How I think" },
+      { id: "work", nav: "Work", title: "What I've built" },
+      { id: "contact", nav: "Contact", title: "What's next" },
+    ],
+    bridges: {
+      about: "All of that shaped the way I approach problems.",
+      approach: "That's the theory. Here's what it looks like in practice.",
+      work: "And that brings us to now, and to you.",
+    },
   },
 
-  /** `/work` — page metadata, its OG card and its h1 (§10). */
-  workArchive: {
-    title: "All work",
-    description:
-      "Every project, newest first — filterable by year and type.",
-    filterYear: "Year",
-    filterType: "Type",
-    allYears: "All years",
-    allTypes: "All types",
-    empty: "No projects match these filters.",
-    clear: "Clear filters",
-    /** Link from the home Work section to `/work`. */
-    homeLink: "Filter all work by year and type",
+  /** The block that ends every case study (v4.1). */
+  caseStudyEnd: {
+    heading: "What's next",
+    links: "Project links",
+    next: "Next project",
+    cta: "Liked this one? I'm always happy to chat about it.",
+  },
+
+  /**
+   * v4.9 — "How I work". Each item restates a point from the owner's About
+   * text (content/about.mdx) in a few words, so a skimming reader gets the
+   * shape of it before reaching the full paragraphs.
+   */
+  approach: {
+    items: [
+      {
+        title: "Start from the problem",
+        body: "Something that works isn't always solving the right problem, so I like to ask questions before I pick an approach.",
+      },
+      {
+        title: "Learn by building",
+        body: "I learn best on open-ended problems, where I get to try different ideas and turn theory into something real.",
+      },
+      {
+        title: "Lead with clarity",
+        body: "When I lead a team, I try to make things clear so everyone can chip in, instead of trying to solve everything myself.",
+      },
+      {
+        title: "Work across disciplines",
+        body: "I'm learning from design, business and marketing folks, so I can communicate better and see problems beyond the code.",
+      },
+    ],
   },
 
   // TODO(mock): real mailbox. Left as the RFC 2606 reserved domain rather than a
@@ -225,18 +264,6 @@ export const site = {
   // TODO(mock): production origin. Required as `metadataBase` so OG/canonical
   // URLs are absolute (R31.1). No trailing slash. Invisible on the page.
   url: "https://example.com",
-
-  /**
-   * SRS §9.4 / R9.10 — the Trajectory strip.
-   * Four stages, manually authored. `year` drives the /work?year=YYYY deep link,
-   * so it must match the `startDate` year of the entries it is meant to surface.
-   */
-  trajectory: [
-    { year: "2024", label: "Learning to build" },
-    { year: "2025", label: "Building with teams" },
-    { year: "2026", label: "AI systems & product" },
-    { year: "NOW", label: "Independent systems" },
-  ],
 
   /**
    * SRS §13.3 / R13.3 — activities render as one compact inline list on /about.

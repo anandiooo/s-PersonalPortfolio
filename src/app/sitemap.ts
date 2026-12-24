@@ -24,7 +24,8 @@ import { site } from "@site";
  * now that photography is a paragraph inside About, so the last entry here is
  * gone and the sitemap is `/` plus the case studies.
  *
- * v3.9 - `/work` is a real route again (the filterable archive) at 0.9.
+ * v3.9 - `/work` came back as the filterable archive; v4.6 retired it again
+ * and moved case studies to the site root, which is what is listed below.
  */
 
 function lastModified(startDate: string, endDate: string | null): string {

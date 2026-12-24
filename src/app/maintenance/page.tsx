@@ -54,9 +54,12 @@ export default function Maintenance() {
   return (
     <main
       id="main"
-      className="mx-auto flex w-full max-w-3xl flex-1 flex-col justify-center px-s-6 py-s-24"
+      // v4.9 — page width and `py-page`, like every other route; it stays
+      // centred on the screen because it has no chrome around it.
+      className="mx-auto flex w-full max-w-[var(--page)] flex-1 flex-col justify-center px-s-6 py-page"
     >
-      <div className="flex flex-col gap-s-3">
+      {/* §27 (v4.7) — the same CSS-only entrance as the hero. */}
+      <div className="enter flex flex-col gap-s-4">
         <p className="text-text-muted font-mono text-step-n1 tracking-wide uppercase">
           Maintenance
         </p>

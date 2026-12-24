@@ -1,9 +1,14 @@
 import { notFound } from "next/navigation";
+import { ViewTransition } from "react";
 
 import { CaseStudyContent } from "@/components/work/CaseStudyContent";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { getAllSlugs, getWorkBySlug } from "@/lib/content";
-import { breadcrumbJsonLd, buildMetadata, caseStudyJsonLd } from "@/lib/metadata";
+import {
+  breadcrumbJsonLd,
+  buildMetadata,
+  caseStudyJsonLd,
+} from "@/lib/metadata";
 
 /**
  * Case study — SRS §11 / R7.1 / R7.2 (v4.6).
@@ -49,21 +54,26 @@ export default async function CaseStudyPage({ params }: PageProps<"/[slug]">) {
   if (!entry) notFound();
 
   return (
-    <main
-      id="main"
-      className="mx-auto w-full max-w-[var(--page)] flex-1 px-s-6 py-s-16"
-    >
-      <JsonLd data={caseStudyJsonLd(entry)} />
-      <JsonLd
-        data={breadcrumbJsonLd([
-          { name: "Home", path: "/" },
-          // Work has no route of its own now — the breadcrumb points at the
-          // home section the case study was reached from.
-          { name: "Work", path: "/#work" },
-          { name: entry.title, path: `/${entry.slug}` },
-        ])}
-      />
-      <CaseStudyContent entry={entry} headingLevel={1} />
-    </main>
+    // §27 page transition — the same fade as `/` (see `(site)/page.tsx`).
+    // v4.9 — the same page frame as every route: `pt-page` at the top and
+    // the section gap again before the footer.
+    <ViewTransition enter="page" exit="page" default="none">
+      <main
+        id="main"
+        className="mx-auto w-full max-w-[var(--page)] flex-1 px-s-6 pt-page pb-section"
+      >
+        <JsonLd data={caseStudyJsonLd(entry)} />
+        <JsonLd
+          data={breadcrumbJsonLd([
+            { name: "Home", path: "/" },
+            // Work has no route of its own now — the breadcrumb points at the
+            // home section the case study was reached from.
+            { name: "Work", path: "/#work" },
+            { name: entry.title, path: `/${entry.slug}` },
+          ])}
+        />
+        <CaseStudyContent entry={entry} headingLevel={1} />
+      </main>
+    </ViewTransition>
   );
 }

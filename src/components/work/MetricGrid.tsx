@@ -20,9 +20,10 @@ export function MetricGrid({
   if (!metrics || metrics.length === 0) return null;
 
   return (
-    <dl className="border-border my-s-12 grid grid-cols-2 gap-s-8 border-y py-s-8 sm:grid-cols-3">
+    <dl className="border-border my-s-8 grid grid-cols-2 gap-s-8 border-y py-s-8 sm:grid-cols-3">
       {metrics.map((metric) => (
-        <div key={metric.label} className="flex flex-col gap-s-2">
+        // §27 — the figures arrive together, so they cascade 40ms apart.
+        <div key={metric.label} data-reveal className="flex flex-col gap-s-2">
           <dt className="text-text-muted font-mono text-step-n1 tracking-wide uppercase">
             {metric.label}
           </dt>
@@ -41,7 +42,9 @@ export function MetricGrid({
               {metric.value}
             </span>
             {metric.note ? (
-              <span className="text-text-muted text-step-n1">{metric.note}</span>
+              <span className="text-text-muted text-step-n1">
+                {metric.note}
+              </span>
             ) : null}
           </dd>
         </div>

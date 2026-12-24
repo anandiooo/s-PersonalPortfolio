@@ -35,11 +35,14 @@ import { site } from "@site";
  * subsection inside About (v3.4) is that rule's new home on `/`.
  * ---------------------------------------------------------------------------
  *
- * R9.4 — nothing animates in on first paint, and the portrait is the LCP
- * element now that it is above the fold on a wide screen. So it is `priority`
- * (eager, no lazy-load band) and deliberately unanimated; the action group's
- * hover states are CSS transitions on an already-painted element, which is not
- * an entrance.
+ * R9.4 / R27.6 — v4.7 departs from both at the owner's request (recorded in
+ * docs/status.md). The hero rises in on first paint, and the reason R9.4 gave
+ * (the LCP element) is what shapes how. It is CSS-only (`.enter`), so it needs
+ * no JavaScript and never waits for hydration. The name and the portrait, the
+ * two LCP candidates, start at 0ms. v4.9 makes it slower and more visible: the
+ * lines rise 24px out of a soft blur 90ms apart, and the portrait comes into
+ * focus. With reduced motion none of it runs (R27.4). The portrait stays
+ * `priority`.
  *
  * R9.2 — copy comes from site.config.ts, never from this file. The one literal
  * string here is "Scroll", which is interface copy rather than an identity
@@ -55,8 +58,10 @@ export function Hero() {
         the screen it is on. `dvh` tracks the real one.
         The subtraction is the sticky bar's own height (R8.4's `min-h-14`), so
         the hero fills the space *under* the bar rather than the whole window.
+        v4.9 — the top is `pt-page`, the same top every route starts at; the
+        gap below it belongs to the page's section stack.
       */
-      className="flex min-h-[calc(100dvh-3rem)] flex-col gap-s-12 py-s-16"
+      className="flex min-h-[calc(100dvh-3rem)] flex-col gap-s-12 pt-page pb-s-8"
     >
       {/*
         Two columns from `lg`: the text takes the room it needs, the portrait
@@ -71,7 +76,7 @@ export function Hero() {
               id="hero-name"
               // Tight tracking is what keeps a display size from looking loose;
               // Inter needs about -2% at this scale to hold together.
-              className="text-step-6 font-semibold tracking-[-0.02em]"
+              className="enter text-step-6 font-semibold tracking-[-0.02em]"
             >
               {site.name}
             </h1>
@@ -86,20 +91,22 @@ export function Hero() {
               Full text colour, not muted — it steps down by size and weight, so
               it does not need to give up contrast as well.
             */}
-            <p className="text-step-2 max-w-[var(--measure)]">
-              {site.role}, {site.focus}.
+            <p className="enter text-step-2 max-w-[var(--measure)] [--enter-delay:90ms]">
+              {site.headline}
             </p>
 
             {/* v4.5 — the thesis line. Lead with insight, not topic
                 (visual-storytelling). Muted and body-size so the role stays the
                 louder line and this reads as the sentence under it. */}
-            <p className="text-text-muted text-step-0 max-w-[var(--measure)]">
+            <p className="enter text-text-muted text-step-0 max-w-[var(--measure)] [--enter-delay:180ms]">
               {site.thesis}
             </p>
           </div>
 
           {/* R8.2 - the shared contact actions (v4.2: name, role, contact). */}
-          <ContactActions emphasis />
+          <div className="enter [--enter-delay:270ms]">
+            <ContactActions emphasis />
+          </div>
         </div>
         {/*
           The portrait. Sized to match the About section's old rule — 240px is
@@ -118,7 +125,7 @@ export function Hero() {
           priority
           sizes="(max-width: 1024px) 240px, 340px"
           unoptimized={isPlaceholderSrc(site.portrait)}
-          className="bg-surface h-auto w-full max-w-[240px] rounded-[var(--radius)] object-cover lg:max-w-[340px]"
+          className="enter-image bg-surface h-auto w-full max-w-[240px] rounded-[var(--radius)] object-cover lg:max-w-[340px]"
         />
       </div>
 
@@ -129,13 +136,13 @@ export function Hero() {
         second link to #work would add a duplicate target for a screen reader to
         step through to say the same thing.
 
-        Static, not animated. §27's budget is for transitions on interaction,
-        and R9.4 forbids anything moving on first paint — a bouncing arrow is
-        exactly the thing that rule is about.
+        It arrives last in the hero's entrance and then stays still. A bouncing
+        or pulsing arrow would be motion that never ends, which is the one kind
+        v4.7 still leaves out.
       */}
       <p
         aria-hidden="true"
-        className="text-text-muted flex items-center gap-s-2 font-mono text-step-n1"
+        className="enter text-text-muted flex items-center gap-s-2 font-mono text-step-n1 [--enter-delay:360ms]"
       >
         Scroll
         <svg

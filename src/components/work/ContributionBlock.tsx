@@ -27,6 +27,8 @@ export function ContributionBlock({
   return (
     <section
       aria-labelledby="contribution-heading"
+      // §27 — reveals on scroll; it sits just under the cover.
+      data-reveal
       className="border-border flex flex-col gap-s-4 border-t pt-s-8"
     >
       <h2

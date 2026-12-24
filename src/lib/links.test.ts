@@ -5,7 +5,9 @@ import { isPlaceholderHref, linkLabel, visibleLinks } from "./links.ts";
 
 describe("isPlaceholderHref", () => {
   it("matches github.com/placeholder links", () => {
-    expect(isPlaceholderHref("https://github.com/placeholder/chiro")).toBe(true);
+    expect(isPlaceholderHref("https://github.com/placeholder/chiro")).toBe(
+      true,
+    );
     expect(isPlaceholderHref("https://www.github.com/placeholder")).toBe(true);
   });
   it("leaves real links alone", () => {

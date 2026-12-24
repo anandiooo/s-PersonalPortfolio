@@ -1,5 +1,6 @@
 import Image from "next/image";
 
+import { PhotoCarousel } from "@/components/home/PhotoCarousel";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { getBlurPlaceholders, getPhotos } from "@/lib/content";
 import { site } from "@site";
@@ -27,12 +28,12 @@ import { site } from "@site";
  *     route, so nothing here hydrates. R12.12's code-split guarantee is trivially
  *     kept — there is no lightbox left on the site to load.
  *
- * Server component: no state, no client JS (§25).
+ * v5 — the three stills became a carousel of every photograph, at the owner's
+ * request. The images are still server-rendered and inert (no lightbox);
+ * only the previous/next buttons hydrate (PhotoCarousel).
  */
-const PHOTO_COUNT = 3;
-
 export function AboutPhotography() {
-  const photos = getPhotos().slice(0, PHOTO_COUNT);
+  const photos = getPhotos();
   const blur = getBlurPlaceholders();
 
   if (photos.length === 0) return null;
@@ -48,17 +49,19 @@ export function AboutPhotography() {
         a link at all: the sentence is the whole statement, and inventing a
         destination for it would be the second route this pass removed.
       */}
-      <p>{site.photography.note}</p>
+      <p data-reveal>{site.photography.note}</p>
 
       {/*
-        Capped in width rather than allowed to fill the column. Three
-        photographs at full column width read as a gallery teaser — the thing
-        §4 spends R12.1 keeping out of the work's way — and at this size they
-        read as a footnote beside the prose, which is the register this needs.
+        v5 — a carousel of every photograph, at the owner's request. The strip
+        scrolls and snaps in CSS; `PhotoCarousel` adds previous/next buttons.
+        Each slide is a fixed width so a few show at once on any screen.
       */}
-      <ul className="grid max-w-[26rem] grid-cols-3 gap-s-3">
+      <PhotoCarousel label="Photographs">
         {photos.map((photo) => (
-          <li key={photo.src}>
+          <li
+            key={photo.src}
+            className="w-[42%] shrink-0 snap-start sm:w-[30%] lg:w-[22%]"
+          >
             <Image
               src={photo.src}
               alt={photo.alt}
@@ -68,18 +71,21 @@ export function AboutPhotography() {
               // are far below the fold, so none of them is eager.
               unoptimized
               loading="lazy"
-              sizes="(max-width: 640px) 33vw, 140px"
+              sizes="(max-width: 640px) 42vw, (max-width: 1024px) 30vw, 13rem"
               {...(blur[photo.src]
                 ? { placeholder: "blur" as const, blurDataURL: blur[photo.src] }
                 : {})}
               // R15.2 — a broken image degrades to the surface colour. A fixed
-              // ratio keeps three different photographs on one baseline and
-              // stops the row reflowing as they load (CLS, §30.1).
+              // ratio keeps every photograph on one baseline and stops the
+              // strip reflowing as they load (CLS, §30.1).
               className="bg-surface aspect-4/5 w-full rounded-[var(--radius)] object-cover"
             />
+            <p className="text-text-muted mt-s-2 font-mono text-step-n1">
+              {photo.location}, {photo.year}
+            </p>
           </li>
         ))}
-      </ul>
+      </PhotoCarousel>
     </div>
   );
 }

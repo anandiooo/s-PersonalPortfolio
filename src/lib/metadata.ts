@@ -24,7 +24,7 @@ const DEFAULT_OG_SIZE = { width: 1200, height: 630 };
  * page's `<head>` and its generated OG card (R31.2) could not disagree. v3.0
  * removed `work` and `about` from it; v3.4 retires `/photography`, which was the
  * only key left. What remains are `/`, which the OG route special-cases as
- * `home`, and `/work/[slug]`, whose strings come from the entry's own
+ * `home`, and `/[slug]` (v4.6), whose strings come from the entry's own
  * frontmatter. So there is nothing left for a table of fixed sections to hold,
  * and an empty one would be a mechanism waiting for a caller that R21.1 says
  * should not need it.
@@ -44,7 +44,7 @@ export function buildMetadata({
 }: {
   title: string;
   description: string;
-  /** Root-relative, e.g. "/work/weruh". Used for the canonical URL. */
+  /** Root-relative, e.g. "/weruh". Used for the canonical URL. */
   path: string;
   /** Defaults to the generated OG route for this path (R31.2). */
   ogImage?: string;
@@ -101,7 +101,11 @@ export function personJsonLd() {
       "@type": "CollegeOrUniversity",
       name: site.education.institution,
     },
-    sameAs: [site.socials.github, site.socials.linkedin, site.socials.instagram],
+    sameAs: [
+      site.socials.github,
+      site.socials.linkedin,
+      site.socials.instagram,
+    ],
   };
 }
 
@@ -121,14 +125,14 @@ type CaseStudyLdInput = {
   technologies: readonly string[];
 };
 
-/** v3.9 — `CreativeWork` for `/work/[slug]`, authored by the site's Person. */
+/** v3.9 — `CreativeWork` for a case study (`/[slug]` since v4.6), authored by the site's Person. */
 export function caseStudyJsonLd(entry: CaseStudyLdInput) {
   return {
     "@context": "https://schema.org",
     "@type": "CreativeWork",
     name: entry.title,
     description: entry.shortDescription,
-    url: absoluteUrl(`/work/${entry.slug}`),
+    url: absoluteUrl(`/${entry.slug}`),
     image: absoluteUrl(entry.cover),
     dateCreated: entry.startDate,
     ...(entry.endDate ? { dateModified: entry.endDate } : {}),
@@ -140,7 +144,9 @@ export function caseStudyJsonLd(entry: CaseStudyLdInput) {
 }
 
 /** v3.9 — `BreadcrumbList` from root-relative `{ name, path }` items. */
-export function breadcrumbJsonLd(items: readonly { name: string; path: string }[]) {
+export function breadcrumbJsonLd(
+  items: readonly { name: string; path: string }[],
+) {
   return {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
@@ -150,29 +156,6 @@ export function breadcrumbJsonLd(items: readonly { name: string; path: string }[
       name: item.name,
       item: absoluteUrl(item.path),
     })),
-  };
-}
-
-/** v3.9 — `CollectionPage` for `/work`, listing every case study in order. */
-export function workCollectionJsonLd(
-  entries: readonly { slug: string; title: string }[],
-) {
-  return {
-    "@context": "https://schema.org",
-    "@type": "CollectionPage",
-    name: site.workArchive.title,
-    description: site.workArchive.description,
-    url: absoluteUrl("/work"),
-    mainEntity: {
-      "@type": "ItemList",
-      numberOfItems: entries.length,
-      itemListElement: entries.map((entry, i) => ({
-        "@type": "ListItem",
-        position: i + 1,
-        name: entry.title,
-        url: absoluteUrl(`/work/${entry.slug}`),
-      })),
-    },
   };
 }
 

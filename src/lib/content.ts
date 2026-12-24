@@ -278,7 +278,6 @@ export function getPreviewWork(n: number = PREVIEW_SIZE): WorkEntry[] {
   return loadWork().slice(0, n);
 }
 
-
 /** Every year that has at least one entry, newest first. Backs the filter chips. */
 export function getAllYears(): number[] {
   return [
@@ -288,11 +287,7 @@ export function getAllYears(): number[] {
 
 /** R10.2 — only types that actually occur, so no chip ever returns nothing. */
 export function getAllTypes(): WorkEntry["type"][] {
-  const order: WorkEntry["type"][] = [
-    "project",
-    "competition",
-    "activity",
-  ];
+  const order: WorkEntry["type"][] = ["project", "competition", "activity"];
   const present = new Set(loadWork().map((entry) => entry.type));
   return order.filter((type) => present.has(type));
 }

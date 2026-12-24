@@ -14,12 +14,14 @@ export function Retrospective({ children }: { children: string }) {
   return (
     <section
       aria-labelledby="retrospective-heading"
-      className="flex flex-col gap-s-4"
+      className="flex flex-col gap-s-8"
     >
       <SectionHeading id="retrospective-heading">Retrospective</SectionHeading>
       {/* Italic is the change of voice, not decoration: this is the only place
           on the page where the author argues against their own work (E5). */}
-      <p className="text-step-1 max-w-[var(--measure)] italic">{children}</p>
+      <p data-reveal className="text-step-1 max-w-[var(--measure)] italic">
+        {children}
+      </p>
     </section>
   );
 }

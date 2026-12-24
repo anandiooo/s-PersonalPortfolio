@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
-import { fontMono, fontSans } from "@/lib/fonts";
+import { Splash } from "@/components/layout/Splash";
+import { fontSans } from "@/lib/fonts";
 import { site } from "@site";
 
 import "@/styles/globals.css";
@@ -23,7 +24,7 @@ export const metadata: Metadata = {
   // R31.1 — the site title, from site.config.ts. A plain string rather than
   // `{ default, template }`: with no template, a page that sets a title of its
   // own replaces this one outright instead of being wrapped in it, so
-  // `/work/chiro` is titled "Chiro" and not "Chiro | Anandhio Varistama". `/`
+  // `/chiro` is titled "Chiro" and not "Chiro | Anandhio Varistama". `/`
   // sits in this layout's own segment, so it takes this value directly.
   title: site.title,
   description: `${site.role}, ${site.focus}.`,
@@ -36,7 +37,16 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${fontSans.variable} ${fontMono.variable} h-full antialiased`}
+      // v4.9 — Next.js 16 no longer turns smooth scrolling off during a route
+      // change (see its version-16 upgrade guide). Without this, opening a
+      // case study from halfway down `/` smooth-scrolls to the top *after*
+      // the page swaps, which drags the page and breaks the cover morph:
+      // React only morphs elements that are on screen when it measures them.
+      // With it, route changes jump instantly and in-page anchors stay smooth.
+      data-scroll-behavior="smooth"
+      // The splash script sets `data-splash` before hydration.
+      suppressHydrationWarning
+      className={`${fontSans.variable} h-full antialiased`}
     >
       <body className="bg-bg text-text flex min-h-dvh flex-col">
         {/*
@@ -51,6 +61,16 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         >
           Skip to content
         </a>
+
+        <script
+          // Splash once per session: this runs before the splash below is
+          // painted. A repeat load in the same tab marks <html> so CSS hides
+          // it; storage blocked or JS off just means the splash plays.
+          dangerouslySetInnerHTML={{
+            __html: `try{if(sessionStorage.getItem("splash-seen"))document.documentElement.dataset.splash="seen";else sessionStorage.setItem("splash-seen","1")}catch(e){}`,
+          }}
+        />
+        <Splash />
 
         {children}
       </body>

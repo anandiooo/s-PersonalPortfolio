@@ -18,7 +18,8 @@ describe("getAllWork", () => {
       const curr = all[i];
       const diff = monthIndex(prev.startDate) - monthIndex(curr.startDate);
       expect(diff).toBeGreaterThanOrEqual(0);
-      if (diff === 0) expect(prev.slug.localeCompare(curr.slug)).toBeLessThan(0);
+      if (diff === 0)
+        expect(prev.slug.localeCompare(curr.slug)).toBeLessThan(0);
     }
   });
 });

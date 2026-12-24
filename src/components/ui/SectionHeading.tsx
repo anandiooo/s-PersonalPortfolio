@@ -10,10 +10,14 @@ import type { ReactNode } from "react";
  * peers, not a sequence, and the HIG skill's craft lens names "01 / 02 / 03
  * markers on content that isn't a sequence" as a template marker: numbering
  * should say something true about the content (design-principles.md ›
- * Simplicity). Trajectory's years are the one real sequence on the page.
+ * Simplicity).
  *
  * Server component, no client JS (§25). `id` is required because every caller
  * references it from `aria-labelledby` on the enclosing section.
+ *
+ * v4.7 — `data-reveal`: every section heading rises in when it is scrolled to
+ * (see RevealObserver). Callers therefore never put `data-reveal` on a block
+ * that contains one, or the heading would animate twice.
  */
 export function SectionHeading({
   id,
@@ -37,7 +41,7 @@ export function SectionHeading({
   const Heading = level === 2 ? "h2" : "h3";
 
   return (
-    <div className="flex flex-wrap items-baseline gap-s-4">
+    <div data-reveal className="flex flex-wrap items-baseline gap-s-4">
       <Heading
         id={id}
         className={[
@@ -51,7 +55,12 @@ export function SectionHeading({
       </Heading>
 
       {rule ? (
-        <span aria-hidden="true" className="bg-border h-px min-w-s-8 flex-1" />
+        // `data-rule` — the hairline draws out from the heading as it rises (§27).
+        <span
+          aria-hidden="true"
+          data-rule
+          className="bg-border h-px min-w-s-8 flex-1"
+        />
       ) : null}
     </div>
   );

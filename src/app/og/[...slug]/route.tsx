@@ -13,10 +13,10 @@ import { site } from "@site";
  *
  * Why `[...slug]` and not the literal `[slug]` in §23:
  * `src/lib/metadata.ts` points every page at an OG image mirroring its own path
- * (`/work/weruh` → `/og/work/weruh`), so the segment spans a slash. A
- * single-segment `[slug]` would force either a flattened naming scheme
- * (`/og/weruh`) or a second source of truth for image URLs. This keeps the OG
- * URL a pure function of the page URL. Deviation flagged in the M8 report.
+ * (`/weruh` → `/og/weruh`; it was `/work/weruh` → `/og/work/weruh` before
+ * v4.6 moved case studies to the root). The catch-all keeps the OG URL a pure
+ * function of the page URL whatever depth a route has. Deviation flagged in
+ * the M8 report.
  *
  * Like the case-study route, only known paths are prerendered (R7.1 / R7.2):
  * `dynamicParams = false` means an unlisted slug 404s rather than rendering at

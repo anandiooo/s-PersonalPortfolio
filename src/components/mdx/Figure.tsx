@@ -25,7 +25,8 @@ export function Figure({
   return (
     // R15.2 — a broken image degrades to the placeholder colour rather than the
     // browser's broken-image icon. The surface tint is what shows through.
-    <figure className="bg-surface rounded-[var(--radius)]">
+    // §27 — reveals on scroll, on its own inside the narrative.
+    <figure data-reveal className="bg-surface rounded-[var(--radius)]">
       <Image
         src={src}
         alt={alt}

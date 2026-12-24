@@ -4,7 +4,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
-
 /**
  * Site navigation — SRS §8.1, R8.4, R8.5, R8.6, R8.7, R28.7, and R8.13 (v3.0).
  *
@@ -23,9 +22,9 @@ import { useEffect, useState } from "react";
  * Still a client component. It was one for R8.6 (marking the active route), and
  * it still is — the active state is now a *section* rather than a route, so the
  * scroll-spy lives here rather than in a component of its own. That is
- * deliberate: R25.1 budgets three client components on `/` and the archive
- * section spends the last of them, so a separate ScrollSpy component would
- * break the budget to do what is twenty lines here.
+ * deliberate: R25.1 budgets client components on `/` (this and
+ * `RevealObserver` are the two), and a separate ScrollSpy component would
+ * spend one to do what is twenty lines here.
  *
  * R29.8 — the links are anchors. With JavaScript disabled they still jump; only
  * the active-state highlight is lost, which is the correct thing to degrade.
@@ -47,11 +46,10 @@ import { useEffect, useState } from "react";
  * That is the one nav list doing two jobs, rather than a second list that has
  * to be kept in step with this one.
  */
-const NAV = [
-  { id: "home", label: "Home" },
-  { id: "work", label: "Work" },
-  { id: "about", label: "About" },
-] as const;
+// v5 — the items are the story's chapters (`site.story.chapters`), passed in
+// by `(site)/layout.tsx` so the order lives in one place and the whole site
+// config is not shipped to the client.
+type NavItem = { id: string; label: string };
 
 /**
  * The bar's own height, `min-h-12` (48px). The spy band starts below it so a
@@ -62,9 +60,12 @@ const HEADER_PX = 48;
 
 export function Header({
   titles,
+  nav: NAV,
 }: {
   /** slug → title for every case study, from the server layout. */
   titles: Record<string, string>;
+  /** The chapters, in reading order. */
+  nav: NavItem[];
 }) {
   const pathname = usePathname();
   const isHome = pathname === "/";
@@ -106,16 +107,29 @@ export function Header({
     if (sections.length === 0) return;
 
     let frame = 0;
-    const line = HEADER_PX + 4; // the active line, just under the bar
 
     const read = () => {
       frame = 0;
+      // The active line sits a third of the way down the window. It used to
+      // sit just under the bar (52px), but a nav click lands a section at its
+      // `scroll-margin-top` (64px), below that line, so the section before it
+      // stayed lit. A third down also lights a section once it fills the view.
+      const line = Math.max(HEADER_PX + 24, window.innerHeight / 3);
+
       // The last section whose top has reached the line. Default to the first,
       // so the top of the page lights Home.
       let current = sections[0].id;
       for (const section of sections) {
         if (section.getBoundingClientRect().top <= line) current = section.id;
       }
+
+      // At the end of the page the last section may be too short to ever
+      // reach the line; scrolled to the bottom, it is the one being read.
+      const atBottom =
+        window.innerHeight + window.scrollY >=
+        document.documentElement.scrollHeight - 2;
+      if (atBottom) current = sections[sections.length - 1].id;
+
       setTracked({ path: pathname, id: current });
     };
 
@@ -131,11 +145,11 @@ export function Header({
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
     };
-  }, [isHome, pathname]);
+  }, [isHome, pathname, NAV]);
 
   /**
-   * On a case study the Work item gains the entry's title: Home  Work / Chiro
-   * About. The title comes from `titles`, built on the server in
+   * On a case study the Work item gains the entry's title:
+   * Hello · About · Approach · Work / Chiro · Contact. The title comes from `titles`, built on the server in
    * `(site)/layout.tsx`, so it is in the prerendered HTML and never flashes in
    * after hydration (and still shows with JavaScript disabled).
    */
@@ -145,12 +159,17 @@ export function Header({
   return (
     <nav
       aria-label="Main"
+      // §27 page transition — the bar is named so it stays put while the page
+      // under it fades (see `::view-transition-*(site-header)` in globals.css).
+      style={{ viewTransitionName: "site-header" }}
       // R8.4 — sticky top bar; the site's single translucency. v4.0: 95% fill
       // keeps labels above 4.5:1 over dark content, and Reduce Transparency /
       // Increase Contrast get an opaque bar (liquid-glass.md, accessibility.md).
       className="bg-bg/95 border-border reduce-transparency:bg-bg reduce-transparency:backdrop-blur-none contrast-more:bg-bg contrast-more:backdrop-blur-none sticky top-0 z-50 border-b backdrop-blur"
     >
-      <ul className="mx-auto flex w-full max-w-[var(--page)] flex-wrap items-stretch justify-center gap-s-1 px-s-6">
+      {/* Six chapters do not fit a phone's width in one row, so the list
+          scrolls sideways there instead of wrapping into a taller bar. */}
+      <ul className="mx-auto flex w-full max-w-[var(--page)] items-stretch justify-start gap-s-1 overflow-x-auto px-s-6 whitespace-nowrap [scrollbar-width:none] sm:justify-center [&::-webkit-scrollbar]:hidden">
         {NAV.map((item) => {
           // On `/` an in-page anchor; off `/` the same anchor on the home
           // route. Work has no route of its own (v4.6), so it is always `#work`.
@@ -161,17 +180,22 @@ export function Header({
           const active = isHome
             ? activeSection === item.id
             : !caseStudyTitle &&
-              (pathname === `/${item.id}` || pathname.startsWith(`/${item.id}/`));
+              (pathname === `/${item.id}` ||
+                pathname.startsWith(`/${item.id}/`));
 
           const className = [
             // Shorter bar, smaller labels — the original design restored.
             "flex min-h-12 items-center px-s-3",
-            "text-step-n1 no-underline transition-colors duration-200 ease-out",
+            "text-step-n1 transition-colors duration-200 ease-out",
             // Weight and underline carry the active state, never colour alone
-            // (R29.9).
+            // (R29.9). v4.7 — every item carries the underline and only its
+            // colour changes, so the indicator fades between items as the
+            // scroll-spy moves instead of jumping. Forced colours repaint a
+            // transparent underline, so there the inactive items drop it.
+            "underline decoration-2 underline-offset-4",
             active
-              ? "text-text font-semibold underline decoration-2 underline-offset-4"
-              : "text-text-muted hover:text-text",
+              ? "text-text font-semibold decoration-current"
+              : "text-text-muted hover:text-text decoration-transparent forced-colors:no-underline",
           ].join(" ");
 
           const link = isHome ? (
@@ -196,7 +220,10 @@ export function Header({
             return (
               <li key={item.id} className="flex items-center gap-s-1">
                 {link}
-                <span className="text-text-muted text-step-n1" aria-hidden="true">
+                <span
+                  className="text-text-muted text-step-n1"
+                  aria-hidden="true"
+                >
                   /
                 </span>
                 <span

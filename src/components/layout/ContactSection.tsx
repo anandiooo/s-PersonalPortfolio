@@ -32,6 +32,7 @@ import { site } from "@site";
 export function ContactSection({
   id,
   note,
+  sectionId,
 }: {
   /** Referenced by the section's `aria-labelledby`. */
   id: string;
@@ -41,19 +42,25 @@ export function ContactSection({
    * offer.
    */
   note?: ReactNode;
+  /** The anchor id, on `/` where this is the story's last chapter. */
+  sectionId?: string;
 }) {
   return (
-    <section aria-labelledby={id} className="flex flex-col gap-s-8">
-      <div className="flex flex-col gap-s-6">
-        <SectionHeading id={id}>
-          {site.contact.headline}
-        </SectionHeading>
-        <p className="text-text-muted max-w-[var(--measure)]">
-          {note ?? site.contact.body}
-        </p>
-      </div>
+    // v4.9 — one gap, s-8, from the heading down: the same step every section
+    // on the site uses between its heading and its blocks.
+    <section
+      id={sectionId}
+      aria-labelledby={id}
+      className="flex flex-col gap-s-8"
+    >
+      <SectionHeading id={id}>{site.contact.headline}</SectionHeading>
+      <p data-reveal className="text-text-muted max-w-[var(--measure)]">
+        {note ?? site.contact.body}
+      </p>
 
-      <ContactActions emphasis />
+      <div data-reveal>
+        <ContactActions emphasis />
+      </div>
     </section>
   );
 }

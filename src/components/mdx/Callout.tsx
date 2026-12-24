@@ -15,7 +15,11 @@ export function Callout({
   label?: string;
 }) {
   return (
-    <aside className="border-text my-s-8 rounded-[var(--radius)] border-l-2 bg-surface px-s-4 py-s-3">
+    // §27 — reveals on scroll, on its own inside the narrative.
+    <aside
+      data-reveal
+      className="border-text my-s-8 rounded-[var(--radius)] border-l-2 bg-surface px-s-4 py-s-3"
+    >
       {label ? (
         <p className="text-text-muted mb-s-2 font-mono text-step-n1 tracking-wide uppercase">
           {label}

@@ -66,6 +66,16 @@
   --s-40: 10rem;
   --s-48: 12rem;
 
+  /* v4.9 — the page rhythm, one value per tier, used by every route so the
+     gaps no longer differ from page to page (docs/status.md):
+       --space-page     top of every page's content
+       --space-section  between the sections of a page, and before the footer
+     Inside a section the tiers are Tailwind steps: s-8 from a heading to its
+     content and between blocks, s-4 inside a block. The section gap is fluid:
+     6rem on a phone, 8rem from about 1080px up. */
+  --space-page: var(--s-16);
+  --space-section: clamp(6rem, 4.5rem + 4vw, 8rem);
+
   --radius: 8px;
   /* Capsule radius for interactive targets only — buttons, chips, badges
      (§26.1, amended v2.1). Surfaces keep --radius. Rounding only what fingers
@@ -113,26 +123,16 @@
   --color-accent: var(--accent);
 
   /*
-    Apple's San Francisco first, self-hosted Inter as the fallback.
+    Inter everywhere — a single self-hosted family (R26.3).
 
-    `-apple-system` / `BlinkMacSystemFont` resolve to the real SF Pro text face
-    that already ships with macOS, iOS and iPadOS — so Apple-device visitors see
-    genuine San Francisco with zero files shipped and no licence issue. Apple's
-    SF licence only permits use on Apple platforms, so the fonts are deliberately
-    NOT downloaded or self-hosted; this keyword is the only legal way to render
-    them on the open web, and it is how Apple's own marketing pages do it.
-
-    Everyone else (Windows, Android, Linux) falls through to Inter, which is
-    self-hosted by next/font and chosen precisely as an SF-alike, so the site
-    stays consistent. R26.4 (no runtime font request) still holds: the system
-    faces are already installed and Inter is bundled at build time. R26.3 (max
-    two families) also holds — one sans stack plus the mono, not a third family.
+    Inter is downloaded and self-hosted by next/font and bundled at build time,
+    so R26.4 (no runtime font request) holds. `system-ui` / `sans-serif` are
+    only the fallback stack used before Inter loads.
   */
-  --font-sans:
-    -apple-system, BlinkMacSystemFont, var(--font-inter), system-ui, sans-serif;
-  /* SF Mono is licensed the same way: `ui-monospace` resolves to SF Mono on
-     Apple platforms, JetBrains Mono self-hosted everywhere else. */
-  --font-mono: ui-monospace, var(--font-jetbrains-mono), monospace;
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  /* The `font-mono` utility still exists in the markup; it now resolves to the
+     same Inter family so the whole site renders in one font. */
+  --font-mono: var(--font-inter), system-ui, sans-serif;
 
   --text-step-n1: var(--step--1);
   --text-step-0: var(--step-0);
@@ -155,6 +155,9 @@
   --spacing-s-32: var(--s-32);
   --spacing-s-40: var(--s-40);
   --spacing-s-48: var(--s-48);
+  /* v4.9 — `pt-page`, `gap-section`, `pb-section` … */
+  --spacing-page: var(--space-page);
+  --spacing-section: var(--space-section);
 }
 
 /* ============================================================================
@@ -174,6 +177,34 @@
        what makes this safe to turn on: a reader who has asked for less motion
        gets the instant jump they asked for. */
     scroll-behavior: smooth;
+
+    /* v5 — a minimalist page scrollbar. Firefox gets the thin variant in the
+       token colours; WebKit/Chromium is styled below. A thin, muted bar that
+       reads as part of the page rather than the OS chrome. */
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in oklch, var(--text-muted) 55%, transparent) transparent;
+  }
+
+  /* WebKit/Chromium: a slim track-less thumb that darkens on hover. The
+       carousel and nav opt out of scrollbars entirely with their own rules;
+       this is only the main document scrollbar. */
+  ::-webkit-scrollbar {
+    width: 11px;
+    height: 11px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background-color: color-mix(in oklch, var(--text-muted) 55%, transparent);
+    border: 3px solid var(--bg);
+    border-radius: var(--radius-pill);
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: var(--text-muted);
   }
 
   /* v3.0 — an anchor target must clear the sticky bar (R8.4). Without this, a
@@ -189,6 +220,11 @@
   }
 
   body {
+    /* Copy deterrent (owner request, v5): text cannot be selected, so it
+       cannot be copied with the mouse or Ctrl+A / Ctrl+C. A deterrent only:
+       view-source, devtools and reader mode still expose everything. */
+    -webkit-user-select: none;
+    user-select: none;
     background-color: var(--bg);
     color: var(--text);
     font-family: var(--font-sans);
@@ -221,6 +257,12 @@
 
   p {
     text-wrap: pretty;
+  }
+
+  /* Download deterrent: images cannot be dragged out to the desktop. The
+     right-click "Save image" menu is blocked in RevealObserver. */
+  img {
+    -webkit-user-drag: none;
   }
 
   /* R29.3 — every interactive element is keyboard reachable with a visible
@@ -267,6 +309,14 @@
 
   .prose > * + * {
     margin-top: var(--s-4);
+  }
+
+  /* v4.9 — the first block never carries a top margin, so a heading sits the
+     same s-8 above a prose body as above any other content. (`.prose p`
+     below would otherwise push the first paragraph down by s-6, which is what
+     About's old negative-margin fix was cancelling.) */
+  .prose > :first-child {
+    margin-top: 0;
   }
 
   /* The section headings of a case study body. Set a full step above body copy
@@ -368,6 +418,8 @@
     text-decoration-color: var(--accent);
     text-decoration-thickness: 1.5px;
     text-underline-offset: 3px;
+    /* §27 hover CSS, the same 200ms as every other link on the site. */
+    transition: color 200ms ease-out;
   }
 
   .prose a:hover {
@@ -380,30 +432,304 @@
 }
 
 /* ============================================================================
-   Scroll reveal — SRS §27
-   Reveal only hides content when scripting is actually available. Without JS
-   the media query does not match and everything is visible, which is what
-   R29.8 ("full content available with JavaScript disabled") requires. A plain
-   `opacity: 0` default would render a blank page when JS fails (R15.3).
+   Motion — SRS §27 (v4.7, strengthened in v4.9 at the owner's request)
+   One vocabulary for every entrance: fade in from a soft blur while rising
+   24px, 700ms on ease-out-expo, staggered 90ms. Only opacity, transform and a
+   small blur animate, so nothing reflows. v4.9 runs longer and travels further
+   than R27.1's 150–250ms; the departure is recorded in docs/status.md.
    ========================================================================= */
+:root {
+  /* ease-out-expo: the element moves at once and then settles slowly, which
+     is what makes a long entrance read as smooth rather than slow. */
+  --ease-out-strong: cubic-bezier(0.16, 1, 0.3, 1);
+  /* For things already on screen that move (the morph): accelerate, then brake. */
+  --ease-in-out-strong: cubic-bezier(0.65, 0, 0.35, 1);
+  --motion-enter: 700ms;
+  --motion-rise: 24px;
+}
+
+/* Text and blocks. The blur is kept light (2px since v5) (well under the 20px Safari limit). */
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--motion-rise));
+    filter: blur(2px);
+  }
+}
+
+/* Cards travel a little further and grow from 96% (never from 0). */
+@keyframes rise-in-card {
+  from {
+    opacity: 0;
+    transform: translateY(40px) scale(0.96);
+    filter: blur(2px);
+  }
+}
+
+/* Photographs come into focus: a slow zoom out of a light blur. */
+@keyframes focus-in {
+  from {
+    opacity: 0;
+    transform: scale(1.06);
+    filter: blur(4px);
+  }
+}
+
+@keyframes draw-x {
+  from {
+    transform: scaleX(0);
+  }
+}
+
 @layer components {
-  .reveal {
-    /* R27.1 — 150–250ms, ease-out. */
-    transition:
-      opacity 200ms ease-out,
-      transform 200ms ease-out;
+  /* First paint. CSS-only, so it also runs with JavaScript off and never waits
+     for hydration. `backwards` holds the start state through the delay, then
+     hands the element back to its own styles. The LCP candidates (hero name,
+     portrait, case-study title and cover) keep a 0ms delay. */
+  .enter {
+    animation: rise-in var(--motion-enter) var(--ease-out-strong) backwards;
+    animation-delay: var(--enter-delay, 0ms);
   }
 
-  @media (scripting: enabled) {
-    .reveal {
-      opacity: 0;
-      /* 8px, per §27 */
-      transform: translateY(8px);
+  .enter-image {
+    animation: focus-in 1100ms var(--ease-out-strong) backwards;
+    animation-delay: var(--enter-delay, 0ms);
+  }
+
+  /* After the first client navigation the page transition (below) is what
+     brings a new page in, so the first-paint cascade stands down rather than
+     playing a second entrance inside the first. `RevealObserver` sets the flag
+     just before the router swaps the page. */
+  :root[data-nav="client"] :is(.enter, .enter-image) {
+    animation: none;
+  }
+
+  /* Scroll reveal. `RevealObserver` only sets `data-reveal-state` on elements
+     that were below the fold when it ran, so the server HTML, a no-JS visit
+     and anything already on screen are never hidden (R15.3, R29.8). */
+  [data-reveal-state="pending"] {
+    opacity: 0;
+  }
+
+  [data-reveal-state="shown"] {
+    animation: rise-in var(--motion-enter) var(--ease-out-strong) backwards;
+    animation-delay: var(--reveal-delay, 0ms);
+  }
+
+  [data-reveal="card"][data-reveal-state="shown"] {
+    animation-name: rise-in-card;
+  }
+
+  [data-reveal="image"][data-reveal-state="shown"] {
+    animation: focus-in 1100ms var(--ease-out-strong) backwards;
+    animation-delay: var(--reveal-delay, 0ms);
+  }
+
+  /* The hairline beside each section heading draws out across the column
+     while the heading rises, and inherits its heading's delay. */
+  [data-reveal-state="shown"] [data-rule] {
+    animation: draw-x 1000ms var(--ease-out-strong) backwards;
+    animation-delay: calc(var(--reveal-delay, 0ms) + 120ms);
+    transform-origin: left;
+  }
+
+  /* A disclosure's content rises in when it opens, 90ms apart. */
+  details[open] > [data-open-stagger] > * {
+    animation: rise-in-card var(--motion-enter) var(--ease-out-strong) backwards;
+  }
+
+  details[open] > [data-open-stagger] > :nth-child(2) {
+    animation-delay: 90ms;
+  }
+
+  details[open] > [data-open-stagger] > :nth-child(3) {
+    animation-delay: 180ms;
+  }
+
+  details[open] > [data-open-stagger] > :nth-child(4) {
+    animation-delay: 270ms;
+  }
+
+  details[open] > [data-open-stagger] > :nth-child(n + 5) {
+    animation-delay: 360ms;
+  }
+
+  /* R27.4 — every entrance above is switched off, not shortened. */
+  @media (prefers-reduced-motion: reduce) {
+    .enter,
+    .enter-image,
+    [data-reveal-state="shown"],
+    [data-reveal="card"][data-reveal-state="shown"],
+    [data-reveal="image"][data-reveal-state="shown"],
+    [data-reveal-state="shown"] [data-rule],
+    details[open] > [data-open-stagger] > * {
+      animation: none;
     }
 
-    .reveal[data-revealed="true"] {
+    [data-reveal-state="pending"] {
       opacity: 1;
-      transform: none;
     }
   }
+
+  /* Paper has no scroll position: print everything. */
+  @media print {
+    [data-reveal-state="pending"] {
+      opacity: 1;
+    }
+  }
+}
+
+/* ============================================================================
+   Page transition and morph — SRS §27 ("View Transitions API")
+   Driven by React's <ViewTransition> on each page's <main>, and by named
+   pairs that exist on both pages: a work card's cover and title on `/` are
+   the same elements as the case study's cover and title, so the browser
+   morphs one into the other. Only runs on a client navigation.
+
+   Everything shares one clock: the old page leaves in 220ms, the new one
+   arrives over 500ms after a 100ms beat, and the morph travels for 600ms on
+   ease-in-out (it is movement between two places on screen, not an
+   entrance).
+   ========================================================================= */
+::view-transition-old(.page) {
+  animation: 220ms ease-out both page-out;
+}
+
+::view-transition-new(.page) {
+  animation: 500ms var(--ease-out-strong) 100ms both page-in;
+}
+
+@keyframes page-out {
+  to {
+    opacity: 0;
+    transform: translateY(-12px);
+    filter: blur(2px);
+  }
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+    filter: blur(2px);
+  }
+}
+
+/* The morph: the group moves and resizes; mid-flight a light blur hides the
+   pixel interpolation between the two snapshots. */
+::view-transition-group(.morph),
+::view-transition-group(.morph-text) {
+  animation-duration: 600ms;
+  animation-timing-function: var(--ease-in-out-strong);
+}
+
+::view-transition-image-pair(.morph) {
+  animation: 600ms var(--ease-in-out-strong) both morph-blur;
+}
+
+/* Text keeps its height and lets the width follow, so a title scales rather
+   than stretches on its way from card size to page size. */
+::view-transition-old(.morph-text),
+::view-transition-new(.morph-text) {
+  height: 100%;
+  width: auto;
+  animation-duration: 600ms;
+  animation-timing-function: var(--ease-in-out-strong);
+}
+
+@keyframes morph-blur {
+  40% {
+    filter: blur(1.5px);
+  }
+}
+
+/* The bar is the reader's anchor: it does not move or fade with the page. */
+::view-transition-group(site-header) {
+  animation: none;
+  z-index: 100;
+}
+
+::view-transition-old(site-header) {
+  display: none;
+}
+
+::view-transition-new(site-header) {
+  animation: none;
+}
+
+/* Clicks during the transition still reach the live page. */
+::view-transition {
+  pointer-events: none;
+}
+
+/* R27.4 — the global `*` rule does not reach these pseudo-elements, so they
+   get their own. With reduced motion the page swaps instantly. The class
+   selectors are listed explicitly because a class outranks `(*)`. */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  ::view-transition-group(*),
+  ::view-transition-image-pair(*),
+  ::view-transition-old(.page),
+  ::view-transition-new(.page),
+  ::view-transition-group(.morph),
+  ::view-transition-group(.morph-text),
+  ::view-transition-image-pair(.morph),
+  ::view-transition-old(.morph-text),
+  ::view-transition-new(.morph-text) {
+    animation: none;
+  }
+}
+
+/* ============================================================================
+   Splash screen — see components/layout/Splash.tsx.
+   Timeline: "hi there" rises in letter by letter (60ms apart, 0–1.0s), holds,
+   then the layer slides up like a curtain while the
+   text drifts up and fades (1.6–2.2s). `forwards` leaves the layer off
+   screen and `visibility: hidden`, so it never covers anything afterwards.
+   ========================================================================= */
+.splash {
+  animation: splash-curtain 600ms var(--ease-in-out-strong) 1600ms forwards;
+}
+
+.splash > p {
+  animation: splash-text-out 500ms var(--ease-in-out-strong) 1550ms forwards;
+}
+
+.splash-letter {
+  animation: splash-letter 600ms var(--ease-out-strong) backwards;
+  animation-delay: calc(var(--i) * 60ms);
+}
+
+@keyframes splash-letter {
+  from {
+    opacity: 0;
+    transform: translateY(0.6em) rotate(8deg);
+    filter: blur(3px);
+  }
+}
+
+@keyframes splash-text-out {
+  to {
+    opacity: 0;
+    transform: translateY(-40px);
+  }
+}
+
+@keyframes splash-curtain {
+  to {
+    transform: translateY(-100%);
+    visibility: hidden;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .splash {
+    display: none;
+  }
+}
+
+/* Already played in this session (set by the inline script in layout.tsx). */
+:root[data-splash="seen"] .splash {
+  display: none;
 }
