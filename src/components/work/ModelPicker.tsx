@@ -11,13 +11,21 @@ function show(value: number | null, unit: string) {
  * The models that were tried, their scores, and the one that was picked.
  * Native radio buttons and CSS do the switching, so it adds no client JS.
  */
-export function ModelPicker({ models, id }: { models: Models; id: string }) {
+export function ModelPicker({
+  models,
+  id,
+  labelledBy,
+}: {
+  models: Models;
+  id: string;
+  /** The heading above it, which asks the question. */
+  labelledBy: string;
+}) {
   const options = models.options.filter((o) => showMocks || !o.mock);
   const choice = options.length > 1;
 
   return (
-    <fieldset className="picker">
-      <legend>{models.question}</legend>
+    <fieldset className="picker" aria-labelledby={labelledBy}>
       {choice ? (
         <div className="picker-options">
           {options.map((option, i) => (

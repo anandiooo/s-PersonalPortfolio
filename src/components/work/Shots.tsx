@@ -6,7 +6,7 @@ import type { WorkFrontmatter } from "@/lib/schema";
 export function Shots({ shots = [] }: { shots?: WorkFrontmatter["shots"] }) {
   if (shots.length === 0) return null;
   return (
-    <ul className="grid gap-s-6 sm:grid-cols-2">
+    <ul className="shots">
       {shots.map((shot) => (
         <li key={shot.caption}>
           <figure className="flex flex-col gap-s-2">

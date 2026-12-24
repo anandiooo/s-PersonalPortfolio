@@ -1,8 +1,5 @@
 import type { ComponentPropsWithoutRef } from "react";
 
-import { MetricGrid } from "@/components/work/MetricGrid";
-
-import { Callout } from "./Callout";
 import { Figure } from "./Figure";
 
 /**
@@ -77,8 +74,6 @@ export const mdxComponents = {
   ),
   a: MdxAnchor,
   img: MdxImage,
-  // Authored explicitly inside MDX:
+  // Written by name in the text. `Steps` is added per project.
   Figure,
-  Callout,
-  MetricGrid,
 };

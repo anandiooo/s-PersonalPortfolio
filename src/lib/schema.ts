@@ -12,9 +12,6 @@ import { z } from "zod";
  * is what catches typos before they silently do nothing.
  */
 
-/** §16.1 — one work type. The old project/experience split is a field, not a folder. */
-export const workTypeSchema = z.enum(["project", "competition", "activity"]);
-
 export const workStatusSchema = z.enum(["in-progress", "shipped", "archived"]);
 
 /** The playable versions in `src/components/toys/`. */
@@ -29,15 +26,6 @@ export const toySchema = z.enum([
 /** YYYY-MM */
 const yearMonth = z.string().regex(/^\d{4}-\d{2}$/, "expected YYYY-MM");
 
-const metricSchema = z.object({
-  label: z.string().min(1),
-  value: z.string().min(1),
-  /** v4.5 — optional baseline, rendered "from X" above the value (framing). */
-  from: z.string().min(1).optional(),
-  /** v4.5 — optional one-line "so what" under the number (annotation). */
-  note: z.string().min(1).optional(),
-});
-
 /**
  * §16.2 — competitions never get their own entry; they attach to the build.
  * R16.1 / R17.2 — if `event` is set, `eventNote` is mandatory: without it the
@@ -48,7 +36,6 @@ const contextSchema = z
     event: z.string().nullable(),
     eventNote: z.string().nullable(),
     placement: z.string().nullable(),
-    duration: z.string().nullable(),
   })
   .strict()
   .refine((c) => !(c.event && !c.eventNote), {
@@ -130,7 +117,6 @@ export const workSchema = z
     /** True once the owner has checked every claim. False blocks a live build. */
     checked: z.boolean(),
 
-    type: workTypeSchema,
     category: z.string().min(1),
     status: workStatusSchema,
 
@@ -152,12 +138,8 @@ export const workSchema = z
     teamSize: z.number().int().positive(),
     contribution: z.string().min(1),
 
-    outcome: z.string().optional(),
-    metrics: z.array(metricSchema).optional(),
-
+    /** The competition it was built for. */
     context: contextSchema.optional(),
-
-    retrospective: z.string().optional(),
 
     /** A project shows its toy, or a cover picture when it has no toy. */
     toy: toySchema.optional(),
@@ -167,9 +149,21 @@ export const workSchema = z
 
     /** The people it helps, starting with "For". */
     madeFor: z.string().startsWith("For ").max(70),
+
+    /** How it works, in order. Shown where the text says <Steps />. */
+    steps: z
+      .array(
+        z
+          .object({
+            name: z.string().min(1).max(14),
+            text: z.string().min(1).max(80),
+          })
+          .strict(),
+      )
+      .min(3)
+      .max(6)
+      .optional(),
     models: modelsSchema.optional(),
-    /** What it gets wrong. */
-    limits: z.array(z.string().min(1)).optional(),
     /** Pictures of the app running. */
     shots: z
       .array(
@@ -209,7 +203,6 @@ export const aboutSchema = z
   })
   .strict();
 
-export type WorkType = z.infer<typeof workTypeSchema>;
 export type WorkStatus = z.infer<typeof workStatusSchema>;
 export type WorkFrontmatter = z.infer<typeof workSchema>;
 export type ToyName = z.infer<typeof toySchema>;

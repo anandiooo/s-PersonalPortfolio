@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 
-import { getAllWork, toArchiveItem } from "./content.ts";
 import { isPlaceholderHref, linkLabel, visibleLinks } from "./links.ts";
 
 describe("isPlaceholderHref", () => {
@@ -33,14 +32,5 @@ describe("linkLabel", () => {
   it("maps known keys and capitalises unknown ones", () => {
     expect(linkLabel("github")).toBe("See the code");
     expect(linkLabel("slides")).toBe("Slides");
-  });
-});
-
-describe("toArchiveItem", () => {
-  it("never carries placeholder links", () => {
-    for (const entry of getAllWork()) {
-      const hrefs = Object.values(toArchiveItem(entry).links) as string[];
-      expect(hrefs.some((href) => isPlaceholderHref(href))).toBe(false);
-    }
   });
 });

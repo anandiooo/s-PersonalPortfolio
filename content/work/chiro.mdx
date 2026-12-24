@@ -3,7 +3,6 @@ title: "Chiro"
 slug: "chiro"
 order: 5
 checked: false
-type: "project"
 category: "AI agents"
 status: "in-progress"
 startDate: "2026-09"
@@ -15,15 +14,13 @@ role: "I designed and built all of it."
 teamSize: 1
 contribution: "I designed and built the agent, its tools and permission checks, the API and the tests."
 madeFor: "For myself, to keep track of money, deadlines and grades"
-limits:
-  - "It has never run against a live database, only against its tests."
-  - "The language model is faked in those tests, so I can’t say yet which one works best."
-  - "There is no interface yet beyond Telegram and the API."
-context:
-  event: null
-  eventNote: null
-  placement: null
-  duration: null
+steps:
+  - { name: "Understand", text: "Work out what you want." }
+  - { name: "Plan", text: "Choose the steps." }
+  - { name: "Check", text: "Make sure it is allowed." }
+  - { name: "Run", text: "Let the tools do the work." }
+  - { name: "Verify", text: "Look at the result again." }
+  - { name: "Reply", text: "Answer with what the database says." }
 toy: "wallet"
 technologies: ["Python", "FastAPI", "PostgreSQL", "Telegram"]
 links:
@@ -36,9 +33,17 @@ Ask a chatbot for your balance and it may answer confidently and wrongly. For mo
 
 ## How it works
 
-One rule runs through Chiro: the database is the source of truth, and the language model is only the interface. The agent works out what you want, plans the steps, checks permissions, runs its tools, verifies the result, then replies. The number always comes from the database.
+One rule runs through Chiro: the database is the source of truth, and the language model is only the interface.
+
+<Steps />
 
 The model can never write its own database queries or skip a permission check, and every change is logged.
+
+## What it can’t do yet
+
+- It has never run against a live database, only against its tests.
+- The language model is faked in those tests, so I can’t say yet which one works best.
+- There is no interface yet beyond Telegram and the API.
 
 ## Where it stands
 

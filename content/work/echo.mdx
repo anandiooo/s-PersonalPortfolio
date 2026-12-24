@@ -3,7 +3,6 @@ title: "echo"
 slug: "echo"
 order: 1
 checked: false
-type: "project"
 category: "Voice cloning"
 status: "in-progress"
 startDate: "2026-12"
@@ -15,6 +14,11 @@ role: "I built the web app, the API and the live transcription."
 teamSize: 5
 contribution: "I built the web app, the API with its job queue, the live transcription, and the part that lets seven voice models run and be compared in one place."
 madeFor: "For lecturers who lose hours to voice-over"
+steps:
+  - { name: "Record", text: "20 to 30 seconds of the lecturer, once." }
+  - { name: "Learn", text: "A speaker encoder turns it into a voice fingerprint." }
+  - { name: "Speak", text: "The chosen model reads the typed text in that voice." }
+  - { name: "Score", text: "The result is scored before it is played." }
 models:
   question: "Which voice model should echo use?"
   test: "14 sentences in five voices, one run each, on an RTX 4060 laptop. For scale, two real clips of the same person score 0.64 on closeness."
@@ -36,15 +40,6 @@ models:
       by: "Trained by our team"
       values: [0.31, 6, 0.2]
       note: "Our own model speaks clearly but doesn’t sound like you yet, so we didn’t ship it. These scores are from before a fix on 13 December 2026."
-limits:
-  - "Our own models still don’t copy a voice well. The app says so, and uses a ready-made one."
-  - "Live transcription got 2.79% of words wrong on clean English recordings. Names and unusual words fail most, and noisy rooms aren’t tested yet."
-  - "The scores come from small tests, so close results could swap places in a bigger one."
-context:
-  event: null
-  eventNote: null
-  placement: null
-  duration: null
 toy: "echo"
 technologies: ["React", "TypeScript", "FastAPI", "PyTorch", "Whisper"]
 links:
@@ -57,10 +52,20 @@ Lecturers lose hours to voice-over. Every new or changed topic means recording, 
 
 ## How it works
 
-A speaker encoder turns the recording into a voice fingerprint. The chosen model reads the typed text in that voice, and the result is scored before it is played. The target laptop has 8 GB of graphics memory, so jobs run one at a time in a queue, and the page shows each stage with a cancel button.
+You record once. After that, typing is enough.
+
+<Steps />
+
+The target laptop has 8 GB of graphics memory, so jobs run one at a time in a queue, and the page shows each stage with a cancel button.
 
 While you record, Whisper transcribes the sentence again every half second and the page lights up the words you’ve read. On clean speech the words follow with a delay of 0.69 seconds (median), entirely on the laptop.
 
 ## The call I’d defend
 
 We trained our own voice models, and the ready-made one beat them. The app’s job is to sound like the lecturer, so it ships the model that does. Ours stay in the list, labelled, so anyone can compare.
+
+## What it gets wrong
+
+- Our own models still don’t copy a voice well. The app says so, and uses a ready-made one.
+- Live transcription got 2.79% of words wrong on clean English recordings. Names and unusual words fail most, and noisy rooms aren’t tested yet.
+- The scores come from small tests, so close results could swap places in a bigger one.

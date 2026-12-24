@@ -3,7 +3,6 @@ title: "AI Enfo"
 slug: "ai-enfo"
 order: 2
 checked: false
-type: "project"
 category: "Object detection"
 status: "archived"
 startDate: "2025-09"
@@ -15,15 +14,12 @@ role: "I trained the detector, then built the API and the web app around it."
 teamSize: 1
 contribution: "I trained the detector, built the Flask API around it, connected Gemini for the material and price estimates, and built the React interface."
 madeFor: "For anyone with a drawer of dead electronics"
-limits:
-  - "When it names something it is right about 7 times in 10, but it misses close to half of what is there."
-  - "In one test photo it found the laptop and the circuit board, but missed the old monitor and the phone."
-  - "Prices are Gemini’s estimates. Nobody has checked them against a real scrap dealer."
-context:
-  event: null
-  eventNote: null
-  placement: null
-  duration: null
+steps:
+  - { name: "Photo", text: "You take a picture of old electronics." }
+  - { name: "Find", text: "YOLOv8 draws a box around each device." }
+  - { name: "List", text: "Only the names and counts go on, not the photo." }
+  - { name: "Estimate", text: "Gemini estimates materials, a price range and what can be recycled." }
+  - { name: "Map", text: "It shows recycling centres nearby." }
 toy: "laptop"
 technologies: ["YOLOv8", "Gemini", "Flask", "React", "Three.js"]
 links:
@@ -36,9 +32,17 @@ Old electronics hold copper, gold and other materials worth recovering, but most
 
 ## How it works
 
-You upload a photo. YOLOv8 finds the devices and draws a box around each one. The list of devices, not the photo, then goes to Gemini, which estimates the materials, a price range in rupiah and how recyclable it all is. A map shows recycling centres nearby.
+A photo goes in. What is in it, and what it is worth, comes out.
+
+<Steps />
 
 Splitting the work this way keeps each model on the job it suits: the detector says what is there, and the language model explains what that means.
+
+## What it gets wrong
+
+- When it names something it is right about 7 times in 10, but it misses close to half of what is there.
+- In one test photo it found the laptop and the circuit board, but missed the old monitor and the phone.
+- Prices are Gemini’s estimates. Nobody has checked them against a real scrap dealer.
 
 ## What I’d do next
 

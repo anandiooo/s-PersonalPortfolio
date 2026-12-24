@@ -1,109 +1,55 @@
 import { MDXRemote } from "next-mdx-remote/rsc";
-import { ViewTransition } from "react";
 
 import { ContactSection } from "@/components/layout/ContactSection";
 import { mdxComponents } from "@/components/mdx/MDXComponents";
-import { CaseStudyHero } from "@/components/work/CaseStudyHero";
 import { ModelPicker } from "@/components/work/ModelPicker";
+import { Project } from "@/components/work/Project";
 import { Shots } from "@/components/work/Shots";
-import { Stage } from "@/components/work/Stage";
-import { ContributionBlock } from "@/components/work/ContributionBlock";
-import { MetricGrid } from "@/components/work/MetricGrid";
-import { Retrospective } from "@/components/work/Retrospective";
+import { Steps } from "@/components/work/Steps";
 import type { WorkEntry } from "@/lib/content";
 import { site } from "@site";
 
 /**
- * Case study body — SRS §11.
- *
- * Section order is fixed by R11.1, minus related (v4.8):
- *   hero → toy or cover → contribution → narrative → retrospective → contact
- *
- * v4.9 — the page uses the same rhythm as `/`: its parts are sections in one
- * stack separated by `gap-section`, and inside a section blocks sit `s-8`
- * apart. The parts are [hero + toy], [contribution + narrative], the
- * retrospective, and the same contact section `/` ends on, carrying this
- * page's own call to action as its note.
- *
- * Single implementation for the full page. Server component.
+ * A project's own page: the same top as on the home page, then the owner's
+ * part, the text of its `.mdx` file and contact.
  */
-export function CaseStudyContent({
-  entry,
-  headingLevel = 1,
-}: {
-  entry: WorkEntry;
-  headingLevel?: 1 | 2;
-}) {
-  /**
-   * R24.4 — `MetricGrid` is bound to this entry's frontmatter metrics so the
-   * author writes `<MetricGrid />` in MDX and the numbers keep a single source
-   * of truth.
-   */
+export function CaseStudyContent({ entry }: { entry: WorkEntry }) {
+  const solo = entry.teamSize === 1;
+  // Bound to this project, so its text only has to say `<Steps />`.
   const components = {
     ...mdxComponents,
-    MetricGrid: () => <MetricGrid metrics={entry.metrics} />,
+    Steps: () => <Steps steps={entry.steps} />,
   };
 
   return (
     <article className="flex flex-col gap-section">
-      <div className="flex flex-col gap-s-8">
-        {/* v4.7 — the hero rises in on first paint (CSS only, see its file). */}
-        <CaseStudyHero entry={entry} headingLevel={headingLevel} />
+      <Project entry={entry} level={1} />
 
-        <ViewTransition
-          name={`work-cover-${entry.slug}`}
-          share={{ "open-case": "morph", default: "none" }}
-          default="none"
-        >
-          <div>
-            <Stage entry={entry} sizes="(min-width: 74rem) 71rem, 100vw" />
-          </div>
-        </ViewTransition>
-      </div>
-
-      <div className="flex flex-col gap-s-8">
-        {/* R11.2 / E1 — on a team entry this is the paragraph that proves the
-            author's own work, so it sits above the narrative, not inside it. */}
-        {entry.contribution ? (
-          <ContributionBlock
-            contribution={entry.contribution}
-            teamSize={entry.teamSize}
-          />
-        ) : null}
-
-        {/* R11.4 / R28.6 — `.prose` caps the reading column at 68ch, which is
-            what lets the frame be wider than the text without the text
-            following it. §27 — the narrative rises in as one block; figures,
-            callouts and metric grids inside it reveal on their own. Single
-            paragraphs do not, so reading never waits on an animation. */}
-        <div data-reveal className="prose">
-          <MDXRemote source={entry.body} components={components} />
-        </div>
-        {entry.limits?.length ? (
-          <section aria-labelledby="limits-heading" className="prose">
-            <h2 id="limits-heading">What it gets wrong</h2>
-            <ul>
-              {entry.limits.map((limit) => (
-                <li key={limit}>{limit}</li>
-              ))}
-            </ul>
-          </section>
+      {/* One flat run of headings and text, so the grid can put every heading
+          on the left and its text on the right. */}
+      <div className="prose">
+        <h2>{solo ? "What I built" : "My part"}</h2>
+        <p className="lead">{entry.contribution}</p>
+        {solo ? null : (
+          <p className="text-text-muted">
+            {entry.status === "in-progress" ? "We are" : "We were"} a team of{" "}
+            {entry.teamSize}. The rest of this page is about the whole project.
+          </p>
+        )}
+        <MDXRemote source={entry.body} components={components} />
+        {entry.models ? (
+          <>
+            <h2 id="models-heading">{entry.models.question}</h2>
+            <ModelPicker
+              models={entry.models}
+              id={`model-${entry.slug}`}
+              labelledBy="models-heading"
+            />
+          </>
         ) : null}
         <Shots shots={entry.shots} />
-        {entry.models ? (
-          <div className="max-w-[44rem]">
-            <ModelPicker models={entry.models} id={`model-${entry.slug}`} />
-          </div>
-        ) : null}
       </div>
 
-      {entry.retrospective ? (
-        <Retrospective>{entry.retrospective}</Retrospective>
-      ) : null}
-
-      {/* v4.8 — "Related work" and "What next" are removed at the owner's
-          request; the call to action stays (R8.10). v4.9 — as the same
-          contact section `/` ends on, with this page's own line as its note. */}
       <ContactSection id="case-contact-heading" note={site.caseStudyEnd.cta} />
     </article>
   );

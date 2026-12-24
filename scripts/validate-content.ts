@@ -14,9 +14,7 @@
 import {
   ContentValidationError,
   getAbout,
-  getAllTypes,
   getAllWork,
-  getAllYears,
 } from "../src/lib/content.ts";
 import { findHiddenMocks, findLaunchBlockers } from "../src/lib/launch.ts";
 import { site } from "../site.config.ts";
@@ -45,6 +43,9 @@ const MANGLED_COMMENT = /\{\/_|\{\/\\\*|_\/\}|\\\*\/\}/;
 
 /** R11.5 — max rendered body sections. §18: "if a story needs more, the story is not tight enough." */
 const MAX_SECTIONS = 6;
+
+/** The section that keeps a project honest. */
+const LIMITS_HEADING = /^## What it (gets wrong|can’t do yet)$/m;
 
 const problems: string[] = [];
 const warnings: string[] = [];
@@ -81,6 +82,13 @@ try {
     if (MANGLED_COMMENT.test(entry.body)) {
       problems.push(
         `content/work/${entry.slug}.mdx → mangled MDX comment ({/_ or {/\\*): a formatter has escaped the asterisks; restore {/* … */}`,
+      );
+    }
+
+    // Every project says what it gets wrong, in its own words.
+    if (!LIMITS_HEADING.test(entry.body)) {
+      problems.push(
+        `content/work/${entry.slug}.mdx → add a "## What it gets wrong" (or "## What it can’t do yet") section`,
       );
     }
 
@@ -154,11 +162,9 @@ try {
   );
   for (const entry of entries) {
     console.log(
-      `  ${entry.slug.padEnd(12)} ${entry.type.padEnd(10)} ${entry.startDate}`,
+      `  ${entry.order}  ${entry.slug.padEnd(12)} ${entry.status.padEnd(12)} ${entry.checked ? "checked" : "not checked yet"}`,
     );
   }
-  console.log(`  years: ${getAllYears().join(", ") || "—"}`);
-  console.log(`  types: ${getAllTypes().join(", ") || "—"}`);
   console.log(
     `content/about.mdx   — ${about.wordCount} words (R13.1 allows ${ABOUT_MIN_WORDS}–${ABOUT_MAX_WORDS})`,
   );

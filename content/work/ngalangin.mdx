@@ -3,7 +3,6 @@ title: "Ngalangin"
 slug: "ngalangin"
 order: 3
 checked: false
-type: "project"
 category: "Computer vision"
 status: "shipped"
 startDate: "2026-05"
@@ -15,15 +14,12 @@ role: "I ran the dataset of 412 street photos and trained the detector."
 teamSize: 5
 contribution: "I ran the labelled dataset of 412 photos from Jalan Rawa Belong and trained the model that outlines what is blocking the way."
 madeFor: "For people pushed off the sidewalk into traffic"
-limits:
-  - "It finds a little over half of the obstacles, which is a start, not a finished tool."
-  - "The dataset is small and mostly from one street, so it may do worse elsewhere."
-  - "The area in square metres depends on someone marking the sidewalk’s corners correctly."
-context:
-  event: null
-  eventNote: null
-  placement: null
-  duration: null
+steps:
+  - { name: "Outline", text: "Two models outline the obstacles and their surroundings." }
+  - { name: "Check", text: "Outlines that don’t look like real objects are thrown out." }
+  - { name: "Flatten", text: "The frame is warped into a view from above." }
+  - { name: "Measure", text: "Blocked and clear areas, in square metres." }
+  - { name: "Score", text: "One number for the whole sidewalk." }
 toy: "sidewalk"
 technologies: ["YOLO11", "OpenCV", "PyTorch", "Streamlit"]
 links:
@@ -36,9 +32,17 @@ On streets like Jalan Rawa Belong, vendor carts and parked motorbikes push peopl
 
 ## How it works
 
-Two models look at each frame. One, trained on our own photos, outlines the obstacles. The other, a stock model, outlines the surroundings. A second check on image detail throws out outlines that don’t look like real objects.
+A photo or video goes in, and one accessibility score comes out.
 
-The frame is then warped into a view from above, so the blocked and clear areas can be measured in square metres and turned into one accessibility score.
+<Steps />
+
+One of the two models was trained on our own photos and finds the obstacles. The other is a stock model and finds the surroundings.
+
+## What it gets wrong
+
+- It finds a little over half of the obstacles, which is a start, not a finished tool.
+- The dataset is small and mostly from one street, so it may do worse elsewhere.
+- The area in square metres depends on someone marking the sidewalk’s corners correctly.
 
 ## What I’d do next
 

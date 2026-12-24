@@ -3,7 +3,6 @@ title: "Jalur Mimpi"
 slug: "jalur-mimpi"
 order: 4
 checked: false
-type: "competition"
 category: "Career guidance"
 status: "archived"
 startDate: "2025-07"
@@ -15,14 +14,15 @@ role: "I built the whole interface and part of the backend."
 teamSize: 4
 contribution: "I built the interface, from the landing page to the roadmap, and wired it to the backend. Teammates wrote most of the AI backend."
 madeFor: "For students who don’t know which career fits them"
-limits:
-  - "Nobody measured whether the career suggestions were any good. Today I’d write that test first."
-  - "We used one model and never compared it with another."
+steps:
+  - { name: "Profile", text: "Education, skills, interests and how you like to work." }
+  - { name: "Careers", text: "Gemini suggests three." }
+  - { name: "Skills", text: "Pick one, and it lists what that career needs." }
+  - { name: "Roadmap", text: "The app draws the skills as a path." }
 context:
   event: "Garuda Hacks 6.0"
-  eventNote: "A hackathon in July 2025."
+  eventNote: "A hackathon"
   placement: "Finalist"
-  duration: null
 toy: "sky"
 technologies: ["Next.js", "Supabase", "Flask", "Gemini"]
 links:
@@ -35,9 +35,16 @@ Many students choose a path without knowing what a career really asks of them. A
 
 ## How it works
 
-You fill in a profile: education, skills, interests and how you like to work. Gemini suggests three careers. Pick one, and it lists the skills that career needs, which the app draws as a roadmap.
+A profile goes in, and a roadmap comes out.
+
+<Steps />
 
 The model has to answer in fixed JSON, so the interface always knows what it will receive and can draw it without guessing.
+
+## What it gets wrong
+
+- Nobody measured whether the career suggestions were any good. Today I’d write that test first.
+- We used one model and never compared it with another.
 
 ## What I took from it
 

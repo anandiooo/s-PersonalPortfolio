@@ -40,9 +40,13 @@ Each project is one file in `content/work/`. No code changes.
    `cover` and `coverAlt`; the icon is then the first letter of the title.
 5. Say who it is for in `madeFor` ("For ..."), and what you did in `role`
    ("I ...").
-6. While you are still building it, set `status: "in-progress"`. The first screen
+6. List how it works as three to six short `steps`. They show as numbered steps
+   where the text says `<Steps />`.
+7. Tell the story below the settings, one `##` heading per part. One of them must
+   be `## What it gets wrong` or `## What it can’t do yet`.
+8. While you are still building it, set `status: "in-progress"`. The first screen
    then lists it under "What I’m doing now".
-7. Read every claim, then set `checked: true`. A live build fails until you do.
+9. Read every claim, then set `checked: true`. A live build fails until you do.
 
 Pictures of the app can go under `shots`, each with a `caption` and a `src`.
 

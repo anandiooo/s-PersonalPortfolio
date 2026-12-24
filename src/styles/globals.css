@@ -278,146 +278,196 @@
 }
 
 /* ============================================================================
-   Case-study body — SRS R11.4, R26.2
-   Hierarchy is carried by type scale and space only. No cards, borders or
-   shadows are used to separate sections (R26.2).
+   The text of a project page
+   One flat run of headings, paragraphs and lists. From a laptop up, a heading
+   stands on the left and its text on the right. The steps cross both.
    ========================================================================= */
 @layer components {
   .prose {
-    /* R11.4 / R28.6 — body copy never exceeds 68ch, at any width. */
-    max-width: var(--measure);
+    --between: clamp(3.5rem, 2.5rem + 4vw, 6rem);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    column-gap: var(--s-8);
+    font-size: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
+    line-height: 1.65;
   }
-
-  .prose-about {
-    /* Remove default prose spacing for About section body */
-    .prose > * + * {
-      margin-top: 0;
-    }
-    .prose p {
-      margin-top: 0;
-    }
+  .prose > :not(h2) {
+    max-inline-size: var(--measure);
+    margin-block-start: var(--s-4);
   }
-
-  .prose > * + * {
-    margin-top: var(--s-4);
+  .prose > h2 {
+    font-size: clamp(1.5rem, 1.3rem + 0.9vw, 2.083rem);
+    font-weight: 700;
+    letter-spacing: -0.03em;
   }
-
-  /* v4.9 — the first block never carries a top margin, so a heading sits the
-     same s-8 above a prose body as above any other content. (`.prose p`
-     below would otherwise push the first paragraph down by s-6, which is what
-     About's old negative-margin fix was cancelling.) */
-  .prose > :first-child {
-    margin-top: 0;
+  .prose > h2:not(:first-child) {
+    margin-block-start: var(--between);
   }
-
-  /* The section headings of a case study body. Set a full step above body copy
-     so the six §18 sections are findable when the page is skimmed, and given
-     much more room above than below so each one binds to the text it
-     introduces rather than floating between two blocks. */
-  .prose h2 {
-    font-size: var(--step-3);
-    font-weight: 600;
-    letter-spacing: -0.02em;
-    margin-top: var(--s-8);
-    margin-bottom: var(--s-4);
-  }
-
   .prose h3 {
     font-size: var(--step-1);
+    font-weight: 700;
+    letter-spacing: -0.015em;
+  }
+  .prose > .lead {
+    font-size: clamp(1.25rem, 1.1rem + 0.8vw, 1.75rem);
     font-weight: 600;
-    letter-spacing: -0.01em;
-    margin-top: var(--s-8);
-    margin-bottom: var(--s-3);
+    letter-spacing: -0.02em;
+    line-height: 1.35;
   }
-
-  .prose p {
-    margin-top: var(--s-6);
-  }
-
-  .prose ul,
-  .prose ol {
-    margin-top: var(--s-6);
-    padding-left: var(--s-6);
-  }
-
-  .prose ul {
+  .prose > :is(ul, ol):not(.steps, .shots) {
+    padding-inline-start: 1.25em;
     list-style: disc;
   }
-
-  .prose ol {
+  .prose > ol:not(.steps) {
     list-style: decimal;
   }
-
-  .prose li + li {
-    margin-top: var(--s-2);
+  .prose li {
+    text-wrap: pretty;
   }
-
-  /* R26.2 — the accent marks emphasis; it is not decoration. */
+  .prose > :is(ul, ol):not(.steps, .shots) > li + li {
+    margin-block-start: var(--s-3);
+  }
   .prose blockquote {
-    margin-top: var(--s-8);
-    padding-left: var(--s-4);
-    /* v4.0 — the accent means "act here" only (color.md › Best practices). */
-    border-left: 2px solid var(--text);
+    padding-inline-start: var(--s-4);
+    border-inline-start: 2px solid var(--text);
     color: var(--text-muted);
   }
-
   .prose code {
-    font-family: var(--font-mono);
-    font-size: var(--step--1);
-    background-color: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 4px;
     padding: 0.1em 0.35em;
+    border-radius: 6px;
+    background: var(--surface);
+    font-size: 0.9em;
   }
-
+  /* Code scrolls inside its box, it never wraps or widens the page. */
   .prose pre {
-    margin-top: var(--s-6);
     padding: var(--s-4);
-    background-color: var(--surface);
-    border: 1px solid var(--border);
     border-radius: var(--radius);
+    background: var(--surface);
     overflow-x: auto;
-    /* v4.1 — readable code on a phone: scroll, never wrap or shrink. */
-    font-size: var(--step--1);
-    line-height: 1.6;
-    tab-size: 2;
     white-space: pre;
-    -webkit-overflow-scrolling: touch;
+    tab-size: 2;
   }
-
   .prose pre code {
-    border: 0;
     padding: 0;
-    background: none;
+  }
+  .prose a:not(.more) {
+    text-decoration-line: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+  .prose a:not(.more):hover {
+    text-decoration-thickness: 2px;
+  }
+  @media (min-width: 64rem) {
+    .prose {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    }
+    .prose > :not(h2) {
+      grid-column: 2;
+    }
+    .prose > .shots {
+      grid-column: 1 / -1;
+    }
+    /* Three rows, so a heading of two lines does not push its text apart. */
+    .prose > h2 {
+      grid-column: 1;
+      grid-row: span 3;
+      align-self: baseline;
+    }
+    .prose > h2 + :is(p, ul, ol) {
+      align-self: baseline;
+    }
+    .prose > h2:not(:first-child) + * {
+      margin-block-start: var(--between);
+    }
+    .prose > h2:first-child + * {
+      margin-block-start: 0;
+    }
   }
 
-  /*
-    Accent discipline (R26.1, R29.9).
-
-    Every link on the site used to be accent-coloured, which spent the one
-    accent so widely that it stopped meaning anything — and put body links at
-    6.42:1 when the surrounding text runs at 16.96:1. Here the text keeps full
-    contrast and the accent moves to the underline, so the accent still marks
-    links (R26.1) while the CTAs are the only places it fills a shape.
-
-    The underline, not the colour, is what identifies the link, which is what
-    R29.9 requires.
-  */
-  .prose a {
-    color: var(--text);
-    text-decoration: underline;
-    text-decoration-thickness: 1.5px;
-    text-underline-offset: 3px;
-    /* §27 hover CSS, the same 200ms as every other link on the site. */
-    transition: text-decoration-thickness 200ms ease-out;
+  /* Pictures of the app, two next to each other when there is room. */
+  .prose > .shots {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+    gap: var(--s-6);
+    max-inline-size: none;
+    margin-block-start: var(--between);
   }
-
-  .prose a:hover {
-    text-decoration-thickness: 2.5px;
+  /* How it works: numbered steps on one line, down on a phone, across from a
+     laptop up. */
+  .prose > .steps {
+    display: grid;
+    max-inline-size: none;
+    margin-block: var(--s-8) var(--s-4);
+    counter-reset: step;
+    line-height: 1.5;
   }
-
-  .prose figure {
-    margin-top: var(--s-8);
+  .steps > li {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-content: start;
+    column-gap: var(--s-4);
+    padding-block-end: var(--s-8);
+    counter-increment: step;
+  }
+  .steps > li:last-child {
+    padding-block-end: 0;
+  }
+  .steps > li::before {
+    content: counter(step);
+    grid-row: span 2;
+    display: grid;
+    place-items: center;
+    inline-size: 2.5rem;
+    block-size: 2.5rem;
+    border-radius: 50%;
+    background: var(--text);
+    color: var(--bg);
+    font-size: 1rem;
+    font-weight: 700;
+  }
+  .steps > li:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    inset-block: 2.5rem 0;
+    inset-inline-start: calc(1.25rem - 1px);
+    inline-size: 2px;
+    background: var(--text);
+    transform-origin: 0 0;
+  }
+  .steps strong {
+    font-size: var(--step-1);
+    font-weight: 700;
+    letter-spacing: -0.015em;
+  }
+  .steps span {
+    color: var(--text-muted);
+    text-wrap: pretty;
+  }
+  @media (min-width: 64rem) {
+    .prose > .steps {
+      grid-column: 1 / -1;
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(0, 1fr);
+      margin-block: var(--s-12) var(--s-8);
+    }
+    .steps > li {
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: var(--s-1);
+      padding-block-end: 0;
+      padding-inline-end: var(--s-6);
+    }
+    .steps > li::before {
+      grid-row: auto;
+      margin-block-end: var(--s-3);
+    }
+    .steps > li:not(:last-child)::after {
+      inset-block: calc(1.25rem - 1px) auto;
+      inset-inline: 2.5rem 0;
+      inline-size: auto;
+      block-size: 2px;
+    }
   }
 }
 
@@ -447,21 +497,10 @@
   }
 }
 
-/* Cards travel a little further and grow from 96% (never from 0). */
-@keyframes rise-in-card {
+/* The line to the next step grows out of its number. */
+@keyframes draw {
   from {
-    opacity: 0;
-    transform: translateY(40px) scale(0.96);
-    filter: blur(2px);
-  }
-}
-
-/* Photographs come into focus: a slow zoom out of a light blur. */
-@keyframes focus-in {
-  from {
-    opacity: 0;
-    transform: scale(1.06);
-    filter: blur(4px);
+    scale: 0;
   }
 }
 
@@ -475,16 +514,11 @@
     animation-delay: var(--enter-delay, 0ms);
   }
 
-  .enter-image {
-    animation: focus-in 1100ms var(--ease-out-strong) backwards;
-    animation-delay: var(--enter-delay, 0ms);
-  }
-
   /* After the first client navigation the page transition (below) is what
      brings a new page in, so the first-paint cascade stands down rather than
      playing a second entrance inside the first. `RevealObserver` sets the flag
      just before the router swaps the page. */
-  :root[data-nav="client"] :is(.enter, .enter-image) {
+  :root[data-nav="client"] .enter {
     animation: none;
   }
 
@@ -500,44 +534,27 @@
     animation-delay: var(--reveal-delay, 0ms);
   }
 
-  [data-reveal="card"][data-reveal-state="shown"] {
-    animation-name: rise-in-card;
+  /* The steps arrive one after the other, in order. */
+  [data-reveal="steps"][data-reveal-state="shown"] {
+    animation: none;
   }
 
-  [data-reveal="image"][data-reveal-state="shown"] {
-    animation: focus-in 1100ms var(--ease-out-strong) backwards;
-    animation-delay: var(--reveal-delay, 0ms);
+  [data-reveal="steps"][data-reveal-state="shown"] > li {
+    animation: rise-in var(--motion-enter) var(--ease-out-strong) backwards;
+    animation-delay: calc(var(--i) * 160ms);
   }
 
-  /* A disclosure's content rises in when it opens, 90ms apart. */
-  details[open] > [data-open-stagger] > * {
-    animation: rise-in-card var(--motion-enter) var(--ease-out-strong) backwards;
-  }
-
-  details[open] > [data-open-stagger] > :nth-child(2) {
-    animation-delay: 90ms;
-  }
-
-  details[open] > [data-open-stagger] > :nth-child(3) {
-    animation-delay: 180ms;
-  }
-
-  details[open] > [data-open-stagger] > :nth-child(4) {
-    animation-delay: 270ms;
-  }
-
-  details[open] > [data-open-stagger] > :nth-child(n + 5) {
-    animation-delay: 360ms;
+  [data-reveal="steps"][data-reveal-state="shown"] > li::after {
+    animation: draw 500ms var(--ease-in-out-strong) backwards;
+    animation-delay: calc(var(--i) * 160ms + 250ms);
   }
 
   /* R27.4 — every entrance above is switched off, not shortened. */
   @media (prefers-reduced-motion: reduce) {
     .enter,
-    .enter-image,
     [data-reveal-state="shown"],
-    [data-reveal="card"][data-reveal-state="shown"],
-    [data-reveal="image"][data-reveal-state="shown"],
-    details[open] > [data-open-stagger] > * {
+    [data-reveal="steps"][data-reveal-state="shown"] > li,
+    [data-reveal="steps"][data-reveal-state="shown"] > li::after {
       animation: none;
     }
 
@@ -992,7 +1009,7 @@
   .project-head h3 {
     font-size: clamp(2rem, 1.3rem + 2.9vw, 3.25rem);
   }
-  .project-head > :not(.app-icon, h3) {
+  .project-head > :not(.app-icon, h1, h3) {
     grid-column: 1 / -1;
   }
   .project-what {
@@ -1022,6 +1039,10 @@
   .project-facts dd {
     text-wrap: pretty;
   }
+  .project-facts dd span {
+    display: block;
+    color: var(--text-muted);
+  }
   .project-try {
     margin-block-start: var(--s-6);
     color: var(--text-muted);
@@ -1031,15 +1052,9 @@
     color: var(--text);
     font-weight: 700;
   }
-  /* The same icon and name open the project's own page. */
-  .case-title {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    align-items: center;
-    gap: var(--s-4);
-  }
-  .case-title .app-icon {
-    --icon: clamp(4.5rem, 2.5rem + 7vw, 8rem);
+  /* On its own page the name is the page's title. */
+  .project-head h1 {
+    font-size: clamp(2.25rem, 1.2rem + 4.6vw, 5rem);
   }
   /* The street crosses the whole window. */
   .project[data-toy="sidewalk"] .project-stage {
@@ -1067,7 +1082,7 @@
       margin-block-start: var(--s-4);
     }
     .project-facts > div {
-      flex: 1 1 8rem;
+      flex: 1 1 7.25rem;
       grid-template-columns: minmax(0, 1fr);
       align-content: start;
     }
@@ -1075,7 +1090,7 @@
       display: inline;
     }
     .project-facts > div:is(:first-child, :last-child) {
-      flex: 2 1 15rem;
+      flex: 2 1 14rem;
     }
   }
   .more {
@@ -1208,16 +1223,9 @@
     border-radius: var(--radius);
     padding: var(--s-6);
   }
-  .picker > legend {
-    float: left;
-    font-size: var(--step-1);
-    font-weight: 700;
-    line-height: 1.25;
-  }
   .picker-options {
     display: grid;
     gap: var(--s-2);
-    clear: both;
   }
   .picker-option {
     display: flex;

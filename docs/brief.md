@@ -35,6 +35,10 @@ owner got curious about, with a small toy that lets you play with the answer.
 3. About me: how the owner got here, in four short parts with a photo each.
 4. Contact.
 
+Each project also has its own page. It opens like the project on the home page, then
+tells the owner's part, the problem, how it works in numbered steps, and what it gets
+wrong.
+
 "What I'm doing now" is made from the projects marked `in-progress`, so it stays
 true when a project ends.
 
@@ -56,7 +60,8 @@ true when a project ends.
   not there yet. `pnpm validate` lists them.
 - **Credit follows the work.** Say what the owner did and what teammates did. Name
   teammates only if they agreed.
-- **Every project shows what it gets wrong.**
+- **Every project shows what it gets wrong**, or what it can't do yet. The build
+  fails without it.
 
 ## Decided by the owner, do not change
 

@@ -3,8 +3,6 @@ import path from "node:path";
 
 import matter from "gray-matter";
 
-import { monthIndex, startYear } from "./dates.ts";
-import { visibleLinks } from "./links.ts";
 import { aboutSchema, workSchema, type WorkFrontmatter } from "./schema.ts";
 
 /**
@@ -23,78 +21,12 @@ import { aboutSchema, workSchema, type WorkFrontmatter } from "./schema.ts";
  * `schema.ts` directly — `schema.ts` is also loaded by `scripts/`, outside the
  * `@/` alias, and a component importing it would couple the two entry points.
  */
-export type { WorkFrontmatter, WorkStatus, WorkType } from "./schema.ts";
+export type { WorkFrontmatter, WorkStatus } from "./schema.ts";
 
 export type WorkEntry = WorkFrontmatter & {
   /** Raw MDX body. Compiled in the route, not here. */
   body: string;
 };
-
-/**
- * The projection the archive list needs, and nothing else.
- *
- * R10.3 requires filtering to happen in the client over pre-rendered items, so
- * the entries cross the server/client boundary as props. Passing whole
- * `WorkEntry` objects would ship every MDX body to the browser inside the RSC
- * payload — ~4KB per entry that the list never renders (§30). This type is the
- * boundary: if a field is not here, the client cannot depend on it.
- *
- * v3.3 dropped `role`, `teamSize`, `outcome`, `context` and the raw dates from
- * the projection, because `WorkCard` stopped rendering them. A field the card
- * does not draw is payload the RSC serializer still has to send for every entry
- * in the archive (R25.1). `year` stays because R10.2's chips select on it.
- */
-export type ArchiveItem = Pick<
-  WorkEntry,
-  | "slug"
-  | "title"
-  | "shortDescription"
-  | "type"
-  | "cover"
-  | "coverAlt"
-  | "technologies"
-  | "role"
-  | "madeFor"
-  | "question"
-  | "toy"
-  | "teamSize"
-  | "startDate"
-  | "endDate"
-  | "links"
-  | "outcome"
-> & {
-  placement: string | null;
-  /** R10.2 — precomputed so the client never parses a date to draw a chip. */
-  year: number;
-};
-
-export function toArchiveItem(entry: WorkEntry): ArchiveItem {
-  return {
-    slug: entry.slug,
-    title: entry.title,
-    shortDescription: entry.shortDescription,
-    type: entry.type,
-    cover: entry.cover,
-    coverAlt: entry.coverAlt,
-    technologies: entry.technologies,
-    role: entry.role,
-    madeFor: entry.madeFor,
-    question: entry.question,
-    toy: entry.toy,
-    teamSize: entry.teamSize,
-    startDate: entry.startDate,
-    endDate: entry.endDate,
-    placement:
-      entry.context?.event && entry.context.placement
-        ? `${entry.context.placement}, ${entry.context.event}`
-        : null,
-    // interactive-portfolio: a result on the card is the proof of impact.
-    outcome: entry.outcome,
-    // Placeholder links never reach the client payload.
-    links: Object.fromEntries(visibleLinks(entry.links)) as WorkEntry["links"],
-    year: startYear(entry.startDate),
-  };
-}
 
 /** R24.3 — every validation failure names the file, the field and the reason. */
 export class ContentValidationError extends Error {
@@ -124,8 +56,6 @@ export class ContentValidationError extends Error {
 const CONTENT_DIR = path.join(process.cwd(), "content");
 const WORK_DIR = path.join(CONTENT_DIR, "work");
 const ABOUT_PATH = path.join(CONTENT_DIR, "about.mdx");
-
-/** R12.6 — photography count thresholds. */
 
 let workCache: WorkEntry[] | null = null;
 
@@ -189,11 +119,6 @@ function loadWork(): WorkEntry[] {
     }
   }
 
-  // R9.5 (amended v3.8) — the preview is the three newest, so there is no pinned
-  // slot to police. The `priority` field itself is gone from the schema, which
-  // means a stale `priority:` in an entry's frontmatter is now a build failure
-  // rather than a silently ignored value.
-
   // R17.2 — a cover path that does not exist on disk fails the build. Checking
   // it here means a missing image is caught by `pnpm build`, not by a visitor.
   const publicDir = path.join(process.cwd(), "public");
@@ -235,14 +160,14 @@ function loadWork(): WorkEntry[] {
     );
   }
 
-  // §24.1 — newest first.
+  // Best first: the owner sets `order`.
   entries.sort((a, b) => a.order - b.order || a.slug.localeCompare(b.slug));
 
   workCache = entries;
   return entries;
 }
 
-/** All entries, newest first. §24.1 */
+/** All entries, in their `order`. */
 export function getAllWork(): WorkEntry[] {
   return loadWork();
 }
@@ -250,59 +175,6 @@ export function getAllWork(): WorkEntry[] {
 /** §24.1 — null rather than a throw, so the route can call `notFound()` (R7.2). */
 export function getWorkBySlug(slug: string): WorkEntry | null {
   return loadWork().find((entry) => entry.slug === slug) ?? null;
-}
-
-/** Every year that has at least one entry, newest first. Backs the filter chips. */
-export function getAllYears(): number[] {
-  return [
-    ...new Set(loadWork().map((entry) => startYear(entry.startDate))),
-  ].sort((a, b) => b - a);
-}
-
-/** R10.2 — only types that actually occur, so no chip ever returns nothing. */
-export function getAllTypes(): WorkEntry["type"][] {
-  const order: WorkEntry["type"][] = ["project", "competition", "activity"];
-  const present = new Set(loadWork().map((entry) => entry.type));
-  return order.filter((type) => present.has(type));
-}
-
-/**
- * R11.8 — related entries are chosen by shared type first, then nearest start
- * date. Computed at build time, deterministically (ties break on slug).
- */
-export function getRelatedWork(slug: string, n = 2): WorkEntry[] {
-  const all = loadWork();
-  const current = all.find((entry) => entry.slug === slug);
-  if (!current) return [];
-
-  return all
-    .filter((entry) => entry.slug !== slug)
-    .map((entry) => ({
-      entry,
-      sameType: entry.type === current.type ? 1 : 0,
-      distance: Math.abs(
-        monthIndex(entry.startDate) - monthIndex(current.startDate),
-      ),
-    }))
-    .sort(
-      (a, b) =>
-        b.sameType - a.sameType ||
-        a.distance - b.distance ||
-        a.entry.slug.localeCompare(b.entry.slug),
-    )
-    .slice(0, n)
-    .map((scored) => scored.entry);
-}
-
-/**
- * The entry after `slug` in archive order (newest first), wrapping to the
- * newest at the end — the case study's "Next project" link.
- */
-export function getNextWork(slug: string): WorkEntry | null {
-  const all = loadWork();
-  const i = all.findIndex((entry) => entry.slug === slug);
-  if (i === -1 || all.length < 2) return null;
-  return all[(i + 1) % all.length];
 }
 
 /** R7.1 / R7.2 — drives generateStaticParams, so unknown slugs 404 at build. */

@@ -58,21 +58,21 @@ export default async function CaseStudyPage({ params }: PageProps<"/[slug]">) {
     // v4.9 — the same page frame as every route: `pt-page` at the top and
     // the section gap again before the footer.
     <ViewTransition enter="page" exit="page" default="none">
-      <main
-        id="main"
-        className="mx-auto w-full max-w-[var(--page)] flex-1 px-s-6 pt-page pb-section"
-      >
-        <JsonLd data={caseStudyJsonLd(entry)} />
-        <JsonLd
-          data={breadcrumbJsonLd([
-            { name: "Home", path: "/" },
-            // Work has no route of its own now — the breadcrumb points at the
-            // home section the case study was reached from.
-            { name: "Projects", path: "/#work" },
-            { name: entry.title, path: `/${entry.slug}` },
-          ])}
-        />
-        <CaseStudyContent entry={entry} headingLevel={1} />
+      {/* The street toy is as wide as the window; clip the scrollbar's width. */}
+      <main id="main" className="flex-1 overflow-x-clip">
+        <div className="mx-auto max-w-[var(--page)] px-s-6 pt-page pb-section">
+          <JsonLd data={caseStudyJsonLd(entry)} />
+          <JsonLd
+            data={breadcrumbJsonLd([
+              { name: "Home", path: "/" },
+              // Work has no route of its own now — the breadcrumb points at the
+              // home section the case study was reached from.
+              { name: "Projects", path: "/#work" },
+              { name: entry.title, path: `/${entry.slug}` },
+            ])}
+          />
+          <CaseStudyContent entry={entry} />
+        </div>
       </main>
     </ViewTransition>
   );

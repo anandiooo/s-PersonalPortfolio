@@ -423,6 +423,27 @@ for (const file of projects) {
   );
 }
 check("/", 'the "hi there" splash plays', /class="splash\b/.test(home));
+// A project's own page opens like it does on the home page, then shows how it
+// works in numbered steps and what it gets wrong.
+for (const file of projects) {
+  const slug = file.replace(".mdx", "");
+  const page = fs
+    .readFileSync(path.join(APP, `${slug}.html`), "utf8")
+    .replace(/<script\b[\s\S]*?<\/script>/g, "");
+  const [question] =
+    fs
+      .readFileSync(path.join(process.cwd(), "content", "work", file), "utf8")
+      .match(/(?<=^question: ").+(?="$)/m) ?? [];
+  const says = textOf(page).replace(/&#x27;/g, "'");
+  check(`/${slug}`, "asks its question above the toy", says.includes(question));
+  check(`/${slug}`, "says who it is made for", says.includes("Made for"));
+  check(`/${slug}`, "shows its steps", /<ol class="steps"/.test(page));
+  check(
+    `/${slug}`,
+    "says what it gets wrong",
+    /<h2>What it (gets wrong|can’t do yet)<\/h2>/.test(page),
+  );
+}
 const echo = fs.readFileSync(path.join(APP, "echo.html"), "utf8");
 check(
   "/echo",

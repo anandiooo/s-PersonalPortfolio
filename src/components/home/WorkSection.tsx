@@ -1,7 +1,7 @@
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { AppIcon } from "@/components/work/AppIcon";
-import { WorkRow } from "@/components/work/WorkRow";
-import { getAllWork, toArchiveItem } from "@/lib/content";
+import { Project } from "@/components/work/Project";
+import { getAllWork } from "@/lib/content";
 import { chapter } from "@/lib/story";
 import { site } from "@site";
 
@@ -30,7 +30,7 @@ export function WorkSection() {
       <ul data-work-preview className="projects">
         {projects.map((entry) => (
           <li key={entry.slug} id={entry.slug}>
-            <WorkRow entry={toArchiveItem(entry)} />
+            <Project entry={entry} level={3} />
           </li>
         ))}
       </ul>
