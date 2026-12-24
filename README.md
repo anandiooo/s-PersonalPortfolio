@@ -1,7 +1,11 @@
 # Personal portfolio
 
-Anandhio Varistama's portfolio. Next.js, TypeScript and Tailwind CSS, with projects
-written in MDX.
+The portfolio of Anandhio Varistama. Every project comes with a small toy to play
+with: a sentence read out loud, a laptop to pull apart, a blocked sidewalk, a sky
+full of careers and a wallet that can only count.
+
+Built with Next.js, React, TypeScript and Tailwind CSS. The toys are drawn in SVG
+and CSS, without an animation library.
 
 The rules for this site are on one page: [`docs/brief.md`](./docs/brief.md).
 
@@ -16,15 +20,32 @@ pnpm dev
 
 ## Commands
 
-| Command           | What it does                                                    |
-| ----------------- | --------------------------------------------------------------- |
-| `pnpm dev`        | Local site with live reload                                     |
-| `pnpm build`      | Checks the content, then builds                                 |
-| `pnpm validate`   | Checks the content and lists the photos a live build leaves out |
-| `pnpm test`       | Unit tests                                                      |
-| `pnpm audit:html` | Accessibility and colour contrast, after a build                |
-| `pnpm budget`     | JavaScript size limits, after a build                           |
-| `pnpm verify`     | All of the above, plus lint and types                           |
+| Command            | What it does                                                            |
+| ------------------ | ----------------------------------------------------------------------- |
+| `pnpm dev`         | Local site with live reload                                             |
+| `pnpm build`       | Checks the content, then builds                                         |
+| `pnpm validate`    | Checks the content and lists what is missing before it can go live      |
+| `pnpm test`        | Unit tests                                                              |
+| `pnpm analyze`     | Shows what is in the JavaScript                                         |
+| `pnpm verify`      | Lint, types, tests, a build, and the next two                           |
+| `pnpm audit:html`  | Reads every finished page: links, headings, text alternatives, contrast |
+| `pnpm budget`      | Weighs the JavaScript of every page                                     |
+| `pnpm layout`      | Opens every page in Chrome at four sizes and measures it                |
+| `pnpm check:pause` | Tries out pausing the site                                              |
+
+The last four need a build first.
+
+## Where things are
+
+| Place                  | What is there                                         |
+| ---------------------- | ----------------------------------------------------- |
+| `content/`             | The projects and the story                            |
+| `site.config.ts`       | Every other word about the owner                      |
+| `src/app/`             | The pages, and in `og/` the pictures for shared links |
+| `src/components/toys/` | The five toys                                         |
+| `src/lib/`             | Reads and checks the content                          |
+| `src/styles/`          | `globals.css` for the pages, `toys.css` for the toys  |
+| `scripts/`             | The checks behind the commands above                  |
 
 ## Add or change a project
 
@@ -67,5 +88,17 @@ A preview shows a space where a photo is missing. The live site leaves it out.
 
 Set `SITE_MODE=maintenance` in Vercel's Production environment. Every page then
 redirects to `/maintenance`, with no rebuild. Remove it to go live again. The
-wording is in `site.config.ts`. `bash scripts/check-maintenance.sh` tests both
-modes locally.
+wording is in `site.config.ts`.
+
+## Go live
+
+A preview shows everything, also what is not finished. The live site leaves out
+mockups, and it only builds when every project is `checked`. `pnpm validate` lists
+what is still missing. To try the live rules on your computer:
+
+```bash
+LAUNCH_CHECK=1 pnpm build
+```
+
+In PowerShell that is `$env:LAUNCH_CHECK = "1"; pnpm build`. Close the window
+afterwards, or the setting stays on.

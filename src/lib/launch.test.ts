@@ -64,7 +64,7 @@ describe("findLaunchBlockers", () => {
     for (const siteUrl of ["https://example.com", "https://www.example.com"]) {
       const blockers = findLaunchBlockers({ ...clean, siteUrl });
       expect(blockers).toHaveLength(1);
-      expect(blockers[0]).toContain("site.url");
+      expect(blockers[0]).toContain("site.config.ts");
     }
   });
 });
@@ -86,10 +86,10 @@ describe("findHiddenMocks", () => {
       ],
     });
     expect(hidden).toEqual([
-      "chiro: 1 unmeasured model(s)",
-      "chiro: 1 voice sample(s)",
+      "1 unmeasured model of chiro",
+      "1 voice sample of chiro",
       "the portrait",
-      "1 story photo(s)",
+      "1 story photo",
     ]);
   });
 });

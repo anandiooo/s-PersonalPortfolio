@@ -75,7 +75,6 @@ export function ProjectHead({
         {ownPage ? null : (
           <Link
             href={`/${entry.slug}`}
-            data-card-link
             transitionTypes={["open-case"]}
             className="more"
           >

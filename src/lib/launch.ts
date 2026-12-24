@@ -29,41 +29,34 @@ export function findLaunchBlockers({
   siteUrl,
 }: LaunchInput): string[] {
   const blockers: string[] = [];
+  const block = (what: string, found: typeof entries) => {
+    if (found.length > 0)
+      blockers.push(`${what}: ${found.map(({ slug }) => slug).join(", ")}`);
+  };
 
-  const mock = entries.filter((e) => e.body.includes(MOCK_MARKER));
-  if (mock.length > 0) {
-    blockers.push(
-      `${mock.length} of ${entries.length} case studies still contain preview copy (${mock.map((e) => e.slug).join(", ")}) — every claim and number in them is invented`,
-    );
-  }
-
-  const unchecked = entries.filter((e) => !e.checked);
-  if (unchecked.length > 0) {
-    blockers.push(
-      `${unchecked.length} of ${entries.length} case studies are not checked by the owner yet (${unchecked.map((e) => e.slug).join(", ")}); read each one, then set checked: true`,
-    );
-  }
-
-  const covers = entries.filter((e) => e.cover?.includes("placeholder-"));
-  if (covers.length > 0) {
-    blockers.push(
-      `${covers.length} of ${entries.length} case studies still use a placeholder cover (${covers.map((e) => e.slug).join(", ")})`,
-    );
-  }
-
-  if (aboutBody.includes(MOCK_MARKER)) {
-    blockers.push("content/about.mdx still contains preview copy");
-  }
-
-  const host = new URL(siteUrl).hostname;
-  if (host === "example.com" || host.endsWith(".example.com")) {
-    blockers.push(
-      `site.url is still "${siteUrl}" — every canonical, OG, sitemap and JSON-LD URL points at it; set the production origin in site.config.ts`,
-    );
-  }
+  block(
+    "read every claim in these projects, then set checked: true",
+    entries.filter(({ checked }) => !checked),
+  );
+  block(
+    "these projects still have invented preview text",
+    entries.filter(({ body }) => body.includes(MOCK_MARKER)),
+  );
+  block(
+    "these projects still have a mockup as their cover",
+    entries.filter(({ cover }) => cover && isPlaceholderSrc(cover)),
+  );
+  if (aboutBody.includes(MOCK_MARKER))
+    blockers.push("content/about.mdx still has preview text");
+  if (/(^|\.)example\.com$/.test(new URL(siteUrl).hostname))
+    blockers.push(`put the real address in site.config.ts, not ${siteUrl}`);
 
   return blockers;
 }
+
+/** "1 photo", "4 photos". */
+const count = (n: number, thing: string) =>
+  `${n} ${thing}${n === 1 ? "" : "s"}`;
 
 /** What a live build leaves out, so a missing picture is never a surprise. */
 export function findHiddenMocks({
@@ -76,14 +69,16 @@ export function findHiddenMocks({
   const hidden: string[] = [];
   for (const e of entries) {
     const models = (e.models?.options ?? []).filter((o) => o.mock).length;
-    if (models > 0) hidden.push(`${e.slug}: ${models} unmeasured model(s)`);
+    if (models > 0)
+      hidden.push(`${count(models, "unmeasured model")} of ${e.slug}`);
     const samples = e.models?.samples
       ? e.models.options.filter((o) => !o.mock && !o.sample).length
       : 0;
-    if (samples > 0) hidden.push(`${e.slug}: ${samples} voice sample(s)`);
+    if (samples > 0)
+      hidden.push(`${count(samples, "voice sample")} of ${e.slug}`);
   }
   if (isPlaceholderSrc(portrait)) hidden.push("the portrait");
   const spaces = photos.filter((photo) => !photo.src).length;
-  if (spaces > 0) hidden.push(`${spaces} story photo(s)`);
+  if (spaces > 0) hidden.push(count(spaces, "story photo"));
   return hidden;
 }

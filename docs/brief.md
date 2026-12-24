@@ -1,7 +1,6 @@
 # Site brief
 
-One page of rules for this site. It replaces the retired SRS, which is still in
-git history. Requirement IDs such as `R8.11` in older comments refer to that file.
+One page of rules for this site.
 
 ## Goal
 
@@ -76,8 +75,8 @@ true when a project ends.
 ## Engineering
 
 - No personal text in `src/components/`; it lives in `site.config.ts` or `content/`.
-- Server components by default. The toys, the header and the scroll reveal are the
-  client components.
+- Server components by default. The toys, the header and `PageEffects` (scrolling,
+  entrances, copy blocking) are the client components.
 - Publishing or editing a project never needs a `.tsx` change. A project without a
   toy uses a `cover` picture.
 - Contact is `mailto:` only. No form.

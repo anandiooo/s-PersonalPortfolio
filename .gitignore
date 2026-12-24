@@ -40,33 +40,16 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# SRS §20.3 — raw source images are not committed; only the optimized output
-# in public/ is. The README explains what belongs here.
-/assets/raw/*
-!/assets/raw/README.md
-
-# Output of the layout harness (scripts/shoot.mjs + scripts/measure.mjs):
-# rebased copies of built pages and their screenshots. Regenerated on demand
-# from .next/, so there is nothing here worth committing.
+# pictures of every page, made by `pnpm layout`
 /.shots/
 
-# pnpm is the package manager (see `packageManager` in package.json). An npm
-# lockfile in this tree is a leftover from a stray `npm install`; it describes a
-# different dependency graph than pnpm-lock.yaml and must never be committed.
+# pnpm is the package manager here, other lockfiles are leftovers
 /package-lock.json
 /yarn.lock
 
-# Agent scratch, not project source. Plans are written here during planning and
-# their decisions are recorded in the code comments and docs/status.md, which is
-# what the repository is supposed to carry.
+# notes and tools of coding agents
 /.claude/plans/
-
-# Installed agent skills (apple-hig). Tooling, not project source: the SRS owns
-# this repo's design decisions, and a third-party HIG corpus installed
-# per-machine has no business shipping in it. See the skill repo's README.
 /.claude/skills/
-
-.vercel
 
 # Private interview notes and drafts, never published
 /study/

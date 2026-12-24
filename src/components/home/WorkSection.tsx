@@ -16,7 +16,7 @@ export function WorkSection() {
         <p>{site.projectsIntro}</p>
       </div>
       <Lineup to="#" />
-      <ul data-work-preview className="projects">
+      <ul className="projects">
         {getAllWork().map((entry) => (
           <li key={entry.slug} id={entry.slug}>
             <Project entry={entry} level={3} />

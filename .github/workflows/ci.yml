@@ -1,6 +1,4 @@
-# Runs the same gates as `pnpm verify` on every push and pull request.
-# `pnpm budget` reports only (continue-on-error) until the §30.1 framework-floor
-# conflict is resolved; see docs/status.md.
+# The same checks as `pnpm verify`, on every push to main and every pull request.
 name: CI
 
 on:
@@ -37,7 +35,4 @@ jobs:
       - run: pnpm test
       - run: pnpm build
       - run: pnpm run audit:html
-
-      - name: JS budget (report only)
-        run: pnpm budget
-        continue-on-error: true
+      - run: pnpm budget
