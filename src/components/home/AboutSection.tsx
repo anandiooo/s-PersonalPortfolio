@@ -6,10 +6,9 @@ import { showMocks } from "@/lib/mock";
 import { chapter } from "@/lib/story";
 import { site } from "@site";
 
-/** Who the owner is, then their story from `content/about.mdx`. */
+/** Who the owner is, their story from `content/about.mdx`, and life outside class. */
 export function AboutSection() {
   const { programme, institution, graduation } = site.education;
-  const parts = getAbout().parts;
 
   return (
     <section id="about" aria-labelledby="about-heading" className="story">
@@ -18,12 +17,12 @@ export function AboutSection() {
           {chapter("about").title}
         </SectionHeading>
         <p>
-          I study {programme} at {institution} and graduate in {graduation}.
-          This is how I got here.
+          I study {programme} at {institution} and graduate in {graduation}.{" "}
+          <span className="inline-block">This is how I got here.</span>
         </p>
       </div>
       <ol>
-        {parts.map(({ title, text, photo }) => (
+        {getAbout().parts.map(({ title, text, photo }) => (
           <li key={title} data-reveal>
             {photo?.src ? (
               <Image
@@ -46,9 +45,19 @@ export function AboutSection() {
           </li>
         ))}
       </ol>
-      <p className="story-facts">
-        <strong>Outside class:</strong> {site.activities.join(", ")}.
-      </p>
+      <div className="outside">
+        <h3>{site.activitiesLabel}</h3>
+        <dl>
+          {site.activities.map(({ name, role, year }) => (
+            <div key={name}>
+              <dt>{name}</dt>
+              <dd>
+                {role}, {year}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </div>
     </section>
   );
 }

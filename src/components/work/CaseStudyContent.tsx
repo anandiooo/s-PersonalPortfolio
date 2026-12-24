@@ -50,7 +50,7 @@ export function CaseStudyContent({ entry }: { entry: WorkEntry }) {
         <Shots shots={entry.shots} />
       </div>
 
-      <ContactSection id="case-contact-heading" note={site.caseStudyEnd.cta} />
+      <ContactSection id="case-contact-heading" note={site.projectEnd} />
     </article>
   );
 }

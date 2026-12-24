@@ -89,7 +89,9 @@ const BASE =
 const QUIET = `${BASE} border-border text-text hover:border-text hover:bg-surface`;
 const PILL = "gap-s-2 px-s-4 text-step-n1 font-medium";
 
-export function ContactActions() {
+/** `address` writes the address on the email button, for people whose email
+    lives in a browser tab and not in an app that `mailto:` can open. */
+export function ContactActions({ address }: { address?: boolean }) {
   const socials = [
     {
       href: site.socials.github,
@@ -124,7 +126,7 @@ export function ContactActions() {
               room above them) are what `items-center` centres. Browsers
               without `text-box` keep the old layout. */}
           <span className="[text-box:trim-both_cap_alphabetic]">
-            {site.contact.emailLabel}
+            {address ? site.email : site.contact.emailLabel}
           </span>
         </a>
       </li>

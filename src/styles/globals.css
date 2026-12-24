@@ -1190,6 +1190,7 @@
     padding-inline: var(--s-4);
     border-radius: var(--radius-pill);
     background: var(--surface);
+    color: var(--text);
     font-size: 0.9375rem;
     font-weight: 600;
     text-decoration: none;
@@ -1218,6 +1219,7 @@
     gap: var(--s-2);
   }
   .story h3 {
+    text-wrap: balance;
     font-size: var(--step-1);
     font-weight: 700;
     letter-spacing: -0.015em;
@@ -1270,13 +1272,24 @@
       grid-column: span 6;
     }
   }
-  .story-facts {
-    max-inline-size: 46em;
+  .outside {
+    display: grid;
+    gap: var(--s-6);
+  }
+  .outside dl {
+    display: grid;
+    gap: var(--s-4) var(--s-8);
+  }
+  .outside dt {
+    font-weight: 700;
+  }
+  .outside dd {
     color: var(--text-muted);
   }
-  .story-facts strong {
-    color: var(--text);
-    font-weight: 700;
+  @media (min-width: 48rem) {
+    .outside dl {
+      grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+    }
   }
 
   .contact {

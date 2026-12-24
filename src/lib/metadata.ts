@@ -54,7 +54,9 @@ export function buildMetadata({
   const image = ogImage ?? ogImagePath(path);
 
   return {
-    title,
+    // The home page is the site's own title. Others get the owner's name added
+    // by the root layout, except on share cards, which name the site already.
+    title: path === "/" ? { absolute: title } : title,
     description,
     alternates: { canonical },
     openGraph: {
