@@ -441,6 +441,18 @@
       --closed: 1.7;
     }
   }
+  /* Text turned up on a phone: only the names still fit next to the parts. */
+  @media (width < 20rem) {
+    .laptop {
+      --side: 104px;
+    }
+    .laptop-names dt {
+      font-size: 0.8125rem;
+    }
+    .laptop-names dd {
+      display: none;
+    }
+  }
   /* `transform`, not `rotate` or `translate`: browsers hand it to the graphics
      chip, and the page stays free for the visitor. */
   @keyframes fan {

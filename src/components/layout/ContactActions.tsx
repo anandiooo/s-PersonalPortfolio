@@ -99,7 +99,7 @@ export function ContactActions({ address }: { address?: boolean }) {
 
   return (
     <ul className="flex flex-wrap items-center gap-s-3">
-      <li className="flex gap-s-2">
+      <li className="flex flex-wrap justify-center gap-s-2">
         <a
           href={`mailto:${site.email}`}
           className={`${BASE} ${PILL} bg-text border-text text-bg hover:bg-bg hover:text-text forced-colors:border-[ButtonText]`}
