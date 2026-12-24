@@ -78,9 +78,9 @@ true when a project ends.
 ## Engineering
 
 - No personal text in `src/components/`; it lives in `site.config.ts` or `content/`.
-- Server components by default. The toys, the header, the button that copies the
-  email address and `PageEffects` (scrolling, entrances, copy blocking) are the
-  client components.
+- Server components by default. The toys, the guard that keeps a broken toy to
+  itself, the header, the button that copies the email address and `PageEffects`
+  (scrolling, entrances, copy blocking) are the client components.
 - Publishing or editing a project never needs a `.tsx` change. A project without a
   toy uses a `cover` picture.
 - Contact is `mailto:` only. No form.

@@ -210,7 +210,10 @@ function useReveal(pathname: string) {
 
 /* --- Toys ---------------------------------------------------------------- */
 
-/** A toy moves by itself only while it is on screen (`--play` in toys.css). */
+/**
+ * A toy moves by itself only while it is on screen (`--play` in toys.css). This
+ * watches the box around it, which stays when a broken toy starts again.
+ */
 function useRestingToys(pathname: string) {
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -220,8 +223,8 @@ function useRestingToys(pathname: string) {
       },
       { rootMargin: "-20% 0px" },
     );
-    for (const toy of document.querySelectorAll(".stage, .laptop"))
-      observer.observe(toy);
+    for (const stage of document.querySelectorAll(".project-stage"))
+      observer.observe(stage);
     return () => observer.disconnect();
   }, [pathname]);
 }

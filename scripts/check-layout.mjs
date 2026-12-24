@@ -73,6 +73,28 @@ function measure(thumb) {
   };
 }
 
+/**
+ * Takes words out of echo's toy, as a browser extension may do, and then types a
+ * shorter sentence. That breaks the toy, and only the toy.
+ */
+async function breakToy(page) {
+  await page.run(() => {
+    for (const word of document.querySelectorAll(".echo-words > span"))
+      word.remove();
+    document.querySelector(".echo textarea").select();
+  });
+  await page.send("Input.insertText", { text: "Hi" });
+  await sleep(300);
+  const count = () => ({
+    projects: document.querySelectorAll(".project").length,
+    broken: document.querySelectorAll(".toy-broken").length,
+  });
+  const after = await page.run(count);
+  await page.run(() => document.querySelector(".toy-broken button")?.click());
+  await sleep(300);
+  return { after, again: await page.run(count) };
+}
+
 const { check, finish } = report("layout");
 fs.mkdirSync(SHOTS, { recursive: true });
 
@@ -128,6 +150,16 @@ async function look(url, screen, here) {
         path.join(SHOTS, `${name}-${width}.png`),
         Buffer.from(data, "base64"),
       );
+
+      if (address === "/" && !screen.phone) {
+        const { after, again } = await breakToy(page);
+        check(
+          where,
+          "a broken toy leaves the rest alone, and starts again",
+          after.projects > 1 && after.broken === 1 && again.broken === 0,
+          JSON.stringify({ after, again }),
+        );
+      }
     }
   } finally {
     await close();

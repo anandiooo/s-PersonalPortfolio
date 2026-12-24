@@ -11,17 +11,14 @@
   }
   /* Nothing moves by itself until the toy is on screen, and it stops again when
      it leaves. PageEffects sets `data-awake`. */
-  .stage,
-  .laptop {
+  .project-stage {
     --play: paused;
   }
-  .stage[data-awake],
-  .laptop[data-awake] {
+  .project-stage[data-awake] {
     --play: running;
   }
   @media (scripting: none) {
-    .stage,
-    .laptop {
+    .project-stage {
       --play: running;
     }
   }
@@ -63,6 +60,16 @@
     color: var(--text-muted);
     text-decoration: none;
     cursor: default;
+  }
+
+  .toy-broken {
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: var(--s-4);
+    min-block-size: 20rem;
+    padding: var(--s-6);
+    text-align: center;
   }
 
   /* --- echo: the words light up as they are read -------------------------- */
