@@ -90,6 +90,9 @@
   html {
     -webkit-text-size-adjust: 100%;
     scroll-behavior: smooth;
+    /* The header covers the top 3rem. Neither a link to a section nor the
+       keyboard going backwards may stop underneath it. */
+    scroll-padding-block: calc(3rem + var(--s-4)) var(--s-4);
     scrollbar-width: thin;
     scrollbar-color: color-mix(in oklch, var(--text-muted) 55%, transparent)
       transparent;
@@ -110,11 +113,6 @@
   }
   ::-webkit-scrollbar-thumb:hover {
     background-color: var(--text-muted);
-  }
-
-  /* A link to a section stops below the header, which is 3rem high. */
-  [id] {
-    scroll-margin-top: calc(3rem + var(--s-4));
   }
 
   body {

@@ -521,7 +521,14 @@ export function SidewalkToy() {
           </span>
         </p>
         {moved ? (
-          <button type="button" onClick={() => setSpots(HOME)}>
+          <button
+            type="button"
+            onClick={({ detail }) => {
+              setSpots(HOME);
+              // This button goes away, so a keyboard goes on at the first bike.
+              if (detail === 0) root.current?.querySelector("button")?.focus();
+            }}
+          >
             Put them back
           </button>
         ) : null}
