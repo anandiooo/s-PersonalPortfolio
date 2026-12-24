@@ -67,7 +67,9 @@ export function ProjectHead({
           share={{ "open-case": "morph-text", default: "none" }}
           default="none"
         >
-          <span className="inline-block">{entry.title}</span>
+          <span translate="no" className="inline-block">
+            {entry.title}
+          </span>
         </ViewTransition>
       </Heading>
       <p className="project-what">{entry.shortDescription}</p>

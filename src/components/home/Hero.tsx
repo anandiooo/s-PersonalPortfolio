@@ -16,7 +16,9 @@ function Now({ work }: { work: ReturnType<typeof getAllWork> }) {
     return (
       <Fragment key={slug}>
         {i === 0 ? "Building " : i === work.length - 1 ? " and " : ", "}
-        <a href={`#${slug}`}>{title}</a>
+        <a href={`#${slug}`} translate="no">
+          {title}
+        </a>
         {others === 0
           ? " on my own"
           : ` with ${COUNT[others] ?? others} teammate${others === 1 ? "" : "s"}`}
@@ -44,11 +46,11 @@ export function Hero() {
       data-face={at < 0 ? undefined : ""}
     >
       <h1 id="hero-name" className="sr-only">
-        {site.hello} {site.name}
+        {site.hello} <span translate="no">{site.name}</span>
       </h1>
       <div aria-hidden="true" className="name display">
         <p className="name-side">{site.hello}</p>
-        <p className="name-line">
+        <p translate="no" className="name-line">
           {portrait && at >= 0 ? (
             <>
               {first.slice(0, at)}
@@ -73,7 +75,7 @@ export function Hero() {
         </p>
       </div>
       <div className="hello-rest">
-        <p aria-hidden="true" className="name-side display">
+        <p aria-hidden="true" translate="no" className="name-side display">
           {rest.join(" ")}
         </p>
         <div className="hello-text">

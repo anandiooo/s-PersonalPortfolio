@@ -126,6 +126,7 @@ export function Header({
               </span>
               <span
                 aria-current="page"
+                translate="no"
                 className={`${LINK} text-text font-semibold no-underline max-sm:hidden`}
               >
                 {project}

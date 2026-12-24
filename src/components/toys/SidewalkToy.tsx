@@ -511,7 +511,8 @@ export function SidewalkToy() {
       ))}
       <div className="street-score">
         <p aria-live="polite">
-          <strong>{route?.walkable ?? 73}% walkable.</strong>{" "}
+          {/* One text. In two pieces it stops changing on a translated page. */}
+          <strong>{`${route?.walkable ?? 73}% walkable.`}</strong>{" "}
           <span>
             {!moved
               ? "Drag the bikes and carts up to the parking."

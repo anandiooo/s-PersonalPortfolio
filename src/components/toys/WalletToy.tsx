@@ -233,7 +233,10 @@ export function WalletToy() {
           <div className="wallet-front" />
         </div>
         <p className="toy-note">
-          {held.length >= MAX ? "It’s full." : "Tap a note, or drag it in."}{" "}
+          {/* In a box of its own, so it also changes on a translated page. */}
+          <span>
+            {held.length >= MAX ? "It’s full." : "Tap a note, or drag it in."}
+          </span>{" "}
           <button
             type="button"
             aria-disabled={stuck}
