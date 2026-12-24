@@ -32,12 +32,17 @@ Each project is one file in `content/work/`. No code changes.
 
 1. Copy an existing `.mdx` file. The file name must match its `slug`.
 2. Set `order` for its place on the home page.
-3. Write the `question` that made you curious. It is the heading on the home page.
-4. Pick a `toy` (`echo`, `laptop`, `sidewalk`, `sky` or `wallet`), or leave it out
-   and put a picture in `public/work/<slug>/` with `cover` and `coverAlt`.
+3. Say what it is in a few words in `tagline`, and in one sentence in
+   `shortDescription`. Then write the `question` that made you curious. It shows
+   above the toy.
+4. Pick a `toy` (`echo`, `laptop`, `sidewalk`, `sky` or `wallet`). The icon comes
+   with it. Or leave it out and put a picture in `public/work/<slug>/` with
+   `cover` and `coverAlt`; the icon is then the first letter of the title.
 5. Say who it is for in `madeFor` ("For ..."), and what you did in `role`
    ("I ...").
-6. Read every claim, then set `checked: true`. A live build fails until you do.
+6. While you are still building it, set `status: "in-progress"`. The first screen
+   then lists it under "What I’m doing now".
+7. Read every claim, then set `checked: true`. A live build fails until you do.
 
 Pictures of the app can go under `shots`, each with a `caption` and a `src`.
 

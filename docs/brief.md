@@ -5,17 +5,17 @@ git history. Requirement IDs such as `R8.11` in older comments refer to that fil
 
 ## Goal
 
-After 60 seconds, a recruiter who has never met the owner knows what they can
-build, and a bit of how they got there. The owner wants internships as an AI
-engineer.
+After 60 seconds, a recruiter who has never met the owner knows who they are,
+what they do and what they can build, and a bit of how they got there. The owner
+wants internships as an AI engineer.
 
 Live by 31 January 2027. Anything unfinished by then is cut.
 
 ## The idea
 
-Calm like Apple, with one playful thing like Bruno Simon's site: every project is
-a question the owner got curious about, with a small toy that lets you play with
-the answer.
+Calm like Apple, with one playful thing like Bruno Simon's site. Each project is
+shown like an app: an icon, a name and what it does. Under that is a question the
+owner got curious about, with a small toy that lets you play with the answer.
 
 | Project     | Question                                   | Toy                                           |
 | ----------- | ------------------------------------------ | --------------------------------------------- |
@@ -27,17 +27,25 @@ the answer.
 
 ## What the site contains
 
-1. First screen: name, one line, photo, with the five things around it.
-2. The five toys, best first. Each one says what the owner did.
-3. How the owner got here, in four short parts with a photo each.
+1. First screen: "I'm Anandhio Varistama" as big as the page, with their photo as
+   the dot on the i. Then one line and three answers: who I am, what I do, what
+   I'm doing now.
+2. My projects: all of them in a row of icons, then one by one, best first. Each
+   has what it is, the owner's part, team, date, tools, links and its toy.
+3. About me: how the owner got here, in four short parts with a photo each.
 4. Contact.
+
+"What I'm doing now" is made from the projects marked `in-progress`, so it stays
+true when a project ends.
 
 ## Rules
 
 - **The home page is about the owner, not the models.** No model comparison and
   no scores there. Those belong on a project's own page, after the story.
 - **The page stays quiet.** White, one ink, one grey. Colour belongs to the toys
-  and stays inside them.
+  and the project icons, and stays inside them.
+- **Say it plainly first.** A heading names the thing ("My projects", "echo").
+  The playful question comes after.
 - **A toy says when it is not the real app.** The voice is the browser's, the
   career paths are four fixed examples.
 - **Nothing invented goes live.** Scores come from a repo or a measurement that
@@ -53,8 +61,8 @@ the answer.
 ## Decided by the owner, do not change
 
 - The page is about them, not about AI models.
-- No giant name, no yellow, no highlighter: that version was too loud. The quiet
-  one before it was boring.
+- The big "I'm Anandhio Varistama" stays, without a highlight. Yellow was too
+  loud. A page with nothing playful was boring.
 - The "hi there" splash stays.
 - Text and image copying stays blocked.
 - No CV and no internship line. GitHub and LinkedIn carry that job.

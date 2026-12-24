@@ -366,15 +366,31 @@ check(
   "the first screen carries site.headline",
   textOf(markup).includes(site.headline),
 );
+// The first screen answers three questions: who, what, and what right now.
+const heroText = textOf(
+  markup.slice(markup.indexOf('id="hero-name"'), markup.indexOf('id="work"')),
+).replace(/&#x27;/g, "'");
+for (const words of [
+  ...site.facts.flatMap((f) => [f.label, f.text]),
+  site.nowLabel,
+])
+  check("/", `the first screen says "${words}"`, heroText.includes(words));
 // The home page is about the owner, so no model comparison or score is on it.
 check(
   "/",
   "the home page is about the owner, not the models",
   !/class="picker"|data-picked|mAP50/.test(markup),
 );
-// Each project asks its question, shows a toy or a picture, and says what the
-// owner did.
+// The projects are called projects, and all of them are in the line-up on top.
+// Then each one says what it is and what the owner did, asks its question, and
+// shows a toy or a picture.
 const plain = textOf(workSection).replace(/&#x27;/g, "'");
+check(
+  "/",
+  "the projects are called projects",
+  /<h2[^>]*>[^<]*projects/i.test(workSection),
+);
+const lineup = workSection.slice(0, workSection.indexOf("data-work-preview"));
 for (const file of projects) {
   const source = fs.readFileSync(
     path.join(process.cwd(), "content", "work", file),
@@ -382,8 +398,19 @@ for (const file of projects) {
   );
   const field = (name) =>
     source.match(new RegExp(`^${name}: "(.+)"$`, "m"))?.[1];
-  for (const name of ["question", "role"])
+  for (const name of [
+    "title",
+    "tagline",
+    "shortDescription",
+    "question",
+    "role",
+  ])
     check("/", `${file}: ${name} is on the page`, plain.includes(field(name)));
+  check(
+    "/",
+    `${file}: is in the line-up`,
+    lineup.includes(`href="#${file.replace(".mdx", "")}"`),
+  );
   const row = workSection.slice(
     workSection.indexOf(`id="${file.replace(".mdx", "")}"`),
   );
