@@ -24,7 +24,7 @@ run_mode() {
     sleep 0.5
   done
 
-  for p in / /work/chiro /photography /maintenance /cv.pdf /robots.txt; do
+  for p in / /chiro /photography /maintenance /robots.txt; do
     printf '%-16s -> %s\n' "$p" "$(check "$p")"
   done
   # A framework asset must never be redirected to the maintenance page.

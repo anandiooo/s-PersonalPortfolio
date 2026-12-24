@@ -21,17 +21,12 @@ import {
   getPhotos,
   getPreviewWork,
 } from "../src/lib/content.ts";
+import { findLaunchBlockers } from "../src/lib/launch.ts";
 import { site } from "../site.config.ts";
 
 /** R13.1 — the About page's word range. */
 const ABOUT_MIN_WORDS = 200;
 const ABOUT_MAX_WORDS = 350;
-
-/**
- * The marker every preview file carries in a non-rendering MDX comment.
- * Removing it is what tells this script the content is real.
- */
-const MOCK_MARKER = "MOCK DATA";
 
 /**
  * MDX 3 has no HTML comments: `<!--` fails to compile with "Unexpected
@@ -145,45 +140,28 @@ try {
     );
   }
 
-  // §39.1 — the highest-rated risk is that the site ships with stubs. `pnpm dev`
-  // fills missing assets automatically, so `pnpm build` is the last place that
-  // can point out that the content is still placeholder.
+  // §39.1 — the highest-rated risk is that the site ships with stubs. The
+  // checks live in `src/lib/launch.ts` (tested there). On a production deploy
+  // they fail the build; everywhere else they warn, so previews still build.
   //
-  // The signal is the `MOCK DATA` marker each preview file carries in a
-  // non-rendering MDX comment, not the visible text: the point of the preview
-  // content is that the rendered page looks finished, so a check that grepped
-  // for visible placeholder wording would go quiet exactly when it matters.
-  const placeholderEntries = entries
-    .filter((entry) => entry.cover.includes("placeholder-"))
-    .map((entry) => entry.slug);
-  if (placeholderEntries.length > 0) {
-    warnings.push(
-      `${placeholderEntries.length} of ${entries.length} entries still use a placeholder cover (${placeholderEntries.join(", ")})`,
+  // `VERCEL_ENV` is set by Vercel at build time (production / preview /
+  // development). `LAUNCH_CHECK=1` runs the production gate locally.
+  const blockers = findLaunchBlockers({
+    entries,
+    aboutBody: about.body,
+    portrait: site.portrait,
+    siteUrl: site.url,
+  });
+  const launch =
+    process.env.VERCEL_ENV === "production" || process.env.LAUNCH_CHECK === "1";
+  if (launch && blockers.length > 0) {
+    problems.push(
+      "production build blocked: replace these before launch (preview deploys still work)",
+      ...blockers,
     );
+  } else {
+    warnings.push(...blockers);
   }
-
-  const mockEntries = entries
-    .filter((entry) => entry.body.includes(MOCK_MARKER))
-    .map((entry) => entry.slug);
-  if (mockEntries.length > 0) {
-    warnings.push(
-      `${mockEntries.length} of ${entries.length} entries still contain preview copy (${mockEntries.join(", ")}) — every claim and number in them is invented`,
-    );
-  }
-
-  if (about.body.includes(MOCK_MARKER)) {
-    warnings.push("content/about.mdx still contains preview copy (R13.1)");
-  }
-
-  // R31.1 — canonical, OG, sitemap and JSON-LD URLs are all built from
-  // `site.url`. A warning, never a failure, so previews still build.
-  const host = new URL(site.url).hostname;
-  if (host === "example.com" || host.endsWith(".example.com")) {
-    warnings.push(
-      `site.url is still "${site.url}" — every canonical, OG, sitemap and JSON-LD URL points at it; set the production origin in site.config.ts`,
-    );
-  }
-
   // Report
   console.log(
     `\ncontent/work — ${entries.length} entr${entries.length === 1 ? "y" : "ies"}`,

@@ -66,9 +66,13 @@ const C = {
 
 /** v4.0 — the `prefers-contrast: more` overrides, read from the same file. */
 function contrastMore() {
-  const block = css.match(/@media \(prefers-contrast: more\)\s*\{([\s\S]*?)\n\}/)?.[1];
-  if (!block) throw new Error("prefers-contrast: more block not found in globals.css");
-  const pick = (name) => block.match(new RegExp(`--${name}:\\s*(#[0-9a-fA-F]{3,8})`))?.[1];
+  const block = css.match(
+    /@media \(prefers-contrast: more\)\s*\{([\s\S]*?)\n\}/,
+  )?.[1];
+  if (!block)
+    throw new Error("prefers-contrast: more block not found in globals.css");
+  const pick = (name) =>
+    block.match(new RegExp(`--${name}:\\s*(#[0-9a-fA-F]{3,8})`))?.[1];
   return { mutedHC: pick("text-muted"), borderHC: pick("border") };
 }
 
@@ -91,9 +95,24 @@ const PAIRS = [
   { fg: "accent", bg: "surface", min: 4.5, note: "links on a raised surface" },
   { fg: "white", bg: "accent", min: 4.5, note: "label inside the filled CTA" },
   { fg: "surface", bg: "accent", min: 4.5, note: "selected filter chip label" },
-  { fg: "mutedHC", bg: "bg", min: 4.5, note: "secondary copy, Increase Contrast (7.4:1 = AAA)" },
-  { fg: "mutedHC", bg: "surface", min: 4.5, note: "secondary on surface, Increase Contrast" },
-  { fg: "borderHC", bg: "bg", min: 3.0, note: "control edge, Increase Contrast" },
+  {
+    fg: "mutedHC",
+    bg: "bg",
+    min: 4.5,
+    note: "secondary copy, Increase Contrast (7.4:1 = AAA)",
+  },
+  {
+    fg: "mutedHC",
+    bg: "surface",
+    min: 4.5,
+    note: "secondary on surface, Increase Contrast",
+  },
+  {
+    fg: "borderHC",
+    bg: "bg",
+    min: 3.0,
+    note: "control edge, Increase Contrast",
+  },
   {
     fg: "border",
     bg: "bg",

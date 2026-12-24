@@ -16,6 +16,8 @@
 import fs from "node:fs";
 import path from "node:path";
 
+import { site } from "../site.config.ts";
+
 const APP = path.join(process.cwd(), ".next", "server", "app");
 const STATIC_DIR = path.join(process.cwd(), ".next");
 
@@ -38,7 +40,13 @@ if (!fs.existsSync(APP)) {
  * R15.1 requires the email there.
  */
 const ROUTES = [
-  { route: "/", file: "index.html", indexable: true, chrome: true, contact: true },
+  {
+    route: "/",
+    file: "index.html",
+    indexable: true,
+    chrome: true,
+    contact: true,
+  },
   // R7.2 — one case study stands in for all; they share a single template.
   // v4.6: case studies live at the site root (`/[slug]`); `/work` is retired.
   {
@@ -211,8 +219,11 @@ for (const { route, file, indexable, chrome, contact } of ROUTES) {
     const inSubsection = gallery.filter((src) => subsection.includes(src));
     check(
       route,
-      "R12.3 the photography subsection carries at most 3 photographs",
-      inSubsection.length > 0 && inSubsection.length <= 3,
+      // v5 — R12.3's cap of three stills is lifted at the owner's request:
+      // the subsection is a carousel of every photograph. It must still
+      // carry at least one.
+      "v5 the photography carousel carries photographs",
+      inSubsection.length > 0,
       `${inSubsection.length}`,
     );
     check(
@@ -255,7 +266,10 @@ for (const { route, file, indexable, chrome, contact } of ROUTES) {
     route,
     "v4.0 new-tab links announce it",
     newTab.every((t) => /aria-label="[^"]*\(opens in a new tab\)"/.test(t)),
-    newTab.filter((t) => !/opens in a new tab/.test(t)).slice(0, 1).join(" "),
+    newTab
+      .filter((t) => !/opens in a new tab/.test(t))
+      .slice(0, 1)
+      .join(" "),
   );
 
   // ---- R32.1 no third-party anything --------------------------------------
@@ -325,20 +339,32 @@ if (!check("/", "R31.4 JSON-LD present", Boolean(ld))) {
 // raw count would read seventeen archive items where there are fifteen.
 const markup = home.replace(/<script\b[\s\S]*?<\/script>/g, "");
 
-// The section runs from its own `id` to Trajectory's, which is the next section
-// on the page. Slicing by bounds is what makes this check mean something: every
-// `/work/<slug>` link in here is a preview tile, and there is no second list on
+// The section runs from its own `id` to the next section's (v5: Contact, which
+// now follows Work). Slicing by bounds is what makes this check mean something:
+// every `/<slug>` link in here is a work tile, and there is no second list on
 // the route left to confuse the count with.
 //
-// Not `</section>`: that would need the nesting to stay shallow forever, and this
-// pair of ids is a fact about the page's own contents list (the 01 and 02
-// ordinals in `page.tsx`).
+// Not `</section>`: that would need the nesting to stay shallow forever, and
+// this pair of ids is a fact about the page's chapter order (`site.story`).
 const workSection = (() => {
   const start = markup.indexOf('id="work"');
   if (start === -1) return "";
-  const end = markup.indexOf('id="trajectory"', start);
+  const end = markup.indexOf('id="contact"', start);
   return markup.slice(start, end === -1 ? undefined : end);
 })();
+// v5 — About is one block of text (the Read more toggle was removed).
+const aboutSection = (() => {
+  const start = markup.indexOf('id="about"');
+  if (start === -1) return "";
+  const end = markup.indexOf('id="approach"', start);
+  return markup.slice(start, end === -1 ? undefined : end);
+})();
+check(
+  "/",
+  "v5 About shows its full text, with no Read more toggle",
+  !/<details\b/.test(aboutSection) &&
+    aboutSection.includes("led university project teams"),
+);
 // v3.9 — the section holds the preview list (`data-work-preview`), a native
 // <details> with the rest, and a link to `/work`. Only the preview list counts.
 const previewList = (() => {
@@ -377,22 +403,35 @@ check(
   !/<span[^>]*aria-hidden="true"[^>]*>0[1-9]<\/span>/.test(markup),
 );
 
-// v4.6 — Trajectory years point at the home work section (the archive is gone).
+// v4.8 — the Trajectory section is removed at the owner's request.
+check("/", "v4.8 Trajectory is not on /", !/id="trajectory"/.test(markup));
+
+// v4.9 — the home additions render, and the case study ends on the same
+// contact section as `/`.
+check("/", "v5 hero carries site.headline", markup.includes(site.headline));
 check(
   "/",
-  "trajectory stages link to #work",
-  /id="trajectory"[\s\S]*?href="\/?#work"/.test(markup),
+  "How I work renders (At a glance and Competitions removed)",
+  /id="approach"/.test(markup) &&
+    !/id="glance-heading"/.test(markup) &&
+    !/id="competitions"/.test(markup),
+);
+check(
+  "/chiro",
+  "v4.9 case study ends on the shared contact section",
+  /id="case-contact-heading"/.test(caseStudyMarkup),
 );
 
-// v4.1 — case studies end on a next step (next project + contact). v4.2: the
-// hero "View work" link was removed.
+// v4.1 — case studies ended on a next step (next project + contact). v4.8: the
+// "What next" and "Related work" sections are removed at the owner's request,
+// so the case study must no longer carry them. v4.2: the hero "View work" link
+// was removed.
 check("/", "v4.2 hero has no View work link", !/View work/.test(markup));
-{
-  const cs = caseStudyMarkup;
-  const end = cs.slice(cs.indexOf('id="case-end-heading"'));
-  check("/chiro", "v4.1 case study ends with a next-project link", /href="\/[a-z0-9-]+"/.test(end));
-  check("/chiro", "v4.1 case study ends with contact", /href="mailto:/.test(end));
-}
+check(
+  "/chiro",
+  "v4.8 case study has no What next / Related work section",
+  !/id="case-end-heading"|id="related-heading"/.test(caseStudyMarkup),
+);
 
 // R9.12 — no project is drawn twice on `/` any more, and now nothing can be: the
 // preview is the only list on the route. Asserted rather than assumed, because
@@ -441,7 +480,8 @@ const galleryTags = tags(home, "img").filter((t) =>
 check(
   "/",
   "R20.6 photographs are not runtime-optimized",
-  gallerySrcs.length > 0 && gallerySrcs.every((src) => !src.startsWith("/_next/image")),
+  gallerySrcs.length > 0 &&
+    gallerySrcs.every((src) => !src.startsWith("/_next/image")),
   `${gallerySrcs.filter((s) => s.startsWith("/_next/image")).length} via /_next/image`,
 );
 // R20.8 — the photographs are below the fold in the About section, so they all
@@ -480,7 +520,8 @@ if (check("/robots.txt", "R31.3 generated", fs.existsSync(robots))) {
 // since the archive route is retired.
 {
   const html = fs.readFileSync(path.join(APP, "chiro.html"), "utf8");
-  const nav = html.match(/<nav\b[^>]*aria-label="Main"[\s\S]*?<\/nav>/)?.[0] ?? "";
+  const nav =
+    html.match(/<nav\b[^>]*aria-label="Main"[\s\S]*?<\/nav>/)?.[0] ?? "";
   check("/chiro", "header Work links to /#work", /href="\/#work"/.test(nav));
 }
 

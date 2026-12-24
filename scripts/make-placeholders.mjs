@@ -250,53 +250,6 @@ for (let i = 1; i <= 18; i++) {
   });
 }
 
-/* ------------------------------------------------------------------- PDF ---- */
-
-/**
- * A minimal, valid, one-page PDF.
- *
- * R14.1 requires /cv.pdf to exist at a stable URL, and R14.2 requires the
- * download attribute to work. Both can be satisfied before the real CV exists —
- * this file is deliberately, visibly a placeholder, so it cannot be mistaken for
- * one. Replace public/cv.pdf with the real document; nothing else changes.
- */
-function placeholderPdf(lines) {
-  const escape = (text) => text.replace(/([\\()])/g, "\\$1");
-
-  const content = [
-    "BT /F1 20 Tf 64 780 Td (PLACEHOLDER CV) Tj ET",
-    ...lines.map(
-      (line, index) =>
-        `BT /F1 10 Tf 64 ${748 - index * 16} Td (${escape(line)}) Tj ET`,
-    ),
-  ].join("\n");
-
-  const objects = [
-    "<< /Type /Catalog /Pages 2 0 R >>",
-    "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
-    "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 5 0 R >> >> /Contents 4 0 R >>",
-    `<< /Length ${Buffer.byteLength(content, "latin1")} >>\nstream\n${content}\nendstream`,
-    "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>",
-  ];
-
-  let pdf = "%PDF-1.4\n";
-  const offsets = [];
-
-  objects.forEach((body, index) => {
-    offsets.push(Buffer.byteLength(pdf, "latin1"));
-    pdf += `${index + 1} 0 obj\n${body}\nendobj\n`;
-  });
-
-  const startxref = Buffer.byteLength(pdf, "latin1");
-  pdf += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`;
-  for (const offset of offsets) {
-    pdf += `${String(offset).padStart(10, "0")} 00000 n \n`;
-  }
-  pdf += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${startxref}\n%%EOF\n`;
-
-  return Buffer.from(pdf, "latin1");
-}
-
 /* ----------------------------------------------------------------- write ---- */
 
 const root = process.cwd();
@@ -306,7 +259,7 @@ const root = process.cwd();
  *
  * This is what makes the script safe to run on every `pnpm dev`: it fills gaps
  * and never overwrites real work. Without it, a developer who had replaced
- * public/cv.pdf with their actual CV would lose it the next time they started
+ * a real cover or portrait in place of a placeholder would lose it the next time they started
  * the dev server.
  */
 const force = process.argv.includes("--force");
@@ -362,19 +315,6 @@ emit(
   "content/photography/blur.json",
   `${JSON.stringify(blurManifest, null, 2)}\n`,
   `${Object.keys(blurManifest).length} entries`,
-);
-
-emit(
-  "public/cv.pdf",
-  placeholderPdf([
-    "This file exists so that /cv.pdf resolves and the download attribute can be",
-    "tested. It is not a CV.",
-    "",
-    "Replace public/cv.pdf with the real document. Keep the filename: R14.1",
-    "requires a stable URL, and R14.3 requires any change to the availability",
-    "string in site.config.ts to ship in the same commit as this file.",
-  ]),
-  "placeholder",
 );
 
 console.log(

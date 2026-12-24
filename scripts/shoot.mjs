@@ -96,16 +96,9 @@ for (const route of routes) {
   html = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, "");
   html = html.replace(/<link[^>]+as="script"[^>]*\/?>/g, "");
 
-  // Put every scroll-reveal into its revealed state.
-  //
-  // Without this the page renders wrong in a way that looks like a real bug:
-  // `.reveal` is hidden under `@media (scripting: enabled)`, which *does* match
-  // here because Chrome has scripting on — but the script that would flip
-  // `data-revealed` has just been stripped, so those blocks stay transparent
-  // while still taking up space. That is an artefact of this harness and not
-  // something any visitor sees: with JavaScript the attribute flips, and
-  // without it the media query does not match at all (R29.8).
-  html = html.replace(/data-revealed="false"/g, 'data-revealed="true"');
+  // No scroll-reveal fix-up is needed (v4.7). `RevealObserver` is a script, so
+  // with the scripts stripped nothing is ever marked pending and every block
+  // renders visible, exactly as it does for a visitor without JavaScript.
 
   // Remaining asset references — images, fonts, icons.
   html = html.replace(

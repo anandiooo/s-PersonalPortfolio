@@ -10,12 +10,18 @@ listening port and a second process.
 - `validate-content.ts` — content checks that Zod cannot express (§17.2): unique
   slugs, covers present on disk, About word count (R13.1), body sections ≤ 6
   (R11.5), and no HTML comment in MDX. Runs before `next build` via `pnpm
-  validate`, so a broken entry never reaches the compiler. It also prints the
+validate`, so a broken entry never reaches the compiler. It also prints the
   three entries §9.3's preview selected, in order — the only place the selection
   is visible without building the site. (v3.5: the `priority` rule became a cap
   rather than an exact count. v3.8: the field is gone entirely, so there is no
   rule left to check — the preview is `loadWork().slice(0, 3)` and the printed
   order is the archive's own head.)
+- **Launch gate** (in `validate-content.ts`, checks in `src/lib/launch.ts`):
+  preview copy (`MOCK DATA`), placeholder covers, the placeholder portrait and
+  an `example.com` `site.url` are warnings on every build except a Vercel
+  production deploy (`VERCEL_ENV=production`), where they fail it. Run the
+  production gate locally with `$env:LAUNCH_CHECK="1"; pnpm validate`
+  (PowerShell) or `LAUNCH_CHECK=1 pnpm validate`.
 - `audit-html.mjs` — asserts the mechanical half of the §37 launch checklist
   against the prerendered HTML: header/footer on the content routes and their
   absence on `/maintenance` and the 404 (R8.1, R8.9, as qualified in
@@ -116,7 +122,7 @@ has to bind a port should not be something a routine `pnpm verify` does.
 ## Generators
 
 - `make-placeholders.mjs` — writes any missing placeholder asset (covers,
-  portrait, gallery, `public/cv.pdf`, `content/photography/blur.json`). Never
+  portrait, gallery, `content/photography/blur.json`). Never
   overwrites; `--force` regenerates. `pnpm dev` runs it, `pnpm build` deliberately
   does not, so a missing cover still fails the build (R17.2).
 - `analyze.mjs` — build with `@next/bundle-analyzer` (`pnpm analyze`).
