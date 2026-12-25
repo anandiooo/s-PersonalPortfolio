@@ -9,18 +9,13 @@
     background: var(--surface);
     isolation: isolate;
   }
-  /* Nothing moves by itself until the toy is on screen, and it stops again when
-     it leaves. PageEffects sets `data-awake`. */
+  /* A toy that is not on screen stands still. PageEffects sets `data-asleep`, so
+     without it, or before it, everything a toy shows is there. */
   .project-stage {
-    --play: paused;
-  }
-  .project-stage[data-awake] {
     --play: running;
   }
-  @media (scripting: none) {
-    .project-stage {
-      --play: running;
-    }
+  .project-stage[data-asleep] {
+    --play: paused;
   }
 
   .toy-button {

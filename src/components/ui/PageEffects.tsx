@@ -268,7 +268,7 @@ function useRestingToys(pathname: string) {
     const observer = new IntersectionObserver(
       (entries) => {
         for (const { target, isIntersecting } of entries)
-          target.toggleAttribute("data-awake", isIntersecting);
+          target.toggleAttribute("data-asleep", !isIntersecting);
       },
       { rootMargin: "-20% 0px" },
     );
