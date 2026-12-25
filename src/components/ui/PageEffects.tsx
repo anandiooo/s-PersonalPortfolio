@@ -260,8 +260,8 @@ function useReveal(pathname: string) {
 /* --- Toys ---------------------------------------------------------------- */
 
 /**
- * A toy moves by itself only while it is on screen (`--play` in toys.css). This
- * watches the box around it, which stays when a broken toy starts again.
+ * A toy moves by itself only while it is on screen (`data-asleep` in toys.css).
+ * This watches the box around it, which stays when a broken toy starts again.
  */
 function useRestingToys(pathname: string) {
   useEffect(() => {
