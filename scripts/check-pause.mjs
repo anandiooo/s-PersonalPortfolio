@@ -23,6 +23,7 @@ const EXPECTED = {
     "/no-such-page": "404",
     "/maintenance": "307 /",
     "/robots.txt": "200",
+    "/work/ai-enfo": "308 /ai-enfo",
     "/about": "308 /#about",
     "/projects": "307 /#work",
     "/contact": "307 /#contact",

@@ -22,6 +22,8 @@ const nextConfig: NextConfig = {
    */
   async redirects() {
     return [
+      // Projects lived under /work until the redesign of December 2026.
+      { source: "/work/:slug", destination: "/:slug", permanent: true },
       { source: "/about", destination: "/#about", permanent: true },
       { source: "/photography", destination: "/#about", permanent: true },
       { source: "/work", destination: "/#work", permanent: false },
