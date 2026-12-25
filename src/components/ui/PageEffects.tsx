@@ -233,25 +233,28 @@ function useRestingToys(pathname: string) {
 
 /**
  * The owner doesn't want the site copied: no copying, no dragging pictures out,
- * no "Save image as". Links keep their right-click menu.
+ * no "Save image as". Links keep their right-click menu, and what a visitor
+ * typed is theirs to take.
  */
 function useCopyGuard() {
   useEffect(() => {
-    const stop = (event: Event) => event.preventDefault();
-    const stopOn = (selector: string) => (event: Event) => {
-      if ((event.target as Element | null)?.closest?.(selector)) stop(event);
+    const onPhoto = (event: Event) => {
+      if (event.target instanceof HTMLImageElement) event.preventDefault();
     };
-    const onPhoto = stopOn("img");
+    const onText = (event: Event) => {
+      if (!(event.target instanceof HTMLTextAreaElement))
+        event.preventDefault();
+    };
 
     document.addEventListener("contextmenu", onPhoto);
     document.addEventListener("dragstart", onPhoto);
-    document.addEventListener("copy", stop);
-    document.addEventListener("cut", stop);
+    document.addEventListener("copy", onText);
+    document.addEventListener("cut", onText);
     return () => {
       document.removeEventListener("contextmenu", onPhoto);
       document.removeEventListener("dragstart", onPhoto);
-      document.removeEventListener("copy", stop);
-      document.removeEventListener("cut", stop);
+      document.removeEventListener("copy", onText);
+      document.removeEventListener("cut", onText);
     };
   }, []);
 }
