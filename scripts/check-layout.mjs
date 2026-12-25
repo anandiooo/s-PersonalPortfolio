@@ -23,9 +23,18 @@ const FIRST_SCREEN = { width: 375, height: 667 };
 /** The smallest size a thumb can hit, in pixels. */
 const THUMB = 44;
 
-/** Runs in the page. Pictures further down wait for the visitor: load them now. */
+/**
+ * Runs in the page. Pictures further down wait for the visitor: load them now. The
+ * icons of the tab are only links, so they join the pictures for the test.
+ */
 async function loadAll() {
   await document.fonts.ready;
+  for (const { href } of document.querySelectorAll('link[rel*="icon"]')) {
+    const icon = new Image();
+    icon.src = href;
+    icon.hidden = true;
+    document.body.append(icon);
+  }
   for (const img of document.images) img.loading = "eager";
   await Promise.allSettled([...document.images].map((img) => img.decode()));
 }
