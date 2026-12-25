@@ -558,11 +558,9 @@
   .street-car {
     inset-block-start: 326px;
     inline-size: 168px;
-    translate: -84px 0;
+    margin-inline-start: -84px;
+    transform: translateX(-200px);
     filter: drop-shadow(0 4px 5px rgb(0 0 0 / 0.3));
-  }
-  .street-car:not([style]) {
-    display: none;
   }
   .street-car span {
     position: absolute;
@@ -601,7 +599,7 @@
     block-size: 8px;
     border-radius: 50%;
     background: #22242f;
-    animation: step 340ms ease-in-out infinite alternate var(--play);
+    animation: step 2040ms ease-in-out infinite var(--play);
   }
   .street-person::after {
     inset-block-start: 24px;
@@ -684,11 +682,17 @@
     font-weight: 600;
     cursor: pointer;
   }
+  /* Six steps in one round, because every new round wakes the whole page. */
   @keyframes step {
-    from {
+    0%,
+    33.33%,
+    66.67%,
+    100% {
       transform: translateX(-4px);
     }
-    to {
+    16.67%,
+    50%,
+    83.33% {
       transform: translateX(4px);
     }
   }
