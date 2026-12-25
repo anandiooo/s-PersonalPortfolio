@@ -15,6 +15,7 @@ const SHOTS = path.join(process.cwd(), ".shots");
 const SCREENS = [
   { width: 320, height: 568, phone: true },
   { width: 375, height: 667, phone: true },
+  { width: 844, height: 390, phone: true },
   { width: 768, height: 1024, phone: true },
   { width: 1440, height: 900 },
 ];

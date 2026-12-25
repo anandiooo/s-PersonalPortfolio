@@ -31,7 +31,7 @@ pnpm dev
 | `pnpm verify`      | Lint, types, tests, a build, and the next two                           |
 | `pnpm audit:html`  | Reads every finished page: links, headings, text alternatives, contrast |
 | `pnpm budget`      | Weighs the JavaScript of every page                                     |
-| `pnpm layout`      | Opens every page in Chrome at four sizes and measures it                |
+| `pnpm layout`      | Opens every page in Chrome at five sizes and measures it                |
 | `pnpm check:toys`  | Plays with every toy, on a phone and on a laptop                        |
 | `pnpm check:pause` | Tries out pausing the site                                              |
 
