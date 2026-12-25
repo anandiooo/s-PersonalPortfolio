@@ -114,3 +114,6 @@ LAUNCH_CHECK=1 pnpm build
 
 In PowerShell that is `$env:LAUNCH_CHECK = "1"; pnpm build`. Close the window
 afterwards, or the setting stays on.
+
+Two things in Vercel for the day itself: remove `SITE_MODE`, and add the address with
+`www.` in front under Domains. People type it, and without that they get an error.
