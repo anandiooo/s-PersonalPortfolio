@@ -32,9 +32,10 @@ pnpm dev
 | `pnpm audit:html`  | Reads every finished page: links, headings, text alternatives, contrast |
 | `pnpm budget`      | Weighs the JavaScript of every page                                     |
 | `pnpm layout`      | Opens every page in Chrome at four sizes and measures it                |
+| `pnpm check:toys`  | Plays with every toy, on a phone and on a laptop                        |
 | `pnpm check:pause` | Tries out pausing the site                                              |
 
-The last four need a build first.
+The last five need a build first.
 
 ## Where things are
 

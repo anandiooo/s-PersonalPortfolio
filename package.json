@@ -26,6 +26,7 @@
     "photo": "node scripts/photo.mjs",
     "audit:html": "node scripts/audit-html.mjs && node scripts/check-contrast.mjs",
     "layout": "node scripts/check-layout.mjs",
+    "check:toys": "node scripts/check-toys.mjs",
     "check:pause": "node scripts/check-pause.mjs",
     "budget": "node scripts/budget.mjs",
     "verify": "pnpm lint && pnpm typecheck && pnpm test && pnpm build && pnpm run audit:html && pnpm budget"
