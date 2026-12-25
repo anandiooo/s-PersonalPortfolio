@@ -36,7 +36,7 @@ function factsOf(entry: WorkEntry, ownPage: boolean): Fact[] {
   facts.push(
     {
       label: "When",
-      value: status === "in-progress" ? `${when}, in progress` : when,
+      value: status === "in-progress" ? `${when}, in\u00a0progress` : when,
     },
     { label: "Built with", value: entry.technologies.join(", ") },
   );

@@ -1057,6 +1057,10 @@
     .project-facts > div:is(:first-child, :last-child) {
       flex: 2 1 14rem;
     }
+    /* Room for "Since September 2026, in progress" on two lines. */
+    .project-facts > div:nth-last-child(2) {
+      flex-basis: 8.5rem;
+    }
   }
   .more {
     display: inline-flex;
