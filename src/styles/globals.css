@@ -771,7 +771,7 @@
   .hello-facts dd {
     max-inline-size: 30em;
     color: var(--text-muted);
-    text-wrap: pretty;
+    text-wrap: balance;
   }
   @media (min-width: 48rem) {
     .hello-rest,
@@ -810,7 +810,14 @@
     font-size: clamp(1.0625rem, 1rem + 0.4vw, 1.25rem);
     line-height: 1.5;
     color: var(--text-muted);
-    text-wrap: pretty;
+  }
+  /* Two lines of the same length. A phone needs three, and there the sentences
+     break in better places by themselves. */
+  @media (min-width: 40rem) {
+    .section-intro > p,
+    .project-what {
+      text-wrap: balance;
+    }
   }
 
   .app-icon {
@@ -953,7 +960,6 @@
     max-inline-size: 34em;
     font-size: clamp(1.0625rem, 1rem + 0.4vw, 1.25rem);
     line-height: 1.5;
-    text-wrap: pretty;
   }
   .project-links {
     display: flex;
@@ -1069,7 +1075,6 @@
     gap: var(--s-2);
   }
   .story h3 {
-    text-wrap: balance;
     font-size: var(--step-1);
     font-weight: 700;
     letter-spacing: -0.015em;

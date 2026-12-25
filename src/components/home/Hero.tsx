@@ -105,9 +105,7 @@ export function Hero() {
           <div>
             <dt>{site.nowLabel}</dt>
             <dd>
-              <p>
-                <Now work={current} />.
-              </p>
+              <Now work={current} />.
             </dd>
           </div>
         ) : null}
