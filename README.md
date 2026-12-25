@@ -61,7 +61,8 @@ Each project is one file in `content/work/`. No code changes.
 4. Pick a `toy` (`echo`, `laptop`, `sidewalk`, `sky` or `wallet`). The icon comes
    with it. Or leave it out and give it a picture with `cover` and `coverAlt`, 1600
    by 1000 pixels: `pnpm photo <picture> work/<slug>/cover`. The icon is then the
-   first letter of the title.
+   first letter of the title, and `projectsIntro` in `site.config.ts` can no longer
+   say that every project has a mini version.
 5. Say who it is for in `madeFor` ("For ..."), and what you did in `role`
    ("I ...").
 6. List how it works as three to six short `steps`. They show as numbered steps

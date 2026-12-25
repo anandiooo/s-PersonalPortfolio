@@ -232,6 +232,8 @@ async function play(url, screen) {
       };
     });
     for (const { slug, toy } of projects) {
+      // Some projects have a picture instead.
+      if (!toy) continue;
       const where = `${toy} at ${screen.width}×${screen.height}`;
       const visitor = new Visitor(
         page,

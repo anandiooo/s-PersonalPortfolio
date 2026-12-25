@@ -46,7 +46,7 @@ export const site = {
     ],
   },
 
-  /** Under "My projects". */
+  /** Under "My projects". Not true any more once a project has no toy. */
   projectsIntro:
     "AI apps I built, on my own or with a team. Each one has a mini version you can play with right here.",
 
