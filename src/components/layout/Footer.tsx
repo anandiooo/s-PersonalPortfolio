@@ -8,7 +8,7 @@ export function Footer() {
   return (
     <footer className="border-border border-t">
       <div className="mx-auto w-full max-w-[var(--page)] px-s-6 py-s-12">
-        <p data-reveal className="text-text-muted text-step-n1 text-center">
+        <p className="text-text-muted text-step-n1 text-center">
           © {site.name}
           <span className="hidden print:inline">
             , {new URL(site.url).host}

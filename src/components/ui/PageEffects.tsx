@@ -130,16 +130,16 @@ function useScrollMemory(pathname: string) {
 /** Things that arrive together come in one after another, this far apart. */
 const STEP_MS = 90;
 const MAX_DELAY_MS = 360;
-/** They arrive once they are this share of the window above its lower edge. */
-const TRIGGER = 0.1;
+/** They arrive once they are this far above the lower edge of the window. */
+const TRIGGER_PX = 80;
 
 /**
  * Lets anything with `data-reveal` fade in when it is scrolled into view. This
- * only sets `data-reveal-state`, the movement is in globals.css.
+ * only sets `data-reveal-state`, the movement is in globals.css. Don't use it at
+ * the very end of a page: there nothing can be scrolled up far enough.
  *
- * It hides only what the visitor can't see yet, and nothing so close to the end
- * of the page that it could never arrive. Without JavaScript, or with reduced
- * motion, nothing is ever hidden.
+ * It hides only what the visitor can't see yet. Without JavaScript, or with
+ * reduced motion, nothing is ever hidden.
  */
 function useReveal(pathname: string) {
   useEffect(() => {
@@ -172,29 +172,15 @@ function useReveal(pathname: string) {
           observer.unobserve(el);
         }
       },
-      { rootMargin: `0px 0px -${TRIGGER * 100}% 0px` },
+      { rootMargin: `0px 0px -${TRIGGER_PX}px 0px` },
     );
 
     // One frame later, when the page has reached its scroll position.
     const frame = requestAnimationFrame(() => {
-      const view = window.innerHeight;
-      const reachable = document.documentElement.scrollHeight - view * TRIGGER;
-
       for (const el of document.querySelectorAll<HTMLElement>(
         "[data-reveal]",
       )) {
-        const state = el.dataset.revealState;
-        if (state === "shown") continue;
-
-        const top = el.getBoundingClientRect().top;
-        if (state !== "pending" && top < view) continue;
-
-        if (top + window.scrollY >= reachable) {
-          // The footer stays between pages, and may still wait from the last one.
-          if (state === "pending") show(el, 0);
-          continue;
-        }
-
+        if (el.getBoundingClientRect().top < window.innerHeight) continue;
         el.dataset.revealState = "pending";
         waiting.push(el);
         observer.observe(el);
