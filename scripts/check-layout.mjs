@@ -45,6 +45,10 @@ function measure(thumb) {
     `${el.tagName.toLowerCase()} "${(el.getAttribute("aria-label") ?? el.textContent).trim().slice(0, 30)}"`;
   const isHidden = (el) =>
     !el.getClientRects().length || Boolean(el.closest(".sr-only"));
+  const inSentence = (el) =>
+    [...el.parentNode.childNodes].some(
+      (node) => node.nodeType === Node.TEXT_NODE && node.data.trim(),
+    );
   const root = document.documentElement;
   const tooWide = root.scrollWidth > root.clientWidth + 1;
 
@@ -64,7 +68,7 @@ function measure(thumb) {
         "a[href], button, textarea, label, input:not([type=radio])",
       ),
     ]
-      .filter((el) => !isHidden(el) && !el.closest("p, .prose"))
+      .filter((el) => !isHidden(el) && !inSentence(el))
       .filter((el) => {
         const { width, height } = el.getBoundingClientRect();
         return Math.round(width) < thumb || Math.round(height) < thumb;
