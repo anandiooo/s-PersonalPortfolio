@@ -76,6 +76,8 @@
   .echo {
     --toy: #3d5afe;
     display: grid;
+    /* `0`: a long word breaks, and doesn't push the box wider. */
+    grid-template-columns: minmax(0, 1fr);
     justify-items: center;
     align-content: center;
     gap: var(--s-8);
