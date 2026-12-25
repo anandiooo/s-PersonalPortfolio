@@ -43,8 +43,10 @@ export default async function CaseStudyPage({ params }: PageProps<"/[slug]">) {
 
   return (
     <ViewTransition enter="page" exit="page" default="none">
-      {/* The street toy is as wide as the window; clip the scrollbar's width. */}
-      <main id="main" className="flex-1 overflow-x-clip">
+      {/* The street toy is as wide as the window; clip the scrollbar's width. Not
+          with `overflow-x` alone: old Safari engines then paint nothing below the
+          first screen. */}
+      <main id="main" className="flex-1 overflow-clip">
         <div className="mx-auto max-w-[var(--page)] px-s-6 pt-page pb-section">
           <JsonLd data={caseStudyJsonLd(entry)} />
           <JsonLd

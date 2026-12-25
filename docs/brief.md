@@ -84,5 +84,7 @@ true when a project ends.
 - Publishing or editing a project never needs a `.tsx` change. A project without a
   toy uses a `cover` picture.
 - Contact is `mailto:` only. No form.
+- It works from Safari 15.4 and Chrome 109 on (`browserslist` in `package.json`):
+  the last ones for an iPhone from 2015 and an office PC with Windows 7.
 - `output: "export"` stays off (see `next.config.ts`).
 - No new dependency without asking first.

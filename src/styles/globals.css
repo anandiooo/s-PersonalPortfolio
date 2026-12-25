@@ -679,8 +679,9 @@
      (21rem is the room they and the header need). `--face` and `--gap` are
      fractions of it, and so is 0.65: the height of an i without its dot. */
   .hello {
+    --wide: 23.3cqi;
     --n: min(
-      23.3cqi,
+      var(--wide),
       max(22svh, (100svh - 21rem) / (0.65 + var(--gap) + var(--face)))
     );
     --face: 1.6;
@@ -691,6 +692,12 @@
     flex-direction: column;
     justify-content: center;
     padding-block: var(--s-6) 0;
+  }
+  /* An iPhone from 2015 doesn't know `cqi`. About the same, without it. */
+  @supports not (width: 1cqi) {
+    .hello {
+      --wide: min(19.5vw, 16.5rem);
+    }
   }
   /* The splash covers the first 2.2 seconds of a first visit. */
   :root:not([data-splash="seen"]) .hello {
