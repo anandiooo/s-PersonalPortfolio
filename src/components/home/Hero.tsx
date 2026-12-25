@@ -9,19 +9,27 @@ import { site } from "@site";
 
 const COUNT = ["", "one", "two", "three", "four", "five", "six", "seven"];
 
-/** "Building echo with four teammates and Chiro on my own", from content/work. */
+/**
+ * "Building echo with four teammates, and Chiro on my own.", from content/work.
+ * A line ends between two projects when it can, not in the middle of one.
+ */
 function Now({ work }: { work: ReturnType<typeof getAllWork> }) {
   return work.map(({ slug, title, teamSize }, i) => {
     const others = teamSize - 1;
+    const last = i === work.length - 1;
     return (
       <Fragment key={slug}>
-        {i === 0 ? "Building " : i === work.length - 1 ? " and " : ", "}
-        <a href={`#${slug}`} translate="no">
-          {title}
-        </a>
-        {others === 0
-          ? " on my own"
-          : ` with ${COUNT[others] ?? others} teammate${others === 1 ? "" : "s"}`}
+        {i === 0 ? null : " "}
+        <span className="inline-block">
+          {i === 0 ? "Building " : last ? "and " : null}
+          <a href={`#${slug}`} translate="no">
+            {title}
+          </a>
+          {others === 0
+            ? " on my own"
+            : ` with ${COUNT[others] ?? others} teammate${others === 1 ? "" : "s"}`}
+          {last ? "." : ","}
+        </span>
       </Fragment>
     );
   });
@@ -105,7 +113,7 @@ export function Hero() {
           <div>
             <dt>{site.nowLabel}</dt>
             <dd>
-              <Now work={current} />.
+              <Now work={current} />
             </dd>
           </div>
         ) : null}
