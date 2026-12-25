@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 
 import { Splash } from "@/components/layout/Splash";
 import { fontSans } from "@/lib/fonts";
@@ -15,6 +15,9 @@ export const metadata: Metadata = {
   description: `${site.role}, ${site.focus}.`,
   referrer: "strict-origin-when-cross-origin",
 };
+
+/** A phone paints the bar around the address white, like the page under it. */
+export const viewport: Viewport = { themeColor: "#ffffff" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
