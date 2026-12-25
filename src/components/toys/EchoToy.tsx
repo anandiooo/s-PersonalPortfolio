@@ -39,6 +39,8 @@ export function EchoToy() {
   const field = useRef<HTMLTextAreaElement>(null);
   const run = useRef(0);
   const timers = useRef<number[]>([]);
+  /** Some browsers lose a voice that nobody holds on to. */
+  const speaking = useRef<SpeechSynthesisUtterance | null>(null);
 
   const words = wordsOf(text);
   const playing = at !== null;
@@ -78,25 +80,26 @@ export function EchoToy() {
       };
 
     const finish = (how: "voice" | "silent") => {
-      clear();
-      setAt(null);
+      stop();
       setAfter(how);
     };
+    const later = (fn: () => void, ms: number) =>
+      timers.current.push(window.setTimeout(fn, ms));
     /** Light the words at reading speed. Real word timings replace this. */
-    const pace = (end?: () => void) => {
+    const pace = () => {
       let ms = 0;
       words.forEach((word, i) => {
-        timers.current.push(window.setTimeout(() => setAt(i), ms));
+        later(() => setAt(i), ms);
         ms += 150 + word.text.length * 58;
       });
-      if (end) timers.current.push(window.setTimeout(end, ms + 250));
+      return ms;
     };
     let silent = false;
     const playSilently = () => {
       if (silent) return;
       silent = true;
       clear();
-      pace(() => finish("silent"));
+      later(() => finish("silent"), pace() + 250);
     };
 
     setAt(-1);
@@ -105,13 +108,18 @@ export function EchoToy() {
     if (!synth) return playSilently();
 
     const voice = new SpeechSynthesisUtterance(text);
+    speaking.current = voice;
     voice.lang = INDONESIAN.test(text) ? "id-ID" : "en-US";
     voice.rate = 0.95;
     let started = false;
     voice.onstart = mineOnly(() => {
       started = true;
       clear();
-      pace();
+      // Not every browser says when it is done.
+      window.setTimeout(
+        mineOnly(() => finish("voice")),
+        pace() * 2 + 3000,
+      );
     });
     voice.onboundary = mineOnly((event: SpeechSynthesisEvent) => {
       if (event.name && event.name !== "word") return;
@@ -124,17 +132,8 @@ export function EchoToy() {
       started ? finish("voice") : playSilently(),
     );
     synth.speak(voice);
-    // No voice on this device: show the words without the sound.
-    timers.current.push(
-      window.setTimeout(
-        mineOnly(() => {
-          if (started) return;
-          playSilently();
-          synth.cancel();
-        }),
-        1200,
-      ),
-    );
+    // No voice yet: the words go first. If it still comes, they start again.
+    later(playSilently, 1200);
   };
 
   const state = (i: number) =>
