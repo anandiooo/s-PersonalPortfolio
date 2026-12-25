@@ -98,6 +98,11 @@
     scrollbar-color: color-mix(in oklch, var(--text-muted) 55%, transparent)
       transparent;
   }
+  /* A click glides to its section. The Tab key jumps, so the eye never loses the
+     thing that has focus. */
+  html:has(:focus-visible) {
+    scroll-behavior: auto;
+  }
 
   /* The same thin scrollbar for browsers that don't know the two lines above. */
   ::-webkit-scrollbar {
