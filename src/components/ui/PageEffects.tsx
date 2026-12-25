@@ -7,6 +7,7 @@ import { useEffect, useLayoutEffect, useRef } from "react";
 export function PageEffects() {
   const pathname = usePathname();
   useScrollMemory(pathname);
+  useSamePlace();
   useReveal(pathname);
   useRestingToys(pathname);
   useCopyGuard();
@@ -121,6 +122,68 @@ function useScrollMemory(pathname: string) {
       window.removeEventListener("popstate", onPopState);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("pagehide", saveScroll);
+    };
+  }, []);
+}
+
+/* --- Turning the phone --------------------------------------------------- */
+
+/**
+ * What is in the middle of the window stays there when its width changes. The
+ * parts above it get higher or lower then, and Chrome on Android holds on to what
+ * is at the top of the window. Here that is the bar, so the toy a visitor turned
+ * the phone for was gone.
+ */
+function useSamePlace() {
+  useEffect(() => {
+    const root = document.documentElement;
+    let width = root.clientWidth;
+    /** What is in the middle, and which share of it is above the middle. */
+    let place: { part: Element; share: number } | null = null;
+
+    let timer: number | undefined;
+    const remember = () => {
+      // Too late: the width has changed, and `onResize` is about to run.
+      if (root.clientWidth !== width) return;
+      const middle = window.innerHeight / 2;
+      place = null;
+      // At the top of the page, the top stays.
+      if (window.scrollY === 0) return;
+      // The middle can be an empty spot. Then it is something close by.
+      for (const away of [0, 50, -50, 100, -100]) {
+        const el = document.elementFromPoint(width / 2, middle + away);
+        // Things move around in a toy. Its box stays where it is.
+        const toy = el?.closest(".project-stage");
+        const part = toy ?? el;
+        if (!part) continue;
+        const { top, height } = part.getBoundingClientRect();
+        if (!toy && height > window.innerHeight) continue;
+        place = { part, share: (middle - top) / height };
+        return;
+      }
+    };
+    const onScroll = () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(remember, 120);
+    };
+
+    const onResize = () => {
+      if (root.clientWidth === width) return;
+      width = root.clientWidth;
+      if (!place?.part.isConnected) return;
+      const { top, height } = place.part.getBoundingClientRect();
+      window.scrollBy({
+        top: top + place.share * height - window.innerHeight / 2,
+        behavior: "instant",
+      });
+    };
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onResize);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onResize);
     };
   }, []);
 }

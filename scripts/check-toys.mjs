@@ -1,6 +1,6 @@
 /**
  * Plays with every toy the way a visitor does, on a phone and on a laptop, and
- * checks that it answers. Run it after `pnpm build`.
+ * checks that it answers. Then it turns the phone. Run it after `pnpm build`.
  */
 import { setTimeout as sleep } from "node:timers/promises";
 
@@ -33,7 +33,8 @@ class Visitor {
     );
   }
 
-  lookAt(css) {
+  /** Scrolls to the first match, or to the toy itself. */
+  lookAt(css = "") {
     return this.#page.run(
       (css) =>
         document
@@ -109,6 +110,16 @@ class Visitor {
         }),
       `${this.#root} ${css}`,
     );
+  }
+
+  /** Is the toy still in the middle of the screen? */
+  stillSeesIt() {
+    return this.#page.run((css) => {
+      const { top, bottom } = document
+        .querySelector(css)
+        .getBoundingClientRect();
+      return top < innerHeight / 2 && bottom > innerHeight / 2;
+    }, this.#root);
   }
 
   /** Waits until this is true, but not longer than a visitor would. */
@@ -218,6 +229,17 @@ const TOYS = {
 
 const { check, finish } = report("toys");
 
+/** A visitor may turn the phone to see a toy better. */
+async function turnPhone(page, screen, visitor) {
+  await visitor.lookAt();
+  await sleep(300);
+  await page.resize({ ...screen, width: screen.height, height: screen.width });
+  const seen = await visitor.sees(() => visitor.stillSeesIt(), 1);
+  await page.resize(screen);
+  await sleep(300);
+  return seen;
+}
+
 async function play(url, screen) {
   const { page, close } = await openChrome(screen);
   try {
@@ -242,6 +264,9 @@ async function play(url, screen) {
       );
       try {
         const results = await TOYS[toy](visitor);
+        if (screen.phone)
+          results["stays on the screen when the phone is turned"] =
+            await turnPhone(page, screen, visitor);
         for (const [rule, ok] of Object.entries(results))
           check(where, rule, ok);
       } catch (error) {

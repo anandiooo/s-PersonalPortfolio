@@ -49,6 +49,15 @@ class Page {
     return this.#wait(id);
   }
 
+  resize({ width, height, phone = false }) {
+    return this.send("Emulation.setDeviceMetricsOverride", {
+      width,
+      height,
+      deviceScaleFactor: 1,
+      mobile: phone,
+    });
+  }
+
   async open(url) {
     const loaded = this.#wait("Page.loadEventFired");
     await this.send("Page.navigate", { url });
@@ -69,7 +78,7 @@ class Page {
 }
 
 /** Opens a window of this size. A phone gets a touch screen. */
-export async function openChrome({ width, height, phone = false }) {
+export async function openChrome(screen) {
   if (!CHROME)
     throw new Error(
       "Chrome was not found. Put its path in the CHROME variable.",
@@ -100,13 +109,10 @@ export async function openChrome({ width, height, phone = false }) {
   const page = new Page(socket);
   for (const domain of ["Page", "Runtime", "Log"])
     await page.send(`${domain}.enable`);
-  await page.send("Emulation.setDeviceMetricsOverride", {
-    width,
-    height,
-    deviceScaleFactor: 1,
-    mobile: phone,
+  await page.resize(screen);
+  await page.send("Emulation.setTouchEmulationEnabled", {
+    enabled: Boolean(screen.phone),
   });
-  await page.send("Emulation.setTouchEmulationEnabled", { enabled: phone });
 
   return {
     page,
