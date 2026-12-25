@@ -16,8 +16,7 @@ export function Lineup({ to }: { to: "#" | "/" }) {
         <li key={slug}>
           <Tag href={`${to}${slug}`}>
             <AppIcon title={title} toy={toy} />
-            <strong translate="no">{title}</strong>
-            <span>{tagline}</span>
+            <strong translate="no">{title}</strong> <span>{tagline}</span>
           </Tag>
         </li>
       ))}

@@ -12,8 +12,7 @@ export function Steps({ steps }: { steps: WorkFrontmatter["steps"] }) {
     <ol className="steps" data-reveal="steps">
       {steps.map(({ name, text }, i) => (
         <li key={name} style={{ "--i": i } as CSSProperties}>
-          <strong>{name}</strong>
-          <span>{text}</span>
+          <strong>{name}</strong> <span>{text}</span>
         </li>
       ))}
     </ol>

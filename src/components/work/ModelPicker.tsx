@@ -40,8 +40,8 @@ export function ModelPicker({
                 data-opt={i}
                 defaultChecked={option.picked}
               />
-              <span className="font-semibold">{option.name}</span>
-              <span className="text-text-muted text-step-n1">{option.by}</span>
+              <span className="font-semibold">{option.name}</span>{" "}
+              <span className="text-text-muted text-step-n1">{option.by}</span>{" "}
               {option.picked ? <span className="tag">picked</span> : null}
             </label>
           ))}

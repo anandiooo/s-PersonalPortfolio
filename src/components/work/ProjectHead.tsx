@@ -105,8 +105,7 @@ export function ProjectHead({
           <div key={label}>
             <dt>{label}</dt>
             <dd>
-              {value}
-              {note ? <span>{note}</span> : null}
+              {value} {note ? <span>{note}</span> : null}
             </dd>
           </div>
         ))}
