@@ -1,5 +1,5 @@
 /** What the links of a project are called. */
-export const LINK_LABELS: Record<string, string> = {
+const LINK_LABELS: Record<string, string> = {
   live: "Live",
   github: "See the code",
   demo: "Demo",

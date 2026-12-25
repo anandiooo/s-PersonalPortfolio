@@ -11,7 +11,6 @@ import { aboutSchema, workSchema, type WorkFrontmatter } from "./schema.ts";
  * keeps the result. A mistake stops the build and names the file. Never import
  * this in a client component.
  */
-export type { WorkFrontmatter, WorkStatus } from "./schema.ts";
 
 export type WorkEntry = WorkFrontmatter & {
   /** Raw MDX body. Compiled in the route, not here. */
@@ -169,7 +168,7 @@ export function getAllSlugs(): string[] {
   return loadWork().map((entry) => entry.slug);
 }
 
-export type StoryPhoto = { idea: string; src?: string; alt?: string };
+type StoryPhoto = { idea: string; src?: string; alt?: string };
 export type StoryPart = { title: string; text: string; photo?: StoryPhoto };
 
 /** The owner's story: one part per `##` heading, one photo per part. */
@@ -217,7 +216,7 @@ export function getAbout(): {
 }
 
 /** Counts what a reader reads: no headings, comments or markup. */
-export function countWords(markdown: string): number {
+function countWords(markdown: string): number {
   return markdown
     .replace(/<!--[\s\S]*?-->/g, " ")
     .replace(/\{\s*\/\*[\s\S]*?\*\/\s*\}/g, " ")

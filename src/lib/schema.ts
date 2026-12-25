@@ -7,16 +7,10 @@ import { z } from "zod";
  * No relative imports here: Next and plain Node (`scripts/`) both load this file.
  */
 
-export const workStatusSchema = z.enum(["in-progress", "shipped", "archived"]);
+const workStatusSchema = z.enum(["in-progress", "shipped", "archived"]);
 
 /** The playable versions in `src/components/toys/`. */
-export const toySchema = z.enum([
-  "echo",
-  "laptop",
-  "sidewalk",
-  "sky",
-  "wallet",
-]);
+const toySchema = z.enum(["echo", "laptop", "sidewalk", "sky", "wallet"]);
 
 /** YYYY-MM */
 const yearMonth = z.string().regex(/^\d{4}-\d{2}$/, "expected YYYY-MM");
@@ -196,7 +190,6 @@ export const aboutSchema = z
   })
   .strict();
 
-export type WorkStatus = z.infer<typeof workStatusSchema>;
 export type WorkFrontmatter = z.infer<typeof workSchema>;
 export type ToyName = z.infer<typeof toySchema>;
 export type Models = z.infer<typeof modelsSchema>;

@@ -99,5 +99,3 @@ export const site = {
   /** Where the site lives, without a slash at the end. */
   url: "https://anandhiovaristama.my.id",
 } as const;
-
-export type Site = typeof site;

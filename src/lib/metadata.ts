@@ -78,7 +78,7 @@ export function personJsonLd() {
 }
 
 /** The full address, as search engines want it. */
-export function absoluteUrl(path: string): string {
+function absoluteUrl(path: string): string {
   return `${site.url}${path.startsWith("/") ? path : `/${path}`}`;
 }
 

@@ -1,7 +1,7 @@
 import { isPlaceholderSrc } from "./placeholder.ts";
 
 /** A preview text carries this in a comment, however finished it looks. */
-export const MOCK_MARKER = "MOCK DATA";
+const MOCK_MARKER = "MOCK DATA";
 
 export type LaunchInput = {
   entries: readonly {
