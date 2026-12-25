@@ -625,8 +625,11 @@
     position: absolute;
     inset: -8px;
   }
-  .street-thing:hover {
-    scale: 1.05;
+  /* Only with a mouse, here and below. A phone would leave it on after a tap. */
+  @media (hover: hover) {
+    .street-thing:hover {
+      scale: 1.05;
+    }
   }
   .street-thing[data-held] {
     z-index: 5;
@@ -988,8 +991,10 @@
     filter: drop-shadow(0 3px 5px rgb(23 24 43 / 0.22));
     transition: translate 260ms cubic-bezier(0.3, 1.4, 0.5, 1);
   }
-  .money-stack button:hover {
-    translate: 0 -10px;
+  @media (hover: hover) {
+    .money-stack button:hover {
+      translate: 0 -10px;
+    }
   }
   .money-stack:has([data-held]) {
     z-index: 5;
@@ -1083,8 +1088,10 @@
       background-color 150ms ease-out,
       opacity 150ms ease-out;
   }
-  .chat-asks button:hover {
-    background: #edf3ff;
+  @media (hover: hover) {
+    .chat-asks button:hover {
+      background: #edf3ff;
+    }
   }
   .chat-asks button:active {
     scale: 0.96;

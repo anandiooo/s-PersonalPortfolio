@@ -907,9 +907,16 @@
     font-size: 0.9375rem;
     line-height: 1.4;
   }
-  .lineup a:is(:hover, :focus-visible) strong {
+  .lineup a:focus-visible strong {
     text-decoration: underline;
     text-underline-offset: 0.2em;
+  }
+  /* Only with a mouse. A phone would leave it on after a tap. */
+  @media (hover: hover) {
+    .lineup a:hover strong {
+      text-decoration: underline;
+      text-underline-offset: 0.2em;
+    }
   }
   @media (min-width: 48rem) {
     .lineup {
@@ -1054,9 +1061,11 @@
       background-color 150ms ease-out,
       color 150ms ease-out;
   }
-  .more:hover {
-    background: var(--text);
-    color: var(--bg);
+  @media (hover: hover) {
+    .more:hover {
+      background: var(--text);
+      color: var(--bg);
+    }
   }
 
   .story {
