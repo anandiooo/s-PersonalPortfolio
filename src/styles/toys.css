@@ -1,6 +1,20 @@
 /* ============================================================================
    The five toys. Each one has its own colours, and they stay inside it.
    ========================================================================= */
+
+/* How far the laptop is open and how it is turned. Only the pieces that move get
+   these: handed down, all 170 drawings would be worked out again in every frame. */
+@property --open {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1;
+}
+@property --spin {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: -34deg;
+}
+
 @layer components {
   .stage {
     position: relative;
@@ -208,9 +222,6 @@
     /* From the middle of the laptop to its labels. */
     --side: 17rem;
     --closed: 1.4;
-    --cx: calc(50% - var(--open) * (50% - var(--open-cx)));
-    --scale: calc(var(--closed) - var(--open) * (var(--closed) - 1));
-    --spin: -34deg;
     position: relative;
     block-size: clamp(35rem, var(--room), 48rem);
     isolation: isolate;
@@ -228,9 +239,11 @@
      on top of the one before it. No 3D scene, so it looks the same everywhere. */
   .laptop-part,
   .laptop-shadow {
-    --z: calc(var(--level) * (7px + var(--open) * (var(--gap) - 7px)));
+    --spin: -34deg;
+    --lies: calc(var(--level) * 7px);
+    --travels: calc(var(--level) * (var(--gap) - 7px));
     position: absolute;
-    inset-inline-start: var(--cx);
+    inset-inline-start: calc(50% - var(--open) * (50% - var(--open-cx)));
     inset-block-start: 50%;
     inline-size: calc(var(--w, 380) * var(--u));
     block-size: calc(var(--h, 260) * var(--u));
@@ -240,8 +253,10 @@
     );
     transform-origin: calc(var(--w, 380) * var(--u) / 2)
       calc((var(--h, 260) / 2 - var(--off, 0)) * var(--u));
-    transform: perspective(2600px) scale(var(--scale)) rotateX(57deg)
-      rotateZ(var(--spin)) translateZ(var(--z));
+    transform: perspective(2600px)
+      scale(calc(var(--closed) - var(--open) * (var(--closed) - 1)))
+      rotateX(57deg) rotateZ(var(--spin))
+      translateZ(calc(var(--lies) + var(--open) * var(--travels)));
   }
   .laptop-part[data-part="board"] {
     --off: -56;
@@ -251,10 +266,9 @@
   }
   /* The part's thickness: the same outline, two steps further down the screen,
      whichever way the laptop is turned. */
-  .laptop-part::before,
-  .laptop-part::after {
-    --down: 4.6px;
-    content: "";
+  .laptop-edge {
+    --spin: -34deg;
+    --down: 9.2px;
     position: absolute;
     z-index: -1;
     inset: 0;
@@ -263,8 +277,8 @@
     translate: calc(sin(var(--spin)) * var(--down))
       calc(cos(var(--spin)) * var(--down));
   }
-  .laptop-part::after {
-    --down: 9.2px;
+  .laptop-edge + .laptop-edge {
+    --down: 4.6px;
   }
   .laptop-part[data-part="case"] {
     --edge: #8d93a3;
@@ -281,12 +295,10 @@
   .laptop-part[data-part="screen"] {
     --edge: #04050a;
   }
-  .laptop-part[data-part="battery"]::before,
-  .laptop-part[data-part="battery"]::after {
+  .laptop-part[data-part="battery"] .laptop-edge {
     border-radius: calc(10 * var(--u));
   }
-  .laptop-part[data-part="board"]::before,
-  .laptop-part[data-part="board"]::after {
+  .laptop-part[data-part="board"] .laptop-edge {
     inset-block-end: calc(18 * var(--u));
     border-radius: calc(14 * var(--u));
   }
@@ -301,7 +313,8 @@
     overflow: visible;
   }
   .laptop-shadow {
-    --z: calc(-30px - var(--open) * 2 * (var(--gap) - 7px));
+    --lies: -30px;
+    --travels: calc(-2 * (var(--gap) - 7px));
     border-radius: 24px;
     background: rgb(23 24 43 / 0.34);
     filter: blur(22px);
@@ -372,6 +385,7 @@
     font-weight: 600;
   }
   .toy-slider input {
+    --fill: calc(var(--open) * 100%) 100%;
     --done: var(--text);
     --rest: #dcdee7;
     appearance: none;
@@ -395,13 +409,13 @@
     block-size: 6px;
     border-radius: 3px;
     background: linear-gradient(var(--done), var(--done)) no-repeat 0 0 /
-      calc(var(--open) * 100%) 100% var(--rest);
+      var(--fill) var(--rest);
   }
   .toy-slider input::-moz-range-track {
     block-size: 6px;
     border-radius: 3px;
     background: linear-gradient(var(--done), var(--done)) no-repeat 0 0 /
-      calc(var(--open) * 100%) 100% var(--rest);
+      var(--fill) var(--rest);
   }
   .toy-slider input::-webkit-slider-thumb {
     appearance: none;

@@ -176,7 +176,11 @@ export function LaptopToy() {
 
   const turn = (degrees: number) => {
     spin.current.now = degrees;
-    root.current?.style.setProperty("--spin", `${degrees}deg`);
+    const parts = root.current?.querySelectorAll<HTMLElement>(
+      ".laptop-part, .laptop-edge, .laptop-shadow",
+    );
+    for (const part of parts ?? [])
+      part.style.setProperty("--spin", `${degrees}deg`);
   };
 
   // Closed until it is scrolled into view, then it opens by itself, once.
@@ -236,15 +240,12 @@ export function LaptopToy() {
   });
 
   const percent = Math.round(open * 100);
+  const moves = { "--open": open } as CSSProperties;
 
   return (
-    <div
-      ref={root}
-      className="laptop"
-      style={{ "--open": open } as CSSProperties}
-    >
+    <div ref={root} className="laptop">
       <div className="laptop-scene" {...drag}>
-        <div className="laptop-shadow" />
+        <div className="laptop-shadow" style={moves} />
         {PARTS.map((part, i) => {
           const [w, h] = ART[part.id].box;
           return (
@@ -252,13 +253,22 @@ export function LaptopToy() {
               key={part.id}
               className="laptop-part"
               data-part={part.id}
-              style={{ "--level": i - 2, "--w": w, "--h": h } as CSSProperties}
+              style={
+                {
+                  ...moves,
+                  "--level": i - 2,
+                  "--w": w,
+                  "--h": h,
+                } as CSSProperties
+              }
             >
+              <span className="laptop-edge" />
+              <span className="laptop-edge" />
               <div className="laptop-face">
                 {part.id === "screen" ? (
                   <div aria-hidden="true" className="laptop-screen">
                     <span>Reinstalling</span>
-                    <span className="laptop-progress" />
+                    <span className="laptop-progress" style={moves} />
                     <span>{percent}%</span>
                   </div>
                 ) : (
@@ -274,7 +284,10 @@ export function LaptopToy() {
       </div>
       <dl className="laptop-names">
         {PARTS.map((part, i) => (
-          <div key={part.id} style={{ "--level": i - 2 } as CSSProperties}>
+          <div
+            key={part.id}
+            style={{ ...moves, "--level": i - 2 } as CSSProperties}
+          >
             <dt>{part.name}</dt>
             <dd>{part.inside}</dd>
           </div>
@@ -286,6 +299,7 @@ export function LaptopToy() {
           type="range"
           min="0"
           max="100"
+          style={moves}
           value={percent}
           onChange={(event) => {
             cancelAnimationFrame(opening.current);
