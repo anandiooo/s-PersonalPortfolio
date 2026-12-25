@@ -4,6 +4,9 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 
 const START = "I only had to record this once.";
 const MAX = 64;
+/** One of these gives Indonesian away. An American voice can't read that. */
+const INDONESIAN =
+  /\b(aku|apa|bagus|banget|bisa|dengan|dia|dunia|gak|ini|itu|juga|kabar|kami|kamu|kasih|kita|lagi|mau|nama|nggak|pagi|saya|selamat|semua|sudah|suka|tidak|untuk|yang)\b/i;
 
 /** `gap` is the space before the word, `end` where it stops in the text. */
 type Word = { gap: string; text: string; end: number };
@@ -102,7 +105,7 @@ export function EchoToy() {
     if (!synth) return playSilently();
 
     const voice = new SpeechSynthesisUtterance(text);
-    voice.lang = "en-US";
+    voice.lang = INDONESIAN.test(text) ? "id-ID" : "en-US";
     voice.rate = 0.95;
     let started = false;
     voice.onstart = mineOnly(() => {
@@ -201,9 +204,9 @@ export function EchoToy() {
       </button>
       <p aria-live="polite" className="toy-note">
         {after === "voice"
-          ? "That was your browser’s voice. echo says it in yours."
+          ? "That was your browser’s voice. The real app uses yours."
           : after === "silent"
-            ? "No voice on this device, so only the words moved. echo says them in your voice."
+            ? "No voice on this device, so only the words moved. The real app uses yours."
             : "Tap the sentence and write your own."}
       </p>
     </div>
