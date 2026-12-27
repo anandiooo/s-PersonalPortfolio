@@ -49,7 +49,8 @@ true when a project ends.
 - **The home page is about the owner, not the models.** No model comparison and
   no scores there. Those belong on a project's own page, after the story.
 - **The page stays quiet.** White, one ink, one grey. Colour belongs to the toys
-  and the project icons, and stays inside them.
+  and the project icons, and stays inside them. Every toy fills the window from
+  side to side.
 - **Say it plainly first.** A heading names the thing ("My projects", "echo").
   The playful question comes after.
 - **A toy says when it is not the real app.** The voice is the browser's, the

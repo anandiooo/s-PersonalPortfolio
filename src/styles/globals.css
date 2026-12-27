@@ -1021,11 +1021,11 @@
   .project-head h1 {
     font-size: clamp(2.25rem, 1.2rem + 4.6vw, 5rem);
   }
-  /* The street crosses the whole window. */
-  .project[data-toy="sidewalk"] .project-stage {
+  /* Every toy crosses the whole window. */
+  .project[data-toy] > .project-stage {
     margin-inline: calc(50% - 50vw);
   }
-  .project[data-toy="sidewalk"] .stage {
+  .project[data-toy] .stage {
     border-radius: 0;
   }
   @media (min-width: 48rem) {

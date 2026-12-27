@@ -215,7 +215,7 @@
   .laptop {
     /* `--u` is one drawing unit. `--gap` is how far apart the parts travel.
        Both shrink on a short screen, so the slider stays in view. */
-    --room: calc(100svh - 6rem);
+    --room: calc(100svh - 8rem);
     --u: clamp(0.74px, var(--room) * 0.00128, 0.98px);
     --gap: clamp(92px, var(--room) * 0.165, 138px);
     --open-cx: 42%;
@@ -223,8 +223,15 @@
     --side: 17rem;
     --closed: 1.4;
     position: relative;
+    /* As wide as the text above it. Its background fills the window. */
+    inline-size: min(100% - 2 * var(--s-6), var(--page) - 2 * var(--s-6));
     block-size: clamp(35rem, var(--room), 48rem);
+    margin-inline: auto;
     isolation: isolate;
+  }
+  .project[data-toy="laptop"] > .project-stage {
+    padding-block: var(--s-6);
+    background: var(--surface);
   }
   .laptop-scene {
     position: absolute;
@@ -743,9 +750,13 @@
     animation-duration: 3.1s;
     animation-delay: -1.6s;
   }
+  /* The hills are drawn far beyond both sides, for the widest windows. */
   .sky-hill {
-    inset-block-start: auto;
+    inset: auto auto 0 50%;
+    inline-size: min(100%, 73rem);
     block-size: 10.5rem;
+    translate: -50% 0;
+    overflow: visible;
   }
   .sky-likes {
     display: flex;
@@ -796,7 +807,7 @@
   }
   .sky-map {
     position: relative;
-    inline-size: 100%;
+    inline-size: min(100%, 90rem);
     block-size: 25rem;
   }
   .sky-line {
@@ -956,7 +967,7 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: var(--s-8);
-    padding: var(--s-8) var(--s-6);
+    padding: var(--s-8) max(var(--s-6), 50% - var(--page) / 2 + var(--s-6));
     overflow: hidden;
   }
   .money-table {
@@ -1180,7 +1191,8 @@
     .money {
       grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
       gap: var(--s-12);
-      padding: var(--s-12);
+      padding-block: var(--s-12);
+      padding-inline: max(var(--s-12), 50% - var(--page) / 2 + var(--s-6));
     }
     .chat {
       padding: var(--s-6);
@@ -1216,6 +1228,9 @@
     }
     .echo-wave {
       block-size: 5rem;
+    }
+    .project[data-toy="laptop"] > .project-stage {
+      padding-block: var(--s-2);
     }
     .laptop {
       --u: 0.44px;
